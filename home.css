@@ -1,18 +1,12 @@
 /* =========================================================
    Энержи сэтгэл зүйн төв — Нүүр хуудасны дизайн шинэчлэл
-   styles.css-ийн дараа зөвхөн index.html дээр ачаалагдана.
+   site.css-ийн дараа зөвхөн index.html дээр ачаалагдана.
+   Нийтлэг хэсэг (товч, цэс, footer, контур, давхарлалт, гэрэл) нь site.css-д.
    ========================================================= */
 
 :root {
-  --accent: #8fae8b;
-  --accent-soft: rgb(143 174 139 / .25);
-  --contour: rgb(38 56 45 / .07);
-
   /* Times New Roman → Lora (Ө, Ү үсэг cyrillic-ext дотор багтана) */
   --serif: "Lora", Georgia, serif;
-
-  --ease-spring: cubic-bezier(.2, 0, 0, 1);
-  --ease-fill: cubic-bezier(.33, 0, 0, 1);
 }
 
 /* 3. Масштаб: том гарчиг, жижиг eyebrow, уншихад эвтэй мөр ---------- */
@@ -39,186 +33,20 @@
 .value p { font-size: 16px; }
 .hero-intro { line-height: 1.7; }
 
-/* 2. Огтолсон булантай товч ---------------------------------------- */
-.btn-primary,
-.btn-light,
-.btn-outline {
-  --cut: 8px;
-  --btn-bg: var(--green);
-  --btn-ink: #fff;
-  --shape: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%);
-  position: relative;
-  isolation: isolate;
-  border-color: transparent;
-  border-radius: 0;
-  color: var(--btn-ink);
-  transition: color 250ms var(--ease-fill);
-}
-.btn-primary,
-.btn-primary:hover,
-.btn-light,
-.btn-light:hover,
-.btn-outline,
-.btn-outline:hover {
-  background: transparent;
-  border-color: transparent;
-}
-.btn-light { --btn-bg: #f4f6ee; --btn-ink: var(--green); }
-.btn-outline {
-  --btn-bg: #b6c8b6;
-  /* 1px хүрээг огтлолтой нь хамт зурна */
-  --ring: polygon(evenodd,
-    0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 0,
-    1px 1px, 1px calc(100% - 1px), calc(100% - var(--cut) - .41px) calc(100% - 1px),
-    calc(100% - 1px) calc(100% - var(--cut) - .41px), calc(100% - 1px) 1px, 1px 1px);
-}
-
-.btn-primary::before,
-.btn-light::before,
-.btn-outline::before,
-.btn-primary::after,
-.btn-light::after,
-.btn-outline::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  clip-path: var(--shape);
-}
-.btn-primary::before,
-.btn-light::before,
-.btn-outline::before {
-  z-index: -2;
-  background: var(--btn-bg);
-}
-.btn-outline::before { clip-path: var(--ring); }
-
-/* Hover: --accent өнгө зүүнээс баруун тийш дүүрнэ */
-.btn-primary::after,
-.btn-light::after,
-.btn-outline::after {
-  z-index: -1;
-  background: var(--accent);
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 250ms var(--ease-fill);
-}
-.btn img { transition: transform 250ms var(--ease-fill), filter 250ms var(--ease-fill); }
-
-/* Контраст: #8fae8b дээр цагаан 2.4:1 тул текст --ink (5.1:1) болно */
-.btn-primary:hover,
-.btn-light:hover,
-.btn-outline:hover,
-.btn-primary:focus-visible,
-.btn-light:focus-visible,
-.btn-outline:focus-visible { color: var(--ink); }
-.btn-primary:hover::after,
-.btn-light:hover::after,
-.btn-outline:hover::after,
-.btn-primary:focus-visible::after,
-.btn-light:focus-visible::after,
-.btn-outline:focus-visible::after { transform: scaleX(1); }
-.btn:hover img,
-.btn:focus-visible img { transform: translateX(4px); }
-.btn-primary:hover img,
-.btn-outline:hover img,
-.btn-primary:focus-visible img,
-.btn-outline:focus-visible img { filter: brightness(0) opacity(.85); }
-
-/* Фокусын хүрээ товч дээр (pseudo дээр биш) тул огтлогдохгүй */
-.btn:focus-visible { border-radius: 0; }
-.cta :focus-visible,
-.site-footer :focus-visible { outline-color: #f4f6ee; }
-
-/* 4. Үг үгээр гарч ирэх гарчиг (script.js хуваана) ------------------ */
-.split .w { display: inline-block; }
-.reveal-on .split .w {
-  opacity: 0;
-  transform: translateY(.35em);
-  transition:
-    opacity 600ms var(--ease-spring) calc(var(--i, 0) * 90ms),
-    transform 600ms var(--ease-spring) calc(var(--i, 0) * 90ms);
-}
-.reveal-on .is-split-in .w {
-  opacity: 1;
-  transform: none;
-}
-
-/* 5. Контур шугамын дэвсгэр ---------------------------------------- */
-.stack-hero,
+/* Контур: үнэ цэн ба CTA хавтан дотор */
 .values,
-.cta,
-.site-footer {
-  position: relative;
-  isolation: isolate;
-}
-.values,
-.cta,
-.site-footer { overflow: clip; }
-.contour {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  display: block;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  color: var(--contour);
-}
-.cta .contour,
-.site-footer .contour { color: rgb(255 255 255 / .08); }
+.cta { overflow: clip; }
+.cta .contour { color: rgb(255 255 255 / .08); }
+.cta :focus-visible { outline-color: #f4f6ee; }
 
-/* 6. Давхарлан наалдах хэсгүүд (≥1024px, script.js .stack-on нэмнэ) - */
-.stack-layer { background: var(--bg); }
-.stack-cover {
-  position: relative;
-  background: var(--bg);
-}
-.stack-rest {
-  position: relative;
-  z-index: 2;
-  background: var(--bg);
-}
+/* 6. Давхарлан наалдах хэсгүүд: нүүр хуудасны онцлог (үндэс нь site.css) */
 @media (min-width: 1024px) {
-  .stack-on .stack-layer {
-    position: sticky;
-    top: var(--stick-top, 0px);
-    overflow: clip;
-    border-radius: calc(var(--p, 0) * 24px);
-    transform: scale(calc(1 - .04 * var(--p, 0)));
-    transform-origin: 50% 100%;
-  }
-  .stack-on .stack-hero { z-index: 0; }
   .stack-on .stack-facts {
-    z-index: 1;
     padding-bottom: 8px;
     transform-origin: 50% 0;
     box-shadow: 0 -18px 32px -28px rgb(38 56 45 / .45);
   }
-  .stack-on .stack-rest { box-shadow: 0 -18px 32px -28px rgb(38 56 45 / .45); }
-
-  /* Үр дүн ба уулзах хэлбэр: өмнөх хэсгийн дээгүүр шинэ хавтан болж гарна */
-  .stack-on .stack-intro { z-index: 0; }
-  .stack-on .stack-results {
-    z-index: 1;
-    border-radius: 28px 28px calc(var(--p, 0) * 24px) calc(var(--p, 0) * 24px);
-    box-shadow: 0 -20px 36px -24px rgb(38 56 45 / .5);
-  }
-  .stack-on .stack-cover {
-    z-index: 2;
-    padding-top: 56px;
-    border-radius: 28px 28px 0 0;
-    box-shadow: 0 -20px 36px -24px rgb(38 56 45 / .5);
-  }
-  .stack-on .stack-layer::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 5;
-    pointer-events: none;
-    background: #13201a;
-    opacity: calc(var(--p, 0) * .2);
-  }
+  .stack-on .stack-cover { padding-top: 56px; }
 }
 
 /* 7. Үнэ цэн: босоо явцын шугам ------------------------------------- */
@@ -292,123 +120,7 @@
 .result-big,
 .result-row strong { font-variant-numeric: tabular-nums; }
 
-/* 9. Mobile бүтэн дэлгэцийн цэс ------------------------------------- */
-.menu-toggle { display: none; }
-.nav-panel { display: contents; }
-
-@media (max-width: 1100px) {
-  .js .site-header {
-    position: relative;
-    z-index: 60;
-  }
-  .js .header-inner {
-    position: relative;
-    z-index: 61;
-    flex-wrap: nowrap;
-    min-height: 76px;
-    padding: 0;
-  }
-  .js .brand {
-    position: relative;
-    z-index: 62;
-  }
-  .js .menu-toggle {
-    position: relative;
-    z-index: 62;
-    display: inline-grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    margin-left: auto;
-    margin-right: -10px;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: var(--ink);
-    cursor: pointer;
-  }
-  .menu-toggle-bars {
-    position: relative;
-    display: block;
-    width: 22px;
-    height: 8px;
-  }
-  .menu-toggle-bars::before,
-  .menu-toggle-bars::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    width: 100%;
-    height: 1.5px;
-    background: currentColor;
-    transition: transform 300ms var(--ease-spring), top 300ms var(--ease-spring);
-  }
-  .menu-toggle-bars::before { top: 0; }
-  .menu-toggle-bars::after { top: calc(100% - 1.5px); }
-  .menu-open .menu-toggle-bars::before { top: calc(50% - .75px); transform: rotate(45deg); }
-  .menu-open .menu-toggle-bars::after { top: calc(50% - .75px); transform: rotate(-45deg); }
-
-  .js .nav-panel {
-    position: fixed;
-    inset: 0;
-    z-index: 60;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 32px;
-    padding: 108px var(--gutter) max(32px, env(safe-area-inset-bottom));
-    overflow-y: auto;
-    background: var(--bg);
-    visibility: hidden;
-    opacity: 0;
-    transition: opacity 300ms var(--ease-spring), visibility 0s linear 300ms;
-  }
-  .menu-open .nav-panel {
-    visibility: visible;
-    opacity: 1;
-    transition: opacity 300ms var(--ease-spring), visibility 0s;
-  }
-  .js .main-nav {
-    order: 0;
-    flex-direction: column;
-    gap: 0;
-    width: auto;
-    overflow: visible;
-    padding: 0;
-  }
-  .js .main-nav a {
-    padding: 14px 0;
-    border-bottom: 1px solid var(--line);
-    font-family: var(--lora);
-    font-size: clamp(28px, 7vw, 40px);
-    font-weight: 400;
-    line-height: 1.2;
-    letter-spacing: -0.02em;
-    white-space: normal;
-    opacity: 0;
-    transform: translateY(14px);
-    transition: opacity 450ms var(--ease-spring), transform 450ms var(--ease-spring);
-  }
-  .js .main-nav a:nth-child(2) { --i: 1; }
-  .js .main-nav a:nth-child(3) { --i: 2; }
-  .js .main-nav a:nth-child(4) { --i: 3; }
-  .menu-open .main-nav a {
-    opacity: 1;
-    transform: none;
-    transition-delay: calc(var(--i, 0) * 55ms + 80ms);
-  }
-  .js .main-nav a[aria-current="page"] { color: var(--green); }
-  .js .nav-panel .btn-header {
-    width: 100%;
-    min-height: 54px;
-    justify-content: space-between;
-    padding: 14px 20px;
-    font-size: 15px;
-  }
-  html.menu-open { overflow: hidden; }
-}
-
-/* 10. CTA ба footer: бараан ногоон том хавтан ------------------------ */
+/* 10. CTA: бараан ногоон том хавтан (footer нь site.css-д) ------------------------ */
 .cta-shell {
   width: auto;
   margin: 24px 16px 0;
@@ -420,31 +132,6 @@
 }
 .cta-main,
 .cta-alt { position: relative; }
-
-.site-footer {
-  width: auto;
-  margin: 16px;
-  padding: 56px max(44px, calc((100% - var(--container)) / 2)) 28px;
-  border-radius: 20px;
-  background: var(--green-deep);
-  color: #c9d4c6;
-}
-.site-footer .brand-name,
-.site-footer .footer-heading { color: #fff; }
-.brand-footer .brand-logo {
-  width: 40px;
-  height: 40px;
-  padding: 4px;
-  border-radius: 50%;
-  background: var(--bg);
-}
-.site-footer .footer-contact a,
-.site-footer .back-top { color: #e5eadf; }
-.site-footer .footer-contact a:hover,
-.site-footer .back-top:hover { color: #fff; }
-.site-footer .contact-icon { stroke: #b6c8b6; }
-.site-footer .footer-main { border-bottom-color: rgb(255 255 255 / .14); }
-.site-footer .footer-copy { color: #aebcaa; }
 
 /* Хуучин reveal: spring easing руу нэгтгэв */
 @media (prefers-reduced-motion: no-preference) {
@@ -476,7 +163,6 @@
   }
 
   .cta { padding: 40px 24px; }
-  .site-footer { padding: 40px 24px 24px; }
 }
 
 @media (max-width: 640px) {
@@ -486,21 +172,6 @@
   .values-grid .value:nth-of-type(n)::before { width: 18px; }
   .value { padding: 20px 18px 22px; }
   .cta-shell { margin-inline: 12px; }
-  .site-footer { margin: 12px; }
-}
-
-/* Хөдөлгөөн багасгах тохиргоо: шууд харуулна ----------------------- */
-@media (prefers-reduced-motion: reduce) {
-  .btn-primary::after,
-  .btn-light::after,
-  .btn-outline::after,
-  .btn img,
-  .nav-panel,
-  .main-nav a,
-  .menu-toggle-bars::before,
-  .menu-toggle-bars::after { transition: none !important; }
-  .btn:hover img,
-  .btn:focus-visible img { transform: none; }
 }
 
 /* Боловсрол, ажлын туршлага: хүссэн хүн нээж үзнэ ------------------ */
@@ -510,44 +181,3 @@
 }
 .accordion-creds + .accordion-lg { margin-top: 0; }
 .accordion-creds .creds { margin: 4px 0 20px; }
-
-/* Хулганы заагчийг дагах гэрэлтэлт (script.js) --------------------- */
-.cursor-glow {
-  position: fixed;
-  top: -220px;
-  left: -220px;
-  z-index: 40;
-  width: 440px;
-  height: 440px;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 300ms var(--ease-spring);
-  will-change: transform;
-}
-.cursor-glow::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: radial-gradient(circle closest-side,
-    rgb(143 174 139 / .46) 0%,
-    rgb(143 174 139 / .4) 35%,
-    rgb(143 174 139 / .3) 60%,
-    rgb(143 174 139 / .16) 82%,
-    rgb(143 174 139 / .05) 94%,
-    rgb(143 174 139 / 0) 100%);
-  opacity: .85;
-  transition: transform 350ms var(--ease-spring), opacity 350ms var(--ease-spring);
-}
-.cursor-glow.is-on { opacity: 1; }
-.cursor-glow.is-active::before {
-  opacity: 1;
-  transform: scale(1.18);
-}
-@media (hover: none), (pointer: coarse) {
-  .cursor-glow { display: none; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .cursor-glow,
-  .cursor-glow::before { transition: none; }
-}

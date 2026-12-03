@@ -11,6 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400..800;1,700..800&family=Lora:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="site.css">
   <link rel="stylesheet" href="home.css">
   <link rel="stylesheet" href="cart.css">
   <script>
@@ -19,6 +20,7 @@
       document.documentElement.classList.add('reveal-on');
     }
   </script>
+  <script src="site.js" defer></script>
   <script src="script.js" defer></script>
   <script src="cart-catalog.js" defer></script>
   <script src="cart.js" defer></script>
@@ -61,7 +63,7 @@
 
   <main id="main">
     <!-- Hero -->
-    <div class="stack-layer stack-hero">
+    <div class="stack-layer stack-hero" data-contour="0.3">
     <section class="container hero">
       <div class="hero-head">
         <p class="eyebrow">СЭТГЭЛ ЗҮЙН ЗӨВЛӨГӨӨ</p>
@@ -268,7 +270,7 @@
 
     <!-- Values -->
     <div class="container">
-      <section class="values" aria-labelledby="values-title">
+      <section class="values" aria-labelledby="values-title" data-contour="1.7">
         <p class="eyebrow">ОНЦЛОГ, ДАВУУ ТАЛ</p>
         <h2 id="values-title" class="h2-serif">Үнэ цэн, арга барил</h2>
 
@@ -305,12 +307,12 @@
 
     </div>
 
-    <div class="stack-layer stack-results">
+    <div class="stack-layer stack-results stack-sheet">
     <!-- Results -->
     <section class="container results" aria-labelledby="results-title">
       <h2 id="results-title" class="h2-serif">Сэтгэл зүйн дэмжлэгийн<br>үр дүн</h2>
 
-      <div class="results-grid">
+      <div class="results-grid" data-countup=".result-big, .result-row strong">
         <article class="result-card">
           <h3 class="result-title">Зөвлөгөөний явцад гарсан сайжрал</h3>
           <div class="result-stat">
@@ -392,7 +394,7 @@
 
     </div>
 
-    <div class="stack-cover stack-formats">
+    <div class="stack-cover stack-formats stack-sheet">
     <!-- Formats -->
     <div class="container">
       <section class="formats" aria-labelledby="formats-title">
@@ -424,7 +426,7 @@
 
     <!-- CTA -->
     <div class="container cta-shell">
-      <section class="cta" aria-labelledby="cta-title">
+      <section class="cta" aria-labelledby="cta-title" data-contour="2.9">
         <!-- Primary: book a consultation -->
         <div class="cta-main">
           <h2 id="cta-title" class="cta-title">Зөвлөгөөний цаг товлох</h2>
@@ -450,7 +452,7 @@
     </div>
   </main>
 
-  <footer class="container site-footer">
+  <footer class="container site-footer" data-contour="4.1">
     <div class="footer-main">
       <a class="brand brand-footer" href="#top">
         <img class="brand-logo" src="assets/images/logo-mark.png" alt="" width="36" height="36">

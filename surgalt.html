@@ -9,15 +9,19 @@
   <link rel="apple-touch-icon" href="assets/images/logo-mark.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&family=Manrope:wght@400..700&family=Lora:ital@1&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&family=Manrope:wght@400..700&family=Lora:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="site.css">
   <link rel="stylesheet" href="training.css">
+  <link rel="stylesheet" href="training-refresh.css">
   <link rel="stylesheet" href="cart.css">
   <script>
+    document.documentElement.classList.add('js');
     if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
       document.documentElement.classList.add('reveal-on');
     }
   </script>
+  <script src="site.js" defer></script>
   <script src="training.js" defer></script>
   <script src="cart-catalog.js" defer></script>
   <script src="cart.js" defer></script>
@@ -33,6 +37,16 @@
         <span class="brand-name">Энержи<br>сэтгэл зүйн төв</span>
       </a>
 
+      <button class="cart-toggle" type="button" aria-label="Сагс хоосон" aria-haspopup="dialog" aria-controls="cart-drawer" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 3.5h2.4l2.5 11a1.5 1.5 0 0 0 1.5 1.2h8.4a1.5 1.5 0 0 0 1.5-1.1L21 7.5H5.8"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg>
+        <span class="cart-count" aria-hidden="true">0</span>
+      </button>
+
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Цэс нээх">
+        <span class="menu-toggle-bars" aria-hidden="true"></span>
+      </button>
+
+      <div class="nav-panel" id="site-menu">
       <nav class="main-nav" aria-label="Үндсэн цэс">
         <a href="index.html">Сэтгэл зүйн зөвлөгөө</a>
         <a href="surgalt.html" aria-current="page">Сургалт</a>
@@ -40,20 +54,17 @@
         <a href="uulzalt.html">Номтой терапи</a>
       </nav>
 
-      <button class="cart-toggle" type="button" aria-label="Сагс хоосон" aria-haspopup="dialog" aria-controls="cart-drawer" hidden>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 3.5h2.4l2.5 11a1.5 1.5 0 0 0 1.5 1.2h8.4a1.5 1.5 0 0 0 1.5-1.1L21 7.5H5.8"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg>
-        <span class="cart-count" aria-hidden="true">0</span>
-      </button>
-
       <a class="btn btn-primary btn-header" href="tel:88116562">
         Зөвлөгөөний цаг товлох
         <img src="assets/icons/arrow-light.svg" alt="" width="14" height="14">
       </a>
+      </div>
     </div>
   </header>
 
   <main id="main">
     <!-- Hero -->
+    <div class="stack-layer stack-hero">
     <section class="t-hero" aria-labelledby="t-hero-title">
       <img class="t-hero-bg" src="assets/training/hero-lake.jpg" alt="" width="1672" height="941" fetchpriority="high">
       <div class="t-hero-shade" aria-hidden="true"></div>
@@ -84,7 +95,7 @@
           <a class="t-link t-link-light" href="#intro">Дэлгэрүүлж үзэх <span aria-hidden="true">↓</span></a>
         </div>
 
-        <ul class="t-facts" aria-label="Сургалтын товч мэдээлэл">
+        <ul class="t-facts" aria-label="Сургалтын товч мэдээлэл" data-countup=".t-fact-num">
           <li class="t-fact">
             <strong><span class="t-fact-num">7</span> хоног</strong>
             <span class="t-fact-label">Өөрийн хэмнэлээр суралцах</span>
@@ -105,6 +116,10 @@
       </div>
     </section>
 
+    </div>
+
+    <div class="stack-rest">
+    <div class="stack-layer stack-practice" data-contour="0.9">
     <!-- Intro -->
     <section id="intro" class="t-container t-intro t-reveal" aria-labelledby="t-intro-title">
       <p class="t-eyebrow">АМЬСГАЛААСАА ЭХЭЛЬЕ</p>
@@ -181,6 +196,9 @@
       <p class="t-breath-note">Амьсгалаа хүчлэхгүй, өөрт тухтай хэмжээнд хийгээрэй. Хүссэн үедээ зогсоож болно.</p>
     </section>
 
+    </div>
+
+    <div class="stack-layer stack-program stack-sheet">
     <!-- Everyday use -->
     <section id="daily" class="t-container t-daily t-reveal" aria-labelledby="t-daily-title">
       <p class="t-eyebrow">ӨДӨР ТУТМЫН АМЬДРАЛД</p>
@@ -211,7 +229,7 @@
     </section>
 
     <!-- 7-day program -->
-    <section id="program" class="t-program" aria-labelledby="t-program-title">
+    <section id="program" class="t-program" aria-labelledby="t-program-title" data-contour="2.2">
       <div class="t-container t-reveal">
         <p class="t-eyebrow">7 ХОНОГИЙН ХӨТӨЛБӨР</p>
         <h2 id="t-program-title" class="t-h2">Нэг өдөр.<br><span>Нэг жижиг алхам.</span></h2>
@@ -282,6 +300,9 @@
       </div>
     </section>
 
+    </div>
+
+    <div class="stack-cover stack-mentor stack-sheet">
     <!-- Teacher -->
     <section id="teacher" class="t-container t-teacher t-reveal" aria-labelledby="t-teacher-title">
       <div class="t-teacher-photo">
@@ -319,10 +340,12 @@
         <p class="t-enroll-note">Өөрийн цаг, өөрийн хэмнэлээр.</p>
       </div>
     </section>
+    </div>
+    </div>
   </main>
 
   <div class="t-footer-wrap">
-    <footer class="container site-footer">
+    <footer class="container site-footer" data-contour="4.1">
       <div class="footer-main">
         <a class="brand brand-footer" href="#top">
           <img class="brand-logo" src="assets/images/logo-mark.png" alt="" width="36" height="36">
