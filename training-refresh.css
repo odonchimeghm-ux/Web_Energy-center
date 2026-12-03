@@ -74,6 +74,18 @@
 /* Амьсгалын дасгалын товч цайвар хавтан дээр биш тул хүрээ цайвар */
 .t-breath-btn:focus-visible { outline-color: #f4f6ee; }
 
+/* Багшийн хөрөг: хуудсанд тохирох хэмжээ (470 → 380px өргөн) ---------- */
+.t-teacher { grid-template-columns: minmax(0, 380px) minmax(0, 1fr); }
+.t-teacher-body { padding-left: 96px; }
+@media (max-width: 1100px) {
+  .t-teacher-body { padding-left: 56px; }
+}
+@media (max-width: 900px) {
+  .t-teacher { grid-template-columns: 1fr; }
+  .t-teacher-photo { max-width: 360px; }
+  .t-teacher-body { padding-left: 0; }
+}
+
 /* "Сагсанд нэмэх" нь бусад хуудастай ижил бөөрөнхийлөлттэй */
 .t-enroll-offer .cart-add { border-radius: 8px; }
 
