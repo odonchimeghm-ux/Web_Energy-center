@@ -170,6 +170,10 @@
 
 /* 6. Давхарлан наалдах хэсгүүд (≥1024px, script.js .stack-on нэмнэ) - */
 .stack-layer { background: var(--bg); }
+.stack-cover {
+  position: relative;
+  background: var(--bg);
+}
 .stack-rest {
   position: relative;
   z-index: 2;
@@ -192,6 +196,20 @@
     box-shadow: 0 -18px 32px -28px rgb(38 56 45 / .45);
   }
   .stack-on .stack-rest { box-shadow: 0 -18px 32px -28px rgb(38 56 45 / .45); }
+
+  /* Үр дүн ба уулзах хэлбэр: өмнөх хэсгийн дээгүүр шинэ хавтан болж гарна */
+  .stack-on .stack-intro { z-index: 0; }
+  .stack-on .stack-results {
+    z-index: 1;
+    border-radius: 28px 28px calc(var(--p, 0) * 24px) calc(var(--p, 0) * 24px);
+    box-shadow: 0 -20px 36px -24px rgb(38 56 45 / .5);
+  }
+  .stack-on .stack-cover {
+    z-index: 2;
+    padding-top: 56px;
+    border-radius: 28px 28px 0 0;
+    box-shadow: 0 -20px 36px -24px rgb(38 56 45 / .5);
+  }
   .stack-on .stack-layer::after {
     content: "";
     position: absolute;
