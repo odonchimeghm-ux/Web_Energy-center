@@ -1,0 +1,539 @@
+/* =========================================================
+   Энержи сэтгэл зүйн төв — Нүүр хуудасны дизайн шинэчлэл
+   styles.css-ийн дараа зөвхөн index.html дээр ачаалагдана.
+   ========================================================= */
+
+:root {
+  --accent: #8fae8b;
+  --accent-soft: rgb(143 174 139 / .25);
+  --contour: rgb(38 56 45 / .07);
+
+  /* Times New Roman → Lora (Ө, Ү үсэг cyrillic-ext дотор багтана) */
+  --serif: "Lora", Georgia, serif;
+
+  --ease-spring: cubic-bezier(.2, 0, 0, 1);
+  --ease-fill: cubic-bezier(.33, 0, 0, 1);
+}
+
+/* 3. Масштаб: том гарчиг, жижиг eyebrow, уншихад эвтэй мөр ---------- */
+.hero-title {
+  font-size: clamp(36px, 5.5vw, 76px);
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+}
+.eyebrow {
+  font-size: 12px;
+  letter-spacing: 1.7px;
+}
+.hero-intro,
+.about-lead,
+.card-text,
+.value p,
+.format p,
+.cta-lead,
+.accordion-body {
+  max-width: 65ch;
+}
+.hero-intro,
+.card-text,
+.value p { font-size: 16px; }
+.hero-intro { line-height: 1.7; }
+
+/* 1. Булангийн хаалтан хүрээ --------------------------------------- */
+.facts,
+.result-card,
+.format {
+  position: relative;
+  border: 0;
+  border-radius: 0;
+}
+.facts::after,
+.result-card::after,
+.format::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath d='M.5 10V.5H10' fill='none' stroke='%232b4738'/%3E%3C/svg%3E") left top / 10px 10px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath d='M0 .5h9.5V10' fill='none' stroke='%232b4738'/%3E%3C/svg%3E") right top / 10px 10px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath d='M.5 0v9.5H10' fill='none' stroke='%232b4738'/%3E%3C/svg%3E") left bottom / 10px 10px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath d='M0 9.5h9.5V0' fill='none' stroke='%232b4738'/%3E%3C/svg%3E") right bottom / 10px 10px no-repeat;
+  transition: inset 250ms var(--ease-spring);
+}
+@media (hover: hover) {
+  .facts:hover::after,
+  .result-card:hover::after,
+  .format:hover::after { inset: -3px; }
+}
+.facts:focus-within::after,
+.result-card:focus-within::after,
+.format:focus-within::after { inset: -3px; }
+
+.facts { background: transparent; }
+.result-card { background: var(--surface-faq); }
+
+/* Формат: хоёр тусдаа хүрээтэй хайрцаг */
+.formats { border: 0; }
+.formats-grid { gap: 24px; }
+.format,
+.format + .format {
+  padding: 26px 28px 22px;
+  border: 0;
+  background: var(--bg);
+}
+
+/* 2. Огтолсон булантай товч ---------------------------------------- */
+.btn-primary,
+.btn-light,
+.btn-outline {
+  --cut: 8px;
+  --btn-bg: var(--green);
+  --btn-ink: #fff;
+  --shape: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%);
+  position: relative;
+  isolation: isolate;
+  border-color: transparent;
+  border-radius: 0;
+  color: var(--btn-ink);
+  transition: color 250ms var(--ease-fill);
+}
+.btn-primary,
+.btn-primary:hover,
+.btn-light,
+.btn-light:hover,
+.btn-outline,
+.btn-outline:hover {
+  background: transparent;
+  border-color: transparent;
+}
+.btn-light { --btn-bg: #f4f6ee; --btn-ink: var(--green); }
+.btn-outline {
+  --btn-bg: #b6c8b6;
+  /* 1px хүрээг огтлолтой нь хамт зурна */
+  --ring: polygon(evenodd,
+    0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 0,
+    1px 1px, 1px calc(100% - 1px), calc(100% - var(--cut) - .41px) calc(100% - 1px),
+    calc(100% - 1px) calc(100% - var(--cut) - .41px), calc(100% - 1px) 1px, 1px 1px);
+}
+
+.btn-primary::before,
+.btn-light::before,
+.btn-outline::before,
+.btn-primary::after,
+.btn-light::after,
+.btn-outline::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  clip-path: var(--shape);
+}
+.btn-primary::before,
+.btn-light::before,
+.btn-outline::before {
+  z-index: -2;
+  background: var(--btn-bg);
+}
+.btn-outline::before { clip-path: var(--ring); }
+
+/* Hover: --accent өнгө зүүнээс баруун тийш дүүрнэ */
+.btn-primary::after,
+.btn-light::after,
+.btn-outline::after {
+  z-index: -1;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 250ms var(--ease-fill);
+}
+.btn img { transition: transform 250ms var(--ease-fill), filter 250ms var(--ease-fill); }
+
+/* Контраст: #8fae8b дээр цагаан 2.4:1 тул текст --ink (5.1:1) болно */
+.btn-primary:hover,
+.btn-light:hover,
+.btn-outline:hover,
+.btn-primary:focus-visible,
+.btn-light:focus-visible,
+.btn-outline:focus-visible { color: var(--ink); }
+.btn-primary:hover::after,
+.btn-light:hover::after,
+.btn-outline:hover::after,
+.btn-primary:focus-visible::after,
+.btn-light:focus-visible::after,
+.btn-outline:focus-visible::after { transform: scaleX(1); }
+.btn:hover img,
+.btn:focus-visible img { transform: translateX(4px); }
+.btn-primary:hover img,
+.btn-outline:hover img,
+.btn-primary:focus-visible img,
+.btn-outline:focus-visible img { filter: brightness(0) opacity(.85); }
+
+/* Фокусын хүрээ товч дээр (pseudo дээр биш) тул огтлогдохгүй */
+.btn:focus-visible { border-radius: 0; }
+.cta :focus-visible,
+.site-footer :focus-visible { outline-color: #f4f6ee; }
+
+/* 4. Үг үгээр гарч ирэх гарчиг (script.js хуваана) ------------------ */
+.split .w { display: inline-block; }
+.reveal-on .split .w {
+  opacity: 0;
+  transform: translateY(.35em);
+  transition:
+    opacity 600ms var(--ease-spring) calc(var(--i, 0) * 90ms),
+    transform 600ms var(--ease-spring) calc(var(--i, 0) * 90ms);
+}
+.reveal-on .is-split-in .w {
+  opacity: 1;
+  transform: none;
+}
+
+/* 5. Контур шугамын дэвсгэр ---------------------------------------- */
+.stack-hero,
+.values,
+.cta,
+.site-footer {
+  position: relative;
+  isolation: isolate;
+}
+.values,
+.cta,
+.site-footer { overflow: clip; }
+.contour {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  color: var(--contour);
+}
+.cta .contour,
+.site-footer .contour { color: rgb(255 255 255 / .08); }
+
+/* 6. Давхарлан наалдах хэсгүүд (≥1024px, script.js .stack-on нэмнэ) - */
+.stack-layer { background: var(--bg); }
+.stack-rest {
+  position: relative;
+  z-index: 2;
+  background: var(--bg);
+}
+@media (min-width: 1024px) {
+  .stack-on .stack-layer {
+    position: sticky;
+    top: var(--stick-top, 0px);
+    overflow: clip;
+    border-radius: calc(var(--p, 0) * 24px);
+    transform: scale(calc(1 - .04 * var(--p, 0)));
+    transform-origin: 50% 100%;
+  }
+  .stack-on .stack-hero { z-index: 0; }
+  .stack-on .stack-facts {
+    z-index: 1;
+    padding-bottom: 8px;
+    transform-origin: 50% 0;
+    box-shadow: 0 -18px 32px -28px rgb(38 56 45 / .45);
+  }
+  .stack-on .stack-rest { box-shadow: 0 -18px 32px -28px rgb(38 56 45 / .45); }
+  .stack-on .stack-layer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+    background: #13201a;
+    opacity: calc(var(--p, 0) * .2);
+  }
+}
+
+/* 7. Үнэ цэн: босоо явцын шугам ------------------------------------- */
+.values-grid {
+  position: relative;
+  column-gap: 88px;
+  row-gap: 24px;
+}
+.values-grid .value:nth-of-type(1) { grid-column: 1; grid-row: 1 / span 2; }
+.values-grid .value:nth-of-type(2) { grid-column: 2; grid-row: 2 / span 2; }
+.values-grid .value:nth-of-type(3) { grid-column: 1; grid-row: 3 / span 2; }
+.values-grid .value:nth-of-type(4) { grid-column: 2; grid-row: 4 / span 2; }
+
+.values-rail {
+  --rail: 1; /* JS-гүй үед бүтэн дүүрсэн харагдана */
+  position: absolute;
+  top: 28px;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  background: var(--line-soft);
+  transform: translateX(-50%);
+}
+.values-rail-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--green);
+  transform: scaleY(var(--rail));
+  transform-origin: 50% 0;
+}
+.values-rail-mark {
+  position: absolute;
+  top: calc(var(--rail) * 100%);
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  background: var(--green);
+  transform: translate(-50%, -50%);
+}
+
+.value {
+  position: relative;
+  align-self: start;
+}
+.value::before {
+  content: "";
+  position: absolute;
+  top: 39px;
+  width: 44px;
+  height: 1px;
+  background: var(--line-soft);
+  transition: background-color 250ms var(--ease-spring);
+}
+.values-grid .value:nth-of-type(odd)::before { left: 100%; }
+.values-grid .value:nth-of-type(even)::before { right: 100%; }
+.value-num { transition: background-color 250ms var(--ease-spring), color 250ms var(--ease-spring), border-color 250ms var(--ease-spring); }
+.value.is-reached::before { background: var(--green); }
+.value.is-reached .value-num {
+  border-color: var(--green);
+  background: var(--green);
+  color: #fff;
+}
+
+/* 8. Тоон үзүүлэлт: bar-ууд нэг удаа өснө --------------------------- */
+.reveal-on .results-grid .bar span {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 700ms var(--ease-spring);
+}
+.reveal-on .results-grid .result-card:nth-child(2) .bar span { transition-delay: 120ms; }
+.reveal-on .results-grid.is-counted .bar span { clip-path: inset(0); }
+.result-big,
+.result-row strong { font-variant-numeric: tabular-nums; }
+
+/* 9. Mobile бүтэн дэлгэцийн цэс ------------------------------------- */
+.menu-toggle { display: none; }
+.nav-panel { display: contents; }
+
+@media (max-width: 1100px) {
+  .js .site-header {
+    position: relative;
+    z-index: 60;
+  }
+  .js .header-inner {
+    position: relative;
+    z-index: 61;
+    flex-wrap: nowrap;
+    min-height: 76px;
+    padding: 0;
+  }
+  .js .brand {
+    position: relative;
+    z-index: 62;
+  }
+  .js .menu-toggle {
+    position: relative;
+    z-index: 62;
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-left: auto;
+    margin-right: -10px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .menu-toggle-bars {
+    position: relative;
+    display: block;
+    width: 22px;
+    height: 8px;
+  }
+  .menu-toggle-bars::before,
+  .menu-toggle-bars::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 1.5px;
+    background: currentColor;
+    transition: transform 300ms var(--ease-spring), top 300ms var(--ease-spring);
+  }
+  .menu-toggle-bars::before { top: 0; }
+  .menu-toggle-bars::after { top: calc(100% - 1.5px); }
+  .menu-open .menu-toggle-bars::before { top: calc(50% - .75px); transform: rotate(45deg); }
+  .menu-open .menu-toggle-bars::after { top: calc(50% - .75px); transform: rotate(-45deg); }
+
+  .js .nav-panel {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 32px;
+    padding: 108px var(--gutter) max(32px, env(safe-area-inset-bottom));
+    overflow-y: auto;
+    background: var(--bg);
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 300ms var(--ease-spring), visibility 0s linear 300ms;
+  }
+  .menu-open .nav-panel {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity 300ms var(--ease-spring), visibility 0s;
+  }
+  .js .main-nav {
+    order: 0;
+    flex-direction: column;
+    gap: 0;
+    width: auto;
+    overflow: visible;
+    padding: 0;
+  }
+  .js .main-nav a {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--lora);
+    font-size: clamp(28px, 7vw, 40px);
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    white-space: normal;
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 450ms var(--ease-spring), transform 450ms var(--ease-spring);
+  }
+  .js .main-nav a:nth-child(2) { --i: 1; }
+  .js .main-nav a:nth-child(3) { --i: 2; }
+  .js .main-nav a:nth-child(4) { --i: 3; }
+  .menu-open .main-nav a {
+    opacity: 1;
+    transform: none;
+    transition-delay: calc(var(--i, 0) * 55ms + 80ms);
+  }
+  .js .main-nav a[aria-current="page"] { color: var(--green); }
+  .js .nav-panel .btn-header {
+    width: 100%;
+    min-height: 54px;
+    justify-content: space-between;
+    padding: 14px 20px;
+    font-size: 15px;
+  }
+  html.menu-open { overflow: hidden; }
+}
+
+/* 10. CTA ба footer: бараан ногоон том хавтан ------------------------ */
+.cta-shell {
+  width: auto;
+  margin: 24px 16px 0;
+}
+.cta {
+  margin-top: 0;
+  padding: 80px max(44px, calc((100% - var(--container)) / 2));
+  border-radius: 20px;
+}
+.cta-main,
+.cta-alt { position: relative; }
+
+.site-footer {
+  width: auto;
+  margin: 16px;
+  padding: 56px max(44px, calc((100% - var(--container)) / 2)) 28px;
+  border-radius: 20px;
+  background: var(--green-deep);
+  color: #c9d4c6;
+}
+.site-footer .brand-name,
+.site-footer .footer-heading { color: #fff; }
+.brand-footer .brand-logo {
+  width: 40px;
+  height: 40px;
+  padding: 4px;
+  border-radius: 50%;
+  background: var(--bg);
+}
+.site-footer .footer-contact a,
+.site-footer .back-top { color: #e5eadf; }
+.site-footer .footer-contact a:hover,
+.site-footer .back-top:hover { color: #fff; }
+.site-footer .contact-icon { stroke: #b6c8b6; }
+.site-footer .footer-main { border-bottom-color: rgb(255 255 255 / .14); }
+.site-footer .footer-copy { color: #aebcaa; }
+
+/* Хуучин reveal: spring easing руу нэгтгэв */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-on .about,
+  .reveal-on .services,
+  .reveal-on .values,
+  .reveal-on .quote,
+  .reveal-on .results,
+  .reveal-on .faq,
+  .reveal-on .formats,
+  .reveal-on .cta {
+    transition: opacity 600ms var(--ease-spring), transform 600ms var(--ease-spring);
+  }
+}
+
+/* Responsive ------------------------------------------------------- */
+@media (max-width: 900px) {
+  .format,
+  .format + .format {
+    padding: 22px 20px 18px;
+    border-top: 0;
+  }
+
+  .values-grid {
+    grid-template-columns: 1fr;
+    row-gap: 16px;
+    padding-left: 30px;
+  }
+  .values-grid .value:nth-of-type(n) { grid-column: 1; grid-row: auto; }
+  .values-rail { left: 6px; transform: none; }
+  .values-grid .value:nth-of-type(n)::before {
+    left: auto;
+    right: 100%;
+    width: 24px;
+  }
+
+  .cta { padding: 40px 24px; }
+  .site-footer { padding: 40px 24px 24px; }
+}
+
+@media (max-width: 640px) {
+  .values { padding: 28px 16px; }
+  .values-grid { padding-left: 22px; }
+  .values-rail { left: 4px; }
+  .values-grid .value:nth-of-type(n)::before { width: 18px; }
+  .value { padding: 20px 18px 22px; }
+  .cta-shell { margin-inline: 12px; }
+  .site-footer { margin: 12px; }
+}
+
+/* Хөдөлгөөн багасгах тохиргоо: шууд харуулна ----------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .btn-primary::after,
+  .btn-light::after,
+  .btn-outline::after,
+  .btn img,
+  .facts::after,
+  .result-card::after,
+  .format::after,
+  .nav-panel,
+  .main-nav a,
+  .menu-toggle-bars::before,
+  .menu-toggle-bars::after { transition: none !important; }
+  .btn:hover img,
+  .btn:focus-visible img { transform: none; }
+}

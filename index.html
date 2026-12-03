@@ -11,14 +11,16 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400..800;1,700..800&family=Lora:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="home.css">
   <script>
+    document.documentElement.classList.add('js');
     if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
       document.documentElement.classList.add('reveal-on');
     }
   </script>
   <script src="script.js" defer></script>
 </head>
-<body id="top">
+<body id="top" class="page-home">
   <a class="skip-link" href="#main">Агуулга руу очих</a>
 
   <!-- Header -->
@@ -29,6 +31,11 @@
         <span class="brand-name">Энержи<br>сэтгэл зүйн төв</span>
       </a>
 
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Цэс нээх">
+        <span class="menu-toggle-bars" aria-hidden="true"></span>
+      </button>
+
+      <div class="nav-panel" id="site-menu">
       <nav class="main-nav" aria-label="Үндсэн цэс">
         <a href="index.html" aria-current="page">Сэтгэл зүйн зөвлөгөө</a>
         <a href="surgalt.html">Сургалт</a>
@@ -40,11 +47,13 @@
         Зөвлөгөөний цаг товлох
         <img src="assets/icons/arrow-light.svg" alt="" width="14" height="14">
       </a>
+      </div>
     </div>
   </header>
 
   <main id="main">
     <!-- Hero -->
+    <div class="stack-layer stack-hero">
     <section class="container hero">
       <div class="hero-head">
         <p class="eyebrow">СЭТГЭЛ ЗҮЙН ЗӨВЛӨГӨӨ</p>
@@ -77,7 +86,10 @@
       </div>
     </section>
 
+    </div>
+
     <!-- Quick facts -->
+    <div class="stack-layer stack-facts">
     <div class="container">
       <ul class="facts">
         <li class="fact">
@@ -103,7 +115,9 @@
         </li>
       </ul>
     </div>
+    </div>
 
+    <div class="stack-rest">
     <!-- About -->
     <section class="container about" aria-labelledby="about-title">
       <div class="about-photo">
@@ -244,6 +258,7 @@
         <h2 id="values-title" class="h2-serif">Үнэ цэн, арга барил</h2>
 
         <div class="values-grid">
+          <div class="values-rail" aria-hidden="true"><span class="values-rail-fill"></span><span class="values-rail-mark"></span></div>
           <article class="value">
             <span class="value-num">01</span>
             <h3 class="h3-serif value-title">Нинж сэтгэл, итгэлцлийн харилцаа</h3>
@@ -387,7 +402,7 @@
     </div>
 
     <!-- CTA -->
-    <div class="container">
+    <div class="container cta-shell">
       <section class="cta" aria-labelledby="cta-title">
         <!-- Primary: book a consultation -->
         <div class="cta-main">
@@ -409,6 +424,7 @@
           </a>
         </div>
       </section>
+    </div>
     </div>
   </main>
 
