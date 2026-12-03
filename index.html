@@ -12,6 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400..800;1,700..800&family=Lora:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="cart.css">
   <script>
     document.documentElement.classList.add('js');
     if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
@@ -19,6 +20,8 @@
     }
   </script>
   <script src="script.js" defer></script>
+  <script src="cart-catalog.js" defer></script>
+  <script src="cart.js" defer></script>
 </head>
 <body id="top" class="page-home">
   <a class="skip-link" href="#main">Агуулга руу очих</a>
@@ -30,6 +33,11 @@
         <img class="brand-logo" src="assets/images/logo-mark.png" alt="" width="42" height="42">
         <span class="brand-name">Энержи<br>сэтгэл зүйн төв</span>
       </a>
+
+      <button class="cart-toggle" type="button" aria-label="Сагс хоосон" aria-haspopup="dialog" aria-controls="cart-drawer" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.1a2 2 0 0 1-2 1.9H8.2a2 2 0 0 1-2-1.9L5 8Z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></svg>
+        <span class="cart-count" aria-hidden="true">0</span>
+      </button>
 
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Цэс нээх">
         <span class="menu-toggle-bars" aria-hidden="true"></span>
@@ -204,6 +212,7 @@
               Зөвлөгөөний цаг товлох
               <img src="assets/icons/arrow-light.svg" alt="" width="14" height="14">
             </a>
+            <button class="cart-add" type="button" data-cart-add="consult-individual" hidden>Сагсанд нэмэх</button>
           </div>
         </article>
 
@@ -227,6 +236,7 @@
               Зөвлөгөөний цаг товлох
               <img src="assets/icons/arrow-light.svg" alt="" width="14" height="14">
             </a>
+            <button class="cart-add" type="button" data-cart-add="consult-couple" hidden>Сагсанд нэмэх</button>
           </div>
         </article>
 
@@ -249,6 +259,7 @@
               Зөвлөгөөний цаг товлох
               <img src="assets/icons/arrow-light.svg" alt="" width="14" height="14">
             </a>
+            <button class="cart-add" type="button" data-cart-add="consult-teen" hidden>Сагсанд нэмэх</button>
           </div>
         </article>
       </div>

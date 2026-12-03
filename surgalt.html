@@ -12,12 +12,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&family=Manrope:wght@400..700&family=Lora:ital@1&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="training.css">
+  <link rel="stylesheet" href="cart.css">
   <script>
     if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
       document.documentElement.classList.add('reveal-on');
     }
   </script>
   <script src="training.js" defer></script>
+  <script src="cart-catalog.js" defer></script>
+  <script src="cart.js" defer></script>
 </head>
 <body id="top" class="page-training">
   <a class="skip-link" href="#main">Агуулга руу очих</a>
@@ -36,6 +39,11 @@
         <a href="delguur.html">Дэлгүүр</a>
         <a href="uulzalt.html">Номтой терапи</a>
       </nav>
+
+      <button class="cart-toggle" type="button" aria-label="Сагс хоосон" aria-haspopup="dialog" aria-controls="cart-drawer" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.1a2 2 0 0 1-2 1.9H8.2a2 2 0 0 1-2-1.9L5 8Z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></svg>
+        <span class="cart-count" aria-hidden="true">0</span>
+      </button>
 
       <a class="btn btn-primary btn-header" href="tel:88116562">
         Зөвлөгөөний цаг товлох
@@ -306,6 +314,7 @@
           <p class="t-enroll-price">49,000₮</p>
           <p class="t-enroll-price-label">Сургалтын нийт төлбөр</p>
           <a class="t-btn t-btn-lime t-enroll-btn" href="tel:88116562">Сургалтад бүртгүүлэх</a>
+          <button class="cart-add cart-add-light" type="button" data-cart-add="training" hidden>Сагсанд нэмэх</button>
         </div>
         <p class="t-enroll-note">Өөрийн цаг, өөрийн хэмнэлээр.</p>
       </div>
