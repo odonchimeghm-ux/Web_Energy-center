@@ -20,15 +20,15 @@
   height: 42px;
   margin-left: -10px;
   padding: 0;
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  background: transparent;
-  color: var(--ink);
+  border: 0;
+  border-radius: 6px;
+  background: var(--green);
+  color: #fff;
   cursor: pointer;
-  transition: border-color .2s, background-color .2s;
+  transition: background-color .2s;
 }
-.cart-toggle:hover { border-color: var(--green); background: rgb(143 174 139 / .18); }
-.cart-toggle svg { width: 20px; height: 20px; }
+.cart-toggle:hover { background: #1f3529; }
+.cart-toggle svg { width: 24px; height: 24px; }
 .cart-count {
   position: absolute;
   top: -5px;
@@ -38,10 +38,10 @@
   min-width: 19px;
   height: 19px;
   padding: 0 5px;
-  border: 2px solid var(--bg);
+  border: 1.5px solid var(--green);
   border-radius: 999px;
-  background: var(--green);
-  color: #fff;
+  background: #fff;
+  color: var(--green);
   font-size: 10.5px;
   font-weight: 700;
   line-height: 1;
