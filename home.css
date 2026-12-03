@@ -537,3 +537,11 @@
   .btn:hover img,
   .btn:focus-visible img { transform: none; }
 }
+
+/* Боловсрол, ажлын туршлага: хүссэн хүн нээж үзнэ ------------------ */
+.accordion-creds {
+  margin-bottom: 0;
+  border-top: 1px solid var(--line);
+}
+.accordion-creds + .accordion-lg { margin-top: 0; }
+.accordion-creds .creds { margin: 4px 0 20px; }
