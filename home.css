@@ -39,50 +39,6 @@
 .value p { font-size: 16px; }
 .hero-intro { line-height: 1.7; }
 
-/* 1. Булангийн хаалтан хүрээ --------------------------------------- */
-.facts,
-.result-card,
-.format {
-  position: relative;
-  border: 0;
-  border-radius: 0;
-}
-.facts::after,
-.result-card::after,
-.format::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath d='M.5 10V.5H10' fill='none' stroke='%232b4738'/%3E%3C/svg%3E") left top / 10px 10px no-repeat,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath d='M0 .5h9.5V10' fill='none' stroke='%232b4738'/%3E%3C/svg%3E") right top / 10px 10px no-repeat,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath d='M.5 0v9.5H10' fill='none' stroke='%232b4738'/%3E%3C/svg%3E") left bottom / 10px 10px no-repeat,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath d='M0 9.5h9.5V0' fill='none' stroke='%232b4738'/%3E%3C/svg%3E") right bottom / 10px 10px no-repeat;
-  transition: inset 250ms var(--ease-spring);
-}
-@media (hover: hover) {
-  .facts:hover::after,
-  .result-card:hover::after,
-  .format:hover::after { inset: -3px; }
-}
-.facts:focus-within::after,
-.result-card:focus-within::after,
-.format:focus-within::after { inset: -3px; }
-
-.facts { background: transparent; }
-.result-card { background: var(--surface-faq); }
-
-/* Формат: хоёр тусдаа хүрээтэй хайрцаг */
-.formats { border: 0; }
-.formats-grid { gap: 24px; }
-.format,
-.format + .format {
-  padding: 26px 28px 22px;
-  border: 0;
-  background: var(--bg);
-}
-
 /* 2. Огтолсон булантай товч ---------------------------------------- */
 .btn-primary,
 .btn-light,
@@ -488,12 +444,6 @@
 
 /* Responsive ------------------------------------------------------- */
 @media (max-width: 900px) {
-  .format,
-  .format + .format {
-    padding: 22px 20px 18px;
-    border-top: 0;
-  }
-
   .values-grid {
     grid-template-columns: 1fr;
     row-gap: 16px;
@@ -527,9 +477,6 @@
   .btn-light::after,
   .btn-outline::after,
   .btn img,
-  .facts::after,
-  .result-card::after,
-  .format::after,
   .nav-panel,
   .main-nav a,
   .menu-toggle-bars::before,
