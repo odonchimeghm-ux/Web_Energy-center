@@ -12,6 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400..800;1,700..800&family=Lora:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="cart.css">
   <script>
     document.documentElement.classList.add('js');
     if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
@@ -19,6 +20,8 @@
     }
   </script>
   <script src="script.js" defer></script>
+  <script src="cart-catalog.js" defer></script>
+  <script src="cart.js" defer></script>
 </head>
 <body id="top" class="page-home">
   <a class="skip-link" href="#main">Агуулга руу очих</a>
@@ -30,6 +33,11 @@
         <img class="brand-logo" src="assets/images/logo-mark.png" alt="" width="42" height="42">
         <span class="brand-name">Энержи<br>сэтгэл зүйн төв</span>
       </a>
+
+      <button class="cart-toggle" type="button" aria-label="Сагс хоосон" aria-haspopup="dialog" aria-controls="cart-drawer" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 3.5h2.4l2.5 11a1.5 1.5 0 0 0 1.5 1.2h8.4a1.5 1.5 0 0 0 1.5-1.1L21 7.5H5.8"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg>
+        <span class="cart-count" aria-hidden="true">0</span>
+      </button>
 
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Цэс нээх">
         <span class="menu-toggle-bars" aria-hidden="true"></span>
@@ -118,6 +126,7 @@
     </div>
 
     <div class="stack-rest">
+    <div class="stack-layer stack-intro">
     <!-- About -->
     <section class="container about" aria-labelledby="about-title">
       <div class="about-photo">
@@ -130,6 +139,8 @@
         <p class="about-role">Сэтгэл зүйч · Эерэг сэтгэл заслын зөвлөх</p>
         <p class="about-lead">Хүн болгонд ойлгогдох, сонсогдох хэрэгцээ байдаг. Та заавал өнгөрсөн үеийн хүнд хэцүү нөхцөл байдлыг дахин туулах шаардлагагүй. Таны бие, сэтгэлийн бэлэн байдалд нийцүүлэн, эерэг сэтгэл засал, соматик суурьтай арга аргачлал бүхий сэтгэл зүйн зөвлөгөө үйлчилгээг үзүүлж байна.</p>
 
+        <details class="accordion accordion-lg accordion-creds">
+          <summary>Боловсрол, ажлын туршлага <span class="plus" aria-hidden="true">+</span></summary>
         <div class="creds">
           <div>
             <h3 class="h3-serif">Боловсрол, мэргэшил</h3>
@@ -153,6 +164,7 @@
             </ul>
           </div>
         </div>
+        </details>
 
         <details class="accordion accordion-lg">
           <summary>Мэргэжлийн сургалт, хөтөлбөрүүд <span class="plus" aria-hidden="true">+</span></summary>
@@ -201,6 +213,7 @@
               Зөвлөгөөний цаг товлох
               <img src="assets/icons/arrow-light.svg" alt="" width="14" height="14">
             </a>
+            <button class="cart-add" type="button" data-cart-add="consult-individual" hidden>Сагсанд нэмэх</button>
           </div>
         </article>
 
@@ -224,6 +237,7 @@
               Зөвлөгөөний цаг товлох
               <img src="assets/icons/arrow-light.svg" alt="" width="14" height="14">
             </a>
+            <button class="cart-add" type="button" data-cart-add="consult-couple" hidden>Сагсанд нэмэх</button>
           </div>
         </article>
 
@@ -246,6 +260,7 @@
               Зөвлөгөөний цаг товлох
               <img src="assets/icons/arrow-light.svg" alt="" width="14" height="14">
             </a>
+            <button class="cart-add" type="button" data-cart-add="consult-teen" hidden>Сагсанд нэмэх</button>
           </div>
         </article>
       </div>
@@ -288,6 +303,9 @@
       <blockquote class="quote">Сэтгэлээ сонсож, хэрэгтэй үедээ дэмжлэг авах нь өөрийгөө хайрлах нэг хэлбэр юм.</blockquote>
     </div>
 
+    </div>
+
+    <div class="stack-layer stack-results">
     <!-- Results -->
     <section class="container results" aria-labelledby="results-title">
       <h2 id="results-title" class="h2-serif">Сэтгэл зүйн дэмжлэгийн<br>үр дүн</h2>
@@ -372,6 +390,9 @@
       </div>
     </section>
 
+    </div>
+
+    <div class="stack-cover stack-formats">
     <!-- Formats -->
     <div class="container">
       <section class="formats" aria-labelledby="formats-title">
@@ -424,6 +445,7 @@
           </a>
         </div>
       </section>
+    </div>
     </div>
     </div>
   </main>

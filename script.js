@@ -280,16 +280,18 @@
     document.addEventListener('visibilitychange', function () { self.wake(); });
   }
 
-  /* ---------- 6. Давхарлан наалдах hero ба facts (≥1024px) ---------- */
-  var layers = Array.prototype.slice.call(document.querySelectorAll('.stack-layer'));
-  var rest = document.querySelector('.stack-rest');
+  /* ---------- 6. Давхарлан наалдах хэсгүүд (≥1024px) ---------- */
+  // .stack-layer бүр наалдаж, дараагийн ах дүү элемент нь дээгүүр нь гулсаж гарна:
+  // hero → facts → (танилцуулга … ишлэл) → (үр дүн, FAQ) → (уулзах хэлбэр, CTA).
+  var layers = Array.prototype.slice.call(document.querySelectorAll('.stack-layer')).filter(function (l) {
+    return l.nextElementSibling;
+  });
   var stackMQ = matchMedia('(min-width: 1024px)');
   var stackOn = false;
-  var heroCovered = false;
-  var heroContour = null;
+  var contours = [];
 
   function measureStack() {
-    stackOn = !!(motionOK && stackMQ.matches && layers.length && rest);
+    stackOn = !!(motionOK && stackMQ.matches && layers.length);
     root.classList.toggle('stack-on', stackOn);
     layers.forEach(function (layer) {
       if (stackOn) {
@@ -298,46 +300,90 @@
       } else {
         layer.style.removeProperty('--stick-top');
         layer.style.removeProperty('--p');
+        layer.stackCovered = false;
       }
     });
-    heroCovered = false;
     updateStack();
+  }
+
+  // Дараагийн аль нэг хэсэг дэлгэцийг бүтэн бүрхсэн үү (тэгвэл контурыг зогсооно).
+  function fullyCovered(layer, vh) {
+    for (var n = layer.nextElementSibling; n; n = n.nextElementSibling) {
+      var r = n.getBoundingClientRect();
+      if (r.top <= 0 && r.bottom >= vh) return true;
+    }
+    return false;
   }
 
   function updateStack() {
     if (!stackOn) return;
     var vh = innerHeight;
-    layers.forEach(function (layer, i) {
+    layers.forEach(function (layer) {
       // Явц нь давхарга наалдсаны дараа дараагийн хэсэг түүнийг хэр бүрхсэнээр тооцогдоно.
-      var next = layers[i + 1] || rest;
       var h = layer.offsetHeight;
       var stuckBottom = Math.min(0, vh - h) + h;
       var span = Math.min(h, vh);
-      var p = clamp((stuckBottom - next.getBoundingClientRect().top) / span, 0, 1);
+      var p = clamp((stuckBottom - layer.nextElementSibling.getBoundingClientRect().top) / span, 0, 1);
       layer.style.setProperty('--p', p.toFixed(3));
+      var covered = fullyCovered(layer, vh);
+      if (covered !== !!layer.stackCovered) {
+        layer.stackCovered = covered;
+        if (!covered) contours.forEach(function (c) { c.wake(); });
+      }
     });
-    var covered = rest.getBoundingClientRect().top <= 0;
-    if (covered !== heroCovered) {
-      heroCovered = covered;
-      if (!covered && heroContour) heroContour.wake();
-    }
   }
 
-  if (layers.length && rest) {
+  if (layers.length) {
     scrollTasks.push(updateStack);
     resizeTasks.push(measureStack);
     if (stackMQ.addEventListener) stackMQ.addEventListener('change', measureStack);
     window.addEventListener('load', measureStack);
+    // FAQ, accordion нээгдэхэд өндөр өөрчлөгдөнө
+    if ('ResizeObserver' in window) {
+      var ro = new ResizeObserver(function () { requestAnimationFrame(measureStack); });
+      layers.forEach(function (l) { ro.observe(l); });
+    }
     measureStack();
   }
 
-  // Контурууд: hero, үнэ цэн, CTA, footer
-  var heroHost = document.querySelector('.stack-hero');
-  if (heroHost) heroContour = new Contour(heroHost, 0.3, function () { return stackOn && heroCovered; });
-  [['.values', 1.7], ['.cta', 2.9], ['.site-footer', 4.1]].forEach(function (pair) {
+  // Контурууд: hero, үнэ цэн, CTA, footer. Давхарга нь бүрхэгдсэн үед зогсоно.
+  [['.stack-hero', 0.3], ['.values', 1.7], ['.cta', 2.9], ['.site-footer', 4.1]].forEach(function (pair) {
     var host = document.querySelector(pair[0]);
-    if (host) new Contour(host, pair[1]);
+    if (!host) return;
+    var layer = host.closest('.stack-layer');
+    contours.push(new Contour(host, pair[1], function () { return stackOn && layer && layer.stackCovered; }));
   });
+
+  /* ---------- 8. Хулганы заагчийг дагах гэрэлтэлт ---------- */
+  // Зөвхөн хулганатай төхөөрөмж дээр. Холбоос, товч дээр гэрэл томорч тодорно.
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    var glow = document.createElement('div');
+    glow.className = 'cursor-glow';
+    glow.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(glow);
+
+    var gx = -9999, gy = -9999, tx = gx, ty = gy, glowRaf = 0;
+    var follow = motionOK ? 0.2 : 1; // хөдөлгөөн багасгах үед шууд дагана
+
+    var moveGlow = function () {
+      gx += (tx - gx) * follow;
+      gy += (ty - gy) * follow;
+      glow.style.transform = 'translate3d(' + gx.toFixed(1) + 'px,' + gy.toFixed(1) + 'px,0)';
+      glowRaf = (Math.abs(tx - gx) > 0.3 || Math.abs(ty - gy) > 0.3) ? requestAnimationFrame(moveGlow) : 0;
+    };
+
+    document.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      tx = e.clientX;
+      ty = e.clientY;
+      if (!glow.classList.contains('is-on')) { gx = tx; gy = ty; glow.classList.add('is-on'); }
+      glow.classList.toggle('is-active', !!(e.target.closest && e.target.closest('a, button, summary, input, select, label')));
+      if (!glowRaf) glowRaf = requestAnimationFrame(moveGlow);
+    }, { passive: true });
+
+    document.documentElement.addEventListener('mouseleave', function () { glow.classList.remove('is-on'); });
+    window.addEventListener('blur', function () { glow.classList.remove('is-on'); });
+  }
 
   /* ---------- 7. Mobile бүтэн дэлгэцийн цэс (<1100px) ---------- */
   var toggle = document.querySelector('.menu-toggle');
