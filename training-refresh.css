@@ -1,0 +1,105 @@
+/* =========================================================
+   Энержи сэтгэл зүйн төв — Сургалт хуудасны дизайн шинэчлэл
+   site.css ба training.css-ийн дараа зөвхөн surgalt.html дээр ачаалагдана.
+   ========================================================= */
+
+/* Давхаргын дэвсгэр нь хуудасны өнгө */
+.page-training { --page-bg: var(--t-bg); }
+
+/* Урт текст: уншихад эвтэй мөрийн урт */
+.t-intro-lead,
+.t-teacher-text,
+.t-panel-text { max-width: 65ch; }
+.t-intro-lead { margin-inline: auto; }
+
+/* Огтолсон булантай lime / glass товч ------------------------------ */
+.t-btn {
+  --cut: 8px;
+  --shape: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%);
+  position: relative;
+  isolation: isolate;
+  border-color: transparent;
+  border-radius: 0;
+  transition: color 250ms var(--ease-fill), transform .2s;
+}
+.t-btn-lime,
+.t-btn-lime:hover,
+.t-btn-glass,
+.t-btn-glass:hover {
+  background: transparent;
+  border-color: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.t-btn-lime { --btn-bg: var(--t-lime); }
+.t-btn-glass {
+  --btn-bg: rgb(255 255 255 / .56);
+  /* 1px хүрээг огтлолтой нь хамт зурна */
+  --ring: polygon(evenodd,
+    0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 0,
+    1px 1px, 1px calc(100% - 1px), calc(100% - var(--cut) - .41px) calc(100% - 1px),
+    calc(100% - 1px) calc(100% - var(--cut) - .41px), calc(100% - 1px) 1px, 1px 1px);
+}
+.t-btn::before,
+.t-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  clip-path: var(--shape);
+}
+.t-btn::before {
+  z-index: -2;
+  background: var(--btn-bg);
+}
+.t-btn-glass::before { clip-path: var(--ring); }
+
+/* Hover: --accent зүүнээс баруун тийш дүүрнэ; текст --t-ink (4.8:1) */
+.t-btn::after {
+  z-index: -1;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 250ms var(--ease-fill);
+}
+.t-btn:hover,
+.t-btn:focus-visible { color: var(--t-ink); }
+.t-btn:hover::after,
+.t-btn:focus-visible::after { transform: scaleX(1); }
+.t-btn:focus-visible { border-radius: 0; outline-color: #f4f6ee; }
+.t-play { border-left-color: currentColor; }
+.t-btn-price-tag { transition: border-color 250ms var(--ease-fill); }
+.t-btn:hover .t-btn-price-tag { border-left-color: rgb(25 62 51 / .35); }
+
+/* Амьсгалын дасгалын товч цайвар хавтан дээр биш тул хүрээ цайвар */
+.t-breath-btn:focus-visible { outline-color: #f4f6ee; }
+
+/* "Сагсанд нэмэх" нь бусад хуудастай ижил бөөрөнхийлөлттэй */
+.t-enroll-offer .cart-add { border-radius: 8px; }
+
+/* Бүртгэлийн хэсэг: дэлгэцийн ирмэгээс 16px зайтай том хавтан ------ */
+.t-enroll.t-container {
+  width: auto;
+  margin-inline: 16px;
+  border-radius: 20px;
+}
+.t-enroll-inner { padding-block: 96px; }
+
+/* Footer: icon-ууд бараан дэвсгэр дээр цайвар ----------------------- */
+.t-footer-wrap { background: transparent; }
+.site-footer .t-contact-icon img { filter: brightness(0) invert(1); opacity: .72; }
+
+/* Mobile цэс: training.css-ийн цэсний өнгийг нүүр хуудастай ижил болгоно */
+@media (max-width: 1100px) {
+  .js .page-training .main-nav a { color: var(--ink); font-weight: 400; }
+  .js .page-training .main-nav a[aria-current="page"] { color: var(--green); }
+}
+
+@media (max-width: 640px) {
+  .t-enroll.t-container { margin-inline: 12px; }
+  .t-enroll-inner { padding-block: 56px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-btn::after { transition: none !important; }
+}
