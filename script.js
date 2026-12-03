@@ -354,6 +354,37 @@
     contours.push(new Contour(host, pair[1], function () { return stackOn && layer && layer.stackCovered; }));
   });
 
+  /* ---------- 8. Хулганы заагчийг дагах гэрэлтэлт ---------- */
+  // Зөвхөн хулганатай төхөөрөмж дээр. Холбоос, товч дээр гэрэл томорч тодорно.
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    var glow = document.createElement('div');
+    glow.className = 'cursor-glow';
+    glow.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(glow);
+
+    var gx = -9999, gy = -9999, tx = gx, ty = gy, glowRaf = 0;
+    var follow = motionOK ? 0.2 : 1; // хөдөлгөөн багасгах үед шууд дагана
+
+    var moveGlow = function () {
+      gx += (tx - gx) * follow;
+      gy += (ty - gy) * follow;
+      glow.style.transform = 'translate3d(' + gx.toFixed(1) + 'px,' + gy.toFixed(1) + 'px,0)';
+      glowRaf = (Math.abs(tx - gx) > 0.3 || Math.abs(ty - gy) > 0.3) ? requestAnimationFrame(moveGlow) : 0;
+    };
+
+    document.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      tx = e.clientX;
+      ty = e.clientY;
+      if (!glow.classList.contains('is-on')) { gx = tx; gy = ty; glow.classList.add('is-on'); }
+      glow.classList.toggle('is-active', !!(e.target.closest && e.target.closest('a, button, summary, input, select, label')));
+      if (!glowRaf) glowRaf = requestAnimationFrame(moveGlow);
+    }, { passive: true });
+
+    document.documentElement.addEventListener('mouseleave', function () { glow.classList.remove('is-on'); });
+    window.addEventListener('blur', function () { glow.classList.remove('is-on'); });
+  }
+
   /* ---------- 7. Mobile бүтэн дэлгэцийн цэс (<1100px) ---------- */
   var toggle = document.querySelector('.menu-toggle');
   var panel = document.getElementById('site-menu');
