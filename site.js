@@ -108,22 +108,29 @@
 
   /* ---------- 2. Тоон үзүүлэлт 0-ээс бодит утга хүртэл өснө ---------- */
   // Текст доторх тоо бүрийг (58.4%, 10–20, 2.5) аравтын оронтой нь хадгалж өсгөнө.
+  // Зөвхөн текст node-уудыг өөрчилнө: "30<small>мин</small>" мэт доторх элемент хадгалагдана.
   if (revealOn) {
     document.querySelectorAll('[data-countup]').forEach(function (group) {
-      var items = Array.prototype.map.call(group.querySelectorAll(group.getAttribute('data-countup')), function (el) {
-        var text = el.textContent;
-        var parts = text.split(/(\d+(?:\.\d+)?)/);
-        if (parts.length < 2) return null;
-        var render = function (e) {
-          return parts.map(function (p, i) {
-            if (i % 2 === 0) return p;
-            var dec = (p.split('.')[1] || '').length;
-            return (parseFloat(p) * e).toFixed(dec);
-          }).join('');
-        };
-        el.textContent = render(0);
-        return { el: el, text: text, render: render };
-      }).filter(Boolean);
+      var items = [];
+      group.querySelectorAll(group.getAttribute('data-countup')).forEach(function (el) {
+        var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        for (var node = walker.nextNode(); node; node = walker.nextNode()) {
+          var text = node.nodeValue;
+          var parts = text.split(/(\d+(?:\.\d+)?)/);
+          if (parts.length < 2) continue;
+          var render = (function (parts) {
+            return function (e) {
+              return parts.map(function (p, i) {
+                if (i % 2 === 0) return p;
+                var dec = (p.split('.')[1] || '').length;
+                return (parseFloat(p) * e).toFixed(dec);
+              }).join('');
+            };
+          })(parts);
+          items.push({ node: node, text: text, render: render });
+        }
+      });
+      items.forEach(function (n) { n.node.nodeValue = n.render(0); });
 
       onceVisible(group, function () {
         group.classList.add('is-counted');
@@ -131,7 +138,7 @@
         (function frame(now) {
           var t = clamp((now - start) / 700, 0, 1);
           var e = 1 - Math.pow(1 - t, 3);
-          items.forEach(function (n) { n.el.textContent = t < 1 ? n.render(e) : n.text; });
+          items.forEach(function (n) { n.node.nodeValue = t < 1 ? n.render(e) : n.text; });
           if (t < 1) requestAnimationFrame(frame);
         })(start);
       }, { threshold: 0.35 });
