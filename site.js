@@ -305,7 +305,55 @@
     });
   }
 
+  // Keyboard фокус бүрхэгдсэн давхарга дотор очвол (WCAG 2.4.11) тэр давхаргыг бүрэн харагдах
+  // байрлал руу шууд scroll хийнэ. Хулганаар дарахад (:focus-visible биш) хуудас үсрэхгүй.
+  function revealFocused(e) {
+    if (!stackOn) return;
+    var el = e.target;
+    if (!el.matches || !el.matches(':focus-visible')) return;
+    var layer = el.closest && el.closest('.stack-layer');
+    if (!layer || layers.indexOf(layer) === -1) return;
+    // Хөтөч өөрийн (smooth) фокусын scroll-оо дуусгасны дараа шалгана
+    clearTimeout(revealTimer);
+    var done = false;
+    var run = function () {
+      if (done) return;
+      done = true;
+      clearTimeout(revealTimer);
+      window.removeEventListener('scrollend', run);
+      if (document.activeElement === el) revealIn(el, layer);
+    };
+    window.addEventListener('scrollend', run);
+    revealTimer = setTimeout(run, 600);
+  }
+  var revealTimer = 0;
+
+  function isObscured(el) {
+    var r = el.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > innerHeight) return true;
+    var hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    return !hit || !el.contains(hit);
+  }
+
+  function revealIn(el, layer) {
+    if (!isObscured(el)) return;
+    var vh = innerHeight;
+    var h = layer.offsetHeight;
+    var stickTop = Math.min(0, vh - h);
+    var next = layer.nextElementSibling.getBoundingClientRect().top;
+    var covered = stickTop + h - next; // дараагийн хэсэг давхаргыг хэдэн px бүрхсэн
+
+    // Элементийн давхарга доторх байрлал (transform scale нөлөөлөхгүй offsetTop-оор)
+    var o = 0;
+    for (var n = el; n && n !== layer; n = n.offsetParent) o += n.offsetTop;
+    var y = stickTop + o; // бүрхэлт эхлэх мөчид элементийн дэлгэц дээрх байрлал
+    var extra = Math.max(0, 24 - y);
+    if (covered <= 0 && extra === 0) return;
+    window.scrollTo({ top: Math.max(0, scrollY - Math.max(0, covered) - extra), behavior: 'instant' });
+  }
+
   if (layers.length) {
+    document.addEventListener('focusin', revealFocused);
     scrollTasks.push(updateStack);
     resizeTasks.push(measureStack);
     if (stackMQ.addEventListener) stackMQ.addEventListener('change', measureStack);

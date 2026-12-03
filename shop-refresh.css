@@ -1,0 +1,129 @@
+/* =========================================================
+   Энержи сэтгэл зүйн төв — Дэлгүүр хуудасны дизайн шинэчлэл
+   site.css ба shop.css-ийн дараа зөвхөн delguur.html дээр ачаалагдана.
+   ========================================================= */
+
+/* Масштаб: нүүрний гарчиг том, урт текст уншихад эвтэй ------------- */
+.s-intro-title {
+  font-size: clamp(36px, 5vw, 68px);
+  line-height: 1.12;
+}
+.s-book-text,
+.s-about-text p,
+.s-journal-text { max-width: 65ch; }
+
+/* Контраст (WCAG AA 4.5:1): жижиг саарал-ногоон текстийг бага зэрэг бараан болгоно.
+   Цагаан, цөцгий, дэвтрийн ногоон (#eaf0e5) дэвсгэр бүрт 4.6:1-ээс дээш. */
+.page-shop { --s-eyebrow: #5a6e5b; }
+.s-note,
+.s-book-author,
+.s-price-label,
+.s-inside-note { color: #5e6f60; }
+
+/* Огтолсон булантай товч ------------------------------------------- */
+.s-btn {
+  --cut: 8px;
+  --btn-bg: var(--s-btn);
+  --shape: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%);
+  position: relative;
+  isolation: isolate;
+  transition: color 250ms var(--ease-fill);
+}
+.s-btn,
+.s-btn:hover,
+.s-btn-outline,
+.s-btn-outline:hover {
+  border-color: transparent;
+  border-radius: 0;
+  background: transparent;
+}
+.s-btn-outline {
+  --btn-bg: #9dac95;
+  /* 1px хүрээг огтлолтой нь хамт зурна */
+  --ring: polygon(evenodd,
+    0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 0,
+    1px 1px, 1px calc(100% - 1px), calc(100% - var(--cut) - .41px) calc(100% - 1px),
+    calc(100% - 1px) calc(100% - var(--cut) - .41px), calc(100% - 1px) 1px, 1px 1px);
+}
+.s-btn::before,
+.s-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  clip-path: var(--shape);
+}
+.s-btn::before {
+  z-index: -2;
+  background: var(--btn-bg);
+}
+.s-btn-outline::before { clip-path: var(--ring); }
+
+/* Hover: --accent зүүнээс баруун тийш дүүрнэ; текст --s-ink (4.7:1) */
+.s-btn::after {
+  z-index: -1;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 250ms var(--ease-fill);
+}
+.s-btn:hover,
+.s-btn:focus-visible { color: var(--s-ink); }
+.s-btn:hover::after,
+.s-btn:focus-visible::after { transform: scaleX(1); }
+.s-btn:focus-visible { border-radius: 0; }
+
+/* Дэвтрийн ногоон бүс: өмнөх хэсгийн дээгүүр хавтан болж гарна ----- */
+/* Зайг бүсийн margin-аас давхаргын доод padding руу шилжүүлнэ */
+.stack-shop { padding-bottom: 120px; }
+.stack-journal .s-journal { margin-top: 0; }
+@media (min-width: 1024px) {
+  .stack-on .stack-journal .s-journal { border-top: 0; }
+}
+
+/* Төгсгөл: бараан ногоон том хавтан ---------------------------------- */
+.stack-closing { padding-top: 24px; }
+.s-closing.s-wrap {
+  overflow: clip;
+  width: auto;
+  margin: 0 16px;
+  padding: 88px 24px 96px;
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 88% 10%, rgba(216, 223, 208, .12), transparent 45%),
+    radial-gradient(circle at 6% 100%, rgba(124, 149, 125, .22), transparent 50%),
+    var(--green-deep);
+  color: #e5eadf;
+}
+.s-closing .contour { color: rgb(255 255 255 / .08); }
+.s-closing .s-eyebrow { color: #c9d4c6; }
+.s-closing-title { color: #fff; }
+.s-closing-title span { color: #cfe3b8; }
+.s-closing .s-sprout img { filter: brightness(1.55) saturate(.9); }
+.s-closing .s-btn { --btn-bg: #f4f6ee; color: var(--s-ink); }
+.s-closing .s-btn-outline { --btn-bg: #b6c8b6; color: #fff; }
+.s-closing .s-btn:hover,
+.s-closing .s-btn:focus-visible { color: var(--s-ink); }
+.s-closing :focus-visible { outline-color: #f4f6ee; }
+
+/* Mobile цэс: shop.css-ийн цэсний жинг нүүр хуудастай ижил болгоно -- */
+@media (max-width: 1100px) {
+  .js .page-shop .main-nav a { color: var(--ink); font-weight: 400; }
+  .js .page-shop .main-nav a[aria-current="page"] { color: var(--green); }
+}
+
+/* Footer: icon-ууд бараан дэвсгэр дээр цайвар ----------------------- */
+.s-footer-wrap { background: transparent; }
+.site-footer .s-contact-icon img { filter: brightness(0) invert(1); opacity: .72; }
+
+@media (max-width: 900px) {
+  .stack-shop { padding-bottom: 88px; }
+  .s-closing.s-wrap { padding: 64px 24px 72px; }
+}
+@media (max-width: 640px) {
+  .s-closing.s-wrap { margin-inline: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .s-btn::after { transition: none !important; }
+}
