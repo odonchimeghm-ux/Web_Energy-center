@@ -156,7 +156,7 @@
   function minutes(l) { return l.duration ? l.duration + ' мин' : ''; }
   // Нэвтэрсний дараа буцах хуудас: зөвхөн энэ сайтын хуудас (гадагш үсрүүлэхгүй)
   function safeNext(value) {
-    return /^[a-z-]+\.html(\?[\w=&%.:-]*)?$/i.test(value || '') ? value : 'minii-hicheel.html';
+    return /^([a-z-]+\.html|admin)(\?[\w=&%.:-]*)?$/i.test(value || '') ? value : 'minii-hicheel.html';
   }
   function loginUrl() {
     return 'nevtreh.html?next=' + encodeURIComponent(location.pathname.split('/').pop() + location.search);
