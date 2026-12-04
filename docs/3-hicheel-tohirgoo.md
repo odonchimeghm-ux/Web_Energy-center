@@ -9,14 +9,17 @@
 1. https://dash.bunny.net → **Stream** → **Add Video Library**. Нэр: `Energy`.
    Бүс: Asia (Singapore эсвэл Tokyo).
 2. Санг нээгээд **Security** цэс рүү орно:
-   - **Enable token authentication** → асаана.
-   - **Allowed domains** хэсэгт дараах хаягуудыг нэмнэ. Видео зөвхөн эдгээр сайтад тоглоно:
+   - **Embed view token authentication** → асаагаад хадгална.
+   - **Allowed domains** хэсэгт дараах хаягуудыг бүтнээр нь нэмнэ. Видео зөвхөн эдгээр сайтад тоглоно:
      - `web-energy-center.vercel.app`
-     - `vercel.app` (Preview холбоосоор шалгахад хэрэгтэй. Шалгаж дууссаны дараа хасаж болно.)
+     - `web-energy-center-git-feature-online-course-motak1.vercel.app` (туршилтын хаяг)
+     - Өөрийн домэйн авбал түүнийг ч нэмнэ.
+
+     `vercel.app` гэж ерөнхийд нь бичвэл ажиллахгүй, мөн хүн бүрийн Vercel сайтыг зөвшөөрөх тул бүү нэм.
    - **Block direct URL file access** → асаана.
-   - **Token authentication key** картаас түлхүүрийг хуулна. Энэ нь `BUNNY_TOKEN_KEY` болно.
-     Картад "API key" гэж бичсэн байж болох ч энэ нь сангийн API key-ээс **өөр** түлхүүр.
-3. **API** цэснээс **Video Library ID**-г (тоо) хуулна. Энэ нь `BUNNY_LIBRARY_ID` болно.
+   - **Security** хуудсан дээрх **Token authentication key**-г хуулна. Энэ нь `BUNNY_TOKEN_KEY` болно.
+     **API** цэсний "API Key"-г бүү хуулаарай. Тэр нь өөр түлхүүр бөгөөд түүгээр видео тоглохгүй (403).
+3. **API** цэснээс **Video library ID**-г (зөвхөн цифр) хуулна. Энэ нь `BUNNY_LIBRARY_ID` болно.
 
 ## 2. Vercel-д нууц түлхүүр хадгалах
 
