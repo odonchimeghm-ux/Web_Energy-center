@@ -10,13 +10,14 @@ export default function Teacher() {
       className="wrap-1160 reveal-ease grid grid-cols-[472.5fr_687.5fr] items-center py-[100px] max-md:grid-cols-1 max-md:gap-10 max-md:py-[72px]"
       aria-labelledby="t-teacher-title"
     >
-      <div className="overflow-hidden rounded-[12px] bg-[#183a29] max-md:max-w-[472px]">
+      {/* Зураг баганынхаа талыг эзэлнэ (дээд тал нь 236px) */}
+      <div className="w-[min(50%,236px)] justify-self-center overflow-hidden rounded-[12px] bg-[#183a29] max-md:justify-self-start">
         <img
           className="h-auto w-full"
           src="/assets/training/teacher-portrait.jpg"
           alt="Б. Одончимэгийн хөрөг. Амьсгалын хүч. Өөрийн хэмнэлдээ эргэн ир."
-          width={1122}
-          height={1402}
+          width={708}
+          height={885}
           loading="lazy"
         />
       </div>
