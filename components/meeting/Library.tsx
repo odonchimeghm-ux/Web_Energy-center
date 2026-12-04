@@ -11,12 +11,29 @@ import { M_ACCENT, M_BR, M_EYEBROW, M_TITLE, TOPICS } from './type';
 
 type Book = { cat: string; title: string; author: string; n: number; w: number };
 
+// Хүснэгт: ангилал, нэр, зохиолч, хавтасны дугаар (book-N.png), 278px өндөрт харагдах өргөн.
+// book-6…20 хавтсыг хуучин сайтын дэлгэцийн зурагнаас тайрсан (чанар нь book-1…5-аас бага).
 const BOOKS: Book[] = [
+  { cat: 'Сэтгэл хөдлөл', title: 'Сэтгэлээ тогтоох дадал', author: 'Даниэл Гоулман, Эллен Лангер, Сюзан Дэвид, Кристина Конглетон нар', n: 6, w: 191 },
+  { cat: 'Сэтгэл хөдлөл', title: 'Бид яагаад унтдаг вэ?', author: 'Мэттью Уокер', n: 7, w: 196 },
   { cat: 'Өөрийгөө ойлгох', title: 'Хүмүүний утга учрын эрэлд', author: 'Виктор Франкл', n: 1, w: 199 },
   { cat: 'Өөрийгөө ойлгох', title: 'Төгс бусын гайхамшиг', author: 'Брене Браун', n: 2, w: 192 },
   { cat: 'Өөрийгөө ойлгох', title: 'Ад үзэгдэх зориг', author: 'Кишими Ичиро, Кога Фүмитакэ', n: 3, w: 190 },
   { cat: 'Өөрийгөө ойлгох', title: 'Жаргалтай болох зориг', author: 'Кишими Ичиро, Кога Фүмитакэ', n: 4, w: 195 },
-  { cat: 'Өөрийгөө ойлгох', title: 'Дуугай', author: 'Сьюзан Кейн', n: 5, w: 174 }
+  { cat: 'Өөрийгөө ойлгох', title: 'Дуугай', author: 'Сьюзан Кейн', n: 5, w: 174 },
+  { cat: 'Харилцаа', title: 'Хайрлах урлаг', author: 'Эрих Фромм', n: 8, w: 173 },
+  { cat: 'Харилцаа', title: 'Хайрын таван хэл', author: 'Гэри Чэпмэн', n: 9, w: 175 },
+  { cat: 'Харилцаа', title: 'Хүүхдийн хайрын таван хэл', author: 'Гэри Чэпмэн, Росс Кэмпбелл', n: 10, w: 191 },
+  { cat: 'Харилцаа', title: 'Ээж аавын ном', author: 'Филиппа Пэрри', n: 11, w: 186 },
+  { cat: 'Харилцаа', title: 'Зоригтой манлайлал', author: 'Брене Браун', n: 12, w: 179 },
+  { cat: 'Дадал ба сонголт', title: 'Энгийн дадал', author: 'Жеймс Клейр', n: 13, w: 268 },
+  { cat: 'Дадал ба сонголт', title: 'Зуршлын хүч', author: 'Чарльз Дахигг', n: 14, w: 197 },
+  { cat: 'Дадал ба сонголт', title: 'Хандлага', author: 'Кэрол Дуэк', n: 15, w: 188 },
+  { cat: 'Дадал ба сонголт', title: 'Дахин бод', author: 'Адам Грант', n: 16, w: 188 },
+  { cat: 'Дадал ба сонголт', title: 'Тунгаан бодох уу, түргэн шийдэх үү', author: 'Даниэл Канэман', n: 17, w: 190 },
+  { cat: 'Дадал ба сонголт', title: 'Нөлөөлөл', author: 'Роберт Б. Чалдини', n: 18, w: 178 },
+  { cat: 'Дадал ба сонголт', title: 'Дөрвөн мянган долоо хоног', author: 'Оливер Буркеман', n: 19, w: 179 },
+  { cat: 'Сэтгэл хөдлөл', title: 'Сэтгэл хөдлөлийн чадамж', author: 'Даниел Гоулман', n: 20, w: 183 }
 ];
 const cover = (b: Book) => `/assets/meeting/book-${b.n}.png`;
 const normalize = (t: string) => t.toLowerCase().replace(/\s+/g, ' ').trim();
@@ -143,7 +160,17 @@ export default function Library() {
         tabIndex={clone ? -1 : undefined}
         onClick={() => show(b)}
       >
-        <img className="h-[278px] w-auto max-w-full object-contain max-sm:h-[229px]" src={cover(b)} alt="" width={b.w} height={278} loading="lazy" />
+        <img
+          className={
+            // Картын дотор (198px)-оос өргөн хавтасыг өргөнөөр нь багтаана, эс бөгөөс 278px өндөртэй
+            b.w > 198 ? 'h-auto w-full' : 'h-[278px] w-auto max-w-full object-contain max-sm:h-[229px]'
+          }
+          src={cover(b)}
+          alt=""
+          width={b.w}
+          height={278}
+          loading="lazy"
+        />
       </button>
       <p className="mt-[18px] px-[5px] text-[12px] leading-[19.2px] tracking-[.03em] text-[#5f765b]">{b.cat}</p>
       <h3 className="mt-[9px] px-[5px] text-[17px] font-semibold leading-[24.65px] tracking-[-.025em] text-[#244a3b]">{b.title}</h3>
@@ -261,7 +288,7 @@ export default function Library() {
             className="h-auto w-full max-sm:w-[120px]"
             src={open ? cover(open) : undefined}
             alt={open ? `${open.title} номын хавтас` : ''}
-            width={199}
+            width={open?.w ?? 199}
             height={278}
           />
           <div>
