@@ -1,7 +1,7 @@
 // Сагсны захиалгыг шалгаж, үнийг каталогоос дахин тооцно.
 'use strict';
 
-var catalog = require('../cart-catalog.js');
+var catalog = require('../../public/cart-catalog.js');
 
 function clean(value, max) {
   return String(value == null ? '' : value).replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
