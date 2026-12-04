@@ -1,22 +1,17 @@
 // "Миний хичээл" хэсгийн хуудсууд: nevtreh.html, minii-hicheel.html, hicheel.html
 // <body data-page="auth|courses|lesson">-оор аль хуудас болохыг тодорхойлно.
 //
-// Хэрэглэгчийн төлөв (role):
-//   guest  — нэвтрээгүй           (2-р шат: Supabase Auth-ийн жинхэнэ session)
-//   buyer  — нэвтэрсэн, эрхгүй
-//   owner  — сургалтын эрхтэй
-// 2-р шат: нэвтрэлт жинхэнэ. Харин худалдаж авсан эсэх, явц, хариулт нь 3-р шат хүртэл
-// ЖИШЭЭ (localStorage) — нэвтэрсэн үед "Дизайны жишээ" мөрөөр buyer/owner-ийг сэлгэнэ.
+// 3-р шат: сургалт, хичээл, эрх, явц, хариулт бүгд Supabase-аас (RLS хамгаална).
+// Видеог /api/lesson-video сервер эрх шалгаад богино хугацааны Bunny Stream холбоосоор өгнө.
+// Хөтөч дээрх "эрхтэй эсэх" нь зөвхөн дэлгэцийн төлөв — жинхэнэ хамгаалалт сервер, RLS-д.
 //
 // learn-config.js, vendor/supabase-*.js-ийн дараа, site.js-ээс ӨМНӨ ачаална.
 (function () {
   'use strict';
 
-  var DATA = window.LEARN_DEMO;
   var page = document.body.getAttribute('data-page');
-  if (!DATA || !page) return;
+  if (!page) return;
 
-  var KEY = 'energy-learn-demo-v1';
   var CFG = window.LEARN_CONFIG || {};
   var sb = window.supabase && CFG.supabaseUrl
     ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, {
@@ -25,26 +20,11 @@
     : null;
   var user = null; // нэвтэрсэн хэрэглэгч (Supabase)
 
-  /* ---------- Төлөв (3-р шат хүртэл жишээ) ---------- */
-  function load() {
-    try {
-      var s = JSON.parse(localStorage.getItem(KEY) || '{}');
-      return {
-        demoOwned: s.demoOwned !== false,
-        done: s.done && typeof s.done === 'object' ? s.done : {},
-        last: typeof s.last === 'string' ? s.last : '',
-        answers: s.answers && typeof s.answers === 'object' ? s.answers : {}
-      };
-    } catch (e) {
-      return { demoOwned: true, done: {}, last: '', answers: {} };
-    }
-  }
-  var state = load();
-  state.role = 'guest';
-  function save() {
-    var copy = { demoOwned: state.demoOwned, done: state.done, last: state.last, answers: state.answers };
-    try { localStorage.setItem(KEY, JSON.stringify(copy)); } catch (e) { /* хувийн горим */ }
-  }
+  // Сургалт → сагсны бараа (cart-catalog.js). 4-р шатанд төлбөр сургалттай шууд холбогдоно.
+  var CART_IDS = { 'amisgalyn-huch': 'training' };
+
+  // 1–2-р шатны жишээ төлөв хөтчид үлдсэн бол цэвэрлэнэ
+  try { localStorage.removeItem('energy-learn-demo-v1'); } catch (e) { /* хувийн горим */ }
 
   /* ---------- Туслах ---------- */
   function esc(s) {
@@ -52,10 +32,16 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
-  function money(n) { return n.toLocaleString('en-US') + '₮'; }
+  function money(n) { return Number(n).toLocaleString('en-US') + '₮'; }
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
   function pad(n) { return n < 10 ? '0' + n : String(n); }
+  // Догол мөр бүрийг <p> болгоно (текстийг escape хийнэ)
+  function paragraphs(text, cls) {
+    return String(text).split(/\n{2,}/).map(function (p) {
+      return '<p' + (cls ? ' class="' + cls + '"' : '') + '>' + esc(p.trim()).replace(/\n/g, '<br>') + '</p>';
+    }).join('');
+  }
 
   var ICON = {
     check: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>',
@@ -70,6 +56,72 @@
     eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>'
   };
 
+  /* ---------- Өгөгдөл (Supabase) ---------- */
+  var DB = { courses: [], admin: false, owned: {}, progress: {} };
+
+  function q(builder) {
+    return builder.then(function (r) { if (r.error) throw r.error; return r.data; });
+  }
+
+  function loadAll() {
+    var jobs = [
+      q(sb.from('courses').select('id,slug,title,subtitle,meta,price,image_url').eq('published', true).order('sort').order('created_at')),
+      q(sb.from('modules').select('id,course_id,position,label,title,summary,points').order('position')),
+      q(sb.from('lessons').select('id,course_id,module_id,position,kind,title,duration_min,is_preview').eq('published', true).order('position'))
+    ];
+    if (user) {
+      jobs.push(
+        q(sb.from('enrollments').select('course_id').eq('user_id', user.id)),
+        q(sb.from('admins').select('user_id').eq('user_id', user.id)),
+        q(sb.from('progress').select('lesson_id,completed_at,last_seen_at').eq('user_id', user.id))
+      );
+    }
+    return Promise.all(jobs).then(function (r) {
+      var byCourse = {};
+      var byModule = {};
+      DB.courses = r[0].map(function (c) {
+        var course = {
+          id: c.id, slug: c.slug, title: c.title, subtitle: c.subtitle, meta: c.meta, price: c.price,
+          image: c.image_url || 'assets/training/hero-lake.jpg',
+          cartId: CART_IDS[c.slug] || '',
+          modules: []
+        };
+        byCourse[c.id] = course;
+        return course;
+      });
+      r[1].forEach(function (m) {
+        var course = byCourse[m.course_id];
+        if (!course) return;
+        var mod = { id: m.id, num: m.position, label: m.label, title: m.title, summary: m.summary, points: m.points || [], lessons: [] };
+        byModule[m.id] = mod;
+        course.modules.push(mod);
+      });
+      r[2].forEach(function (l) {
+        var mod = byModule[l.module_id];
+        if (!mod) return;
+        mod.lessons.push({ id: l.id, type: l.kind, title: l.title, duration: l.duration_min, preview: l.is_preview });
+      });
+      DB.courses.forEach(function (c) {
+        c.modules = c.modules.filter(function (m) { return m.lessons.length; });
+      });
+      if (user) {
+        r[3].forEach(function (e) { DB.owned[e.course_id] = true; });
+        DB.admin = r[4].length > 0;
+        r[5].forEach(function (p) {
+          DB.progress[p.lesson_id] = { done: !!p.completed_at, seen: Date.parse(p.last_seen_at) || 0 };
+        });
+      }
+    });
+  }
+
+  // Явцыг хадгалах: зөвхөн өгсөн баганууд шинэчлэгдэнэ (бусад нь хэвээр)
+  function saveProgress(lessonId, fields) {
+    return q(sb.from('progress').upsert(
+      Object.assign({ user_id: user.id, lesson_id: lessonId }, fields),
+      { onConflict: 'user_id,lesson_id' }
+    ));
+  }
+
   /* ---------- Сургалтын бүтэц ---------- */
   function flatten(course) {
     var list = [];
@@ -78,23 +130,30 @@
     });
     return list;
   }
+  function isDone(lessonId) { return !!(DB.progress[lessonId] && DB.progress[lessonId].done); }
   function progressOf(course) {
     var videos = flatten(course).filter(function (x) { return x.lesson.type === 'video'; });
-    var done = videos.filter(function (x) { return state.done[course.id + ':' + x.lesson.id]; }).length;
+    var done = videos.filter(function (x) { return isDone(x.lesson.id); }).length;
     return { done: done, total: videos.length, pct: videos.length ? Math.round(done / videos.length * 100) : 0 };
   }
-  function isDone(course, lessonId) { return !!state.done[course.id + ':' + lessonId]; }
   // Зогссон хичээл: сүүлд нээсэн, эс бөгөөс эхний үзээгүй хичээл
   function resumeLesson(course) {
     var all = flatten(course);
-    for (var i = 0; i < all.length; i++) if (all[i].lesson.id === state.last) return all[i];
-    for (var j = 0; j < all.length; j++) if (!isDone(course, all[j].lesson.id)) return all[j];
+    var last = null;
+    var lastSeen = 0;
+    all.forEach(function (x) {
+      var p = DB.progress[x.lesson.id];
+      if (p && p.seen > lastSeen) { lastSeen = p.seen; last = x; }
+    });
+    if (last) return last;
+    for (var j = 0; j < all.length; j++) if (!isDone(all[j].lesson.id)) return all[j];
     return all[0];
   }
-  function owns() { return state.role === 'owner'; }
+  function owns(course) { return !!user && (DB.admin || !!DB.owned[course.id]); }
   function lessonUrl(course, lessonId) {
-    return 'hicheel.html?c=' + encodeURIComponent(course.id) + '&l=' + encodeURIComponent(lessonId);
+    return 'hicheel.html?c=' + encodeURIComponent(course.slug) + '&l=' + encodeURIComponent(lessonId);
   }
+  function minutes(l) { return l.duration ? l.duration + ' мин' : ''; }
   // Нэвтэрсний дараа буцах хуудас: зөвхөн энэ сайтын хуудас (гадагш үсрүүлэхгүй)
   function safeNext(value) {
     return /^[a-z-]+\.html(\?[\w=&%.:-]*)?$/i.test(value || '') ? value : 'minii-hicheel.html';
@@ -102,31 +161,19 @@
   function loginUrl() {
     return 'nevtreh.html?next=' + encodeURIComponent(location.pathname.split('/').pop() + location.search);
   }
-
-  /* ---------- Дизайны жишээ: худалдаж авсан эсэх (3-р шатанд хасна) ---------- */
-  function demoBar() {
-    if (!user) return;
-    var bar = document.createElement('div');
-    bar.className = 'container l-demo';
-    bar.setAttribute('role', 'group');
-    bar.setAttribute('aria-label', 'Дизайны жишээ: сургалтын эрх');
-    bar.innerHTML =
-      '<span class="l-demo-label">Дизайны жишээ (3-р шат хүртэл):</span>' +
-      '<span class="l-demo-opts">' +
-        '<button type="button" data-owned="0">Худалдаж аваагүй</button>' +
-        '<button type="button" data-owned="1">Худалдаж авсан</button>' +
-      '</span>';
-    $$('button', bar).forEach(function (b) {
-      var v = b.getAttribute('data-owned') === '1';
-      b.setAttribute('aria-pressed', String(v === state.demoOwned));
-      b.addEventListener('click', function () {
-        state.demoOwned = v;
-        save();
-        location.reload();
-      });
-    });
-    var main = document.getElementById('main');
-    main.insertBefore(bar, main.firstChild);
+  // Худалдаж авах товч: сагстай холбогдсон бол сагсанд нэмнэ, үгүй бол сургалтын хуудас руу
+  function buyButton(course, cls, label) {
+    if (!course.cartId) return '<a class="' + cls + '" href="surgalt.html">' + label + '</a>';
+    return '<button class="' + cls + '" type="button" data-cart-add="' + esc(course.cartId) + '" data-cart-open>' + label + '</button>';
+  }
+  function loadError(box) {
+    box.innerHTML =
+      '<div class="l-empty" role="alert">' +
+        '<p class="l-h3">Мэдээлэл ачаалахад алдаа гарлаа.</p>' +
+        '<p class="l-muted">Интернэтээ шалгаад хуудсаа дахин ачаална уу.</p>' +
+        '<p class="l-empty-actions"><button class="btn btn-primary" type="button" data-reload>Дахин ачаалах</button></p>' +
+      '</div>';
+    $('[data-reload]', box).addEventListener('click', function () { location.reload(); });
   }
 
   /* =========================================================
@@ -336,12 +383,12 @@
       });
     }
 
-    var owned = DATA.courses.filter(function () { return owns(); });
-    var others = DATA.courses.filter(function () { return !owns(); });
+    var owned = DB.courses.filter(owns);
+    var others = DB.courses.filter(function (c) { return !owns(c); });
 
     var ownedBox = $('[data-owned]');
     $('[data-owned-count]').textContent = owned.length ? owned.length + ' сургалт' : '';
-    if (state.role === 'guest') {
+    if (!user) {
       ownedBox.innerHTML =
         '<div class="l-empty">' +
           '<p class="l-h3">Худалдаж авсан сургалтаа үзэхийн тулд нэвтэрнэ үү.</p>' +
@@ -360,7 +407,7 @@
     } else {
       ownedBox.innerHTML = owned.map(function (c) {
         var p = progressOf(c);
-        var next = resumeLesson(c);
+        var next = c.modules.length ? resumeLesson(c) : null;
         return '<article class="l-course">' +
           '<div class="l-course-media"><img src="' + esc(c.image) + '" alt="" width="1672" height="941" loading="lazy"></div>' +
           '<div class="l-course-body">' +
@@ -373,10 +420,12 @@
               '<p class="l-progress-text"><span>' + p.done + ' / ' + p.total + ' хичээл үзсэн</span><strong>' + p.pct + '%</strong></p>' +
               '<div class="l-bar" role="progressbar" aria-label="' + esc(c.title) + ': явц" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + p.pct + '" style="--pct:' + p.pct + '"><span></span></div>' +
             '</div>' +
-            '<p class="l-course-next">' + (p.done ? 'Үргэлжлүүлэх: ' : 'Эхлэх: ') +
-              '<strong>' + next.module.num + '-р өдөр · ' + esc(next.lesson.title) + '</strong></p>' +
+            (next
+              ? '<p class="l-course-next">' + (p.done ? 'Үргэлжлүүлэх: ' : 'Эхлэх: ') +
+                  '<strong>' + next.module.num + '-р өдөр · ' + esc(next.lesson.title) + '</strong></p>'
+              : '<p class="l-course-next">Хичээлүүд удахгүй нэмэгдэнэ.</p>') +
             '<div class="l-course-actions">' +
-              '<a class="btn btn-primary" href="' + lessonUrl(c, next.lesson.id) + '">Үзэх ' + ICON.right + '</a>' +
+              (next ? '<a class="btn btn-primary" href="' + lessonUrl(c, next.lesson.id) + '">Үзэх ' + ICON.right + '</a>' : '') +
               '<a class="l-link" href="surgalt.html">Сургалтын тухай</a>' +
             '</div>' +
           '</div>' +
@@ -394,9 +443,9 @@
     } else {
       otherBox.innerHTML = others.map(function (c) {
         // Нэвтрээгүй бол эхлээд нэвтэрнэ (эрх нь бүртгэлд холбогдоно)
-        var buy = state.role === 'guest'
+        var buy = !user
           ? '<a class="btn btn-primary" href="nevtreh.html?next=minii-hicheel.html">Худалдаж авах</a>'
-          : '<button class="btn btn-primary" type="button" data-cart-add="' + esc(c.cartId) + '" data-cart-open>Худалдаж авах</button>';
+          : buyButton(c, 'btn btn-primary', 'Худалдаж авах');
         return '<article class="l-offer">' +
           '<div class="l-offer-img"><img src="' + esc(c.image) + '" alt="" width="1672" height="941" loading="lazy"></div>' +
           '<div>' +
@@ -417,7 +466,16 @@
      ========================================================= */
   function initLesson() {
     var params = new URLSearchParams(location.search);
-    var course = DATA.courses.filter(function (c) { return c.id === params.get('c'); })[0] || DATA.courses[0];
+    var stage = $('[data-stage]');
+    var course = DB.courses.filter(function (c) { return c.slug === params.get('c'); })[0] || DB.courses[0];
+    if (!course || !course.modules.length) {
+      stage.innerHTML =
+        '<div class="l-empty">' +
+          '<p class="l-h3">Хичээл олдсонгүй.</p>' +
+          '<p class="l-muted"><a class="l-link" href="minii-hicheel.html">Миний хичээл</a> хуудас руу буцна уу.</p>' +
+        '</div>';
+      return;
+    }
     var all = flatten(course);
     function find(id) {
       for (var i = 0; i < all.length; i++) if (all[i].lesson.id === id) return i;
@@ -431,49 +489,45 @@
     var cur = all[index];
     var lesson = cur.lesson;
     var mod = cur.module;
-    var locked = !owns();
+    function canView(l) { return owns(course) || (!!user && l.preview); }
+    var locked = !canView(lesson);
 
-    if (!locked) { state.last = lesson.id; save(); }
+    // Сүүлд нээсэн хичээлийг тэмдэглэнэ (дараа нь эндээс үргэлжилнэ)
+    if (!locked) {
+      var now = Date.now();
+      DB.progress[lesson.id] = Object.assign({ done: false }, DB.progress[lesson.id], { seen: now });
+      saveProgress(lesson.id, { last_seen_at: new Date(now).toISOString() }).catch(function () { /* дараагийн удаа */ });
+    }
     document.title = lesson.title + ' · ' + course.title + ' · Энержи сэтгэл зүйн төв';
 
     $('[data-crumb-course]').textContent = course.title;
     $('[data-crumb-course]').href = 'surgalt.html';
 
     /* --- Гарчиг ба видео/дадлага --- */
-    var stage = $('[data-stage]');
-    var kicker = mod.num + '-р өдөр · ' + mod.label;
+    var kicker = mod.num + '-р өдөр' + (lesson.duration ? ' · ' + minutes(lesson) : '');
+    var poster = '<img src="' + esc(course.image) + '" alt="" width="1672" height="941">';
     var html =
       '<p class="l-eyebrow">' + esc(kicker) + '</p>' +
       '<h1 class="l-title">' + esc(lesson.title) + '</h1>';
 
     if (locked) {
-      var guest = state.role === 'guest';
       html +=
-        '<div class="l-video is-locked">' +
-          '<img src="' + esc(course.image) + '" alt="" width="1672" height="941">' +
+        '<div class="l-video is-locked">' + poster +
           '<div class="l-video-center">' +
             '<span class="l-video-lock">' + ICON.lock + '</span>' +
-            '<p class="l-video-title">' + (guest ? 'Хичээл үзэхийн тулд нэвтэрнэ үү' : 'Энэ хичээл түгжээтэй байна') + '</p>' +
-            '<p class="l-video-note">' + (guest
+            '<p class="l-video-title">' + (!user ? 'Хичээл үзэхийн тулд нэвтэрнэ үү' : 'Энэ хичээл түгжээтэй байна') + '</p>' +
+            '<p class="l-video-note">' + (!user
               ? 'Сургалт худалдаж авсан имэйл хаягаараа нэвтэрнэ.'
               : 'Сургалтыг худалдаж авснаар бүх хичээл нээгдэнэ.') + '</p>' +
-            (guest
+            (!user
               ? '<a class="btn btn-light" href="' + esc(loginUrl()) + '">Нэвтрэх</a>'
-              : '<button class="btn btn-light" type="button" data-cart-add="' + esc(course.cartId) + '" data-cart-open>Худалдаж авах · ' + money(course.price) + '</button>') +
+              : buyButton(course, 'btn btn-light', 'Худалдаж авах · ' + money(course.price))) +
           '</div>' +
         '</div>';
-    } else if (lesson.type === 'practice') {
-      html += practiceForm(course, lesson);
-    } else {
-      html +=
-        '<div class="l-video">' +
-          '<img src="' + esc(course.image) + '" alt="" width="1672" height="941">' +
-          '<div class="l-video-center">' +
-            '<span class="l-play">' + ICON.play + '</span>' +
-            '<p class="l-video-note">Видео энд тоглоно.<br>(3-р шатанд Bunny Stream / Vimeo-оос холбогдоно)</p>' +
-          '</div>' +
-        '</div>';
+    } else if (lesson.type === 'video') {
+      html += '<div class="l-video" data-video>' + poster + '</div>';
     }
+    if (!locked) html += '<div class="l-extra" data-extra></div>';
 
     var prev = all[index - 1];
     var next = all[index + 1];
@@ -483,7 +537,8 @@
         (locked ? '' :
           '<button class="btn btn-primary l-done-btn" type="button" data-done></button>') +
         navBtn(next, 'Дараах', ICON.right, false) +
-      '</div>';
+      '</div>' +
+      '<p class="l-msg l-msg-error" data-done-error role="alert" hidden></p>';
     stage.innerHTML = html;
 
     function navBtn(target, label, icon, before) {
@@ -493,10 +548,60 @@
         'aria-label="' + label + ': ' + esc(target.lesson.title) + '">' + inner + '</a>';
     }
 
+    /* --- Видео: сервер эрх шалгаад хугацаатай холбоос өгнө --- */
+    function videoMessage(text, action) {
+      var box = $('[data-video]');
+      box.classList.remove('is-playing');
+      box.innerHTML = poster +
+        '<div class="l-video-center">' +
+          '<span class="l-play">' + ICON.play + '</span>' +
+          '<p class="l-video-note" role="status">' + text + '</p>' + (action || '') +
+        '</div>';
+    }
+    function loadVideo() {
+      videoMessage('Видео ачаалж байна…');
+      sb.auth.getSession().then(function (r) {
+        var token = r.data.session && r.data.session.access_token;
+        if (!token) return { status: 401, body: {} };
+        return fetch('/api/lesson-video?lesson=' + encodeURIComponent(lesson.id), {
+          headers: { Authorization: 'Bearer ' + token },
+          cache: 'no-store'
+        }).then(function (res) {
+          return res.json().catch(function () { return {}; }).then(function (body) {
+            return { status: res.status, body: body || {} };
+          });
+        });
+      }).then(function (r) {
+        var url = r.body.url;
+        if (r.status === 200 && /^https:\/\/player\.mediadelivery\.net\/embed\//.test(url || '')) {
+          var box = $('[data-video]');
+          box.classList.add('is-playing');
+          box.innerHTML = '<iframe src="' + esc(url) + '" title="' + esc('Видео: ' + lesson.title) + '" ' +
+            'allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+        } else if (r.status === 404) {
+          videoMessage('Энэ хичээлийн видео удахгүй нэмэгдэнэ.');
+        } else if (r.status === 503) {
+          videoMessage('Видео тоглуулагч одоогоор тохируулагдаагүй байна.');
+        } else if (r.status === 401) {
+          videoMessage('Нэвтрэх хугацаа дууссан байна.', '<a class="btn btn-light" href="' + esc(loginUrl()) + '">Дахин нэвтрэх</a>');
+        } else if (r.status === 403) {
+          videoMessage('Энэ хичээлийг үзэх эрх алга.');
+        } else {
+          throw new Error('video ' + r.status);
+        }
+      }).catch(function () {
+        videoMessage('Видео ачаалахад алдаа гарлаа.', '<button class="btn btn-light" type="button" data-video-retry>Дахин оролдох</button>');
+        $('[data-video-retry]').addEventListener('click', loadVideo);
+      });
+    }
+    if (!locked && lesson.type === 'video') loadVideo();
+
+    /* --- Үзэж дууслаа --- */
     var doneBtn = $('[data-done]');
+    var doneError = $('[data-done-error]');
     function paintDone() {
       if (!doneBtn) return;
-      var d = isDone(course, lesson.id);
+      var d = isDone(lesson.id);
       doneBtn.classList.toggle('is-done', d);
       doneBtn.setAttribute('aria-pressed', String(d));
       doneBtn.innerHTML = d ? ICON.check + 'Үзсэн' : 'Үзэж дууслаа';
@@ -504,27 +609,17 @@
     if (doneBtn) {
       paintDone();
       doneBtn.addEventListener('click', function () {
-        var k = course.id + ':' + lesson.id;
-        if (state.done[k]) delete state.done[k];
-        else state.done[k] = Date.now();
-        save();
-        paintDone();
-        renderSide();
-      });
-    }
-
-    /* --- Дадлагын хариулт хадгалах --- */
-    var pform = $('[data-practice]');
-    if (pform) {
-      pform.addEventListener('submit', function (e) {
-        e.preventDefault();
-        var data = {};
-        new FormData(pform).forEach(function (v, k) { data[k] = String(v); });
-        state.answers[course.id + ':' + lesson.id] = data;
-        save();
-        var s = $('[data-saved]', pform);
-        s.textContent = 'Хадгалагдлаа ✓';
-        setTimeout(function () { s.textContent = ''; }, 2500);
+        var d = !isDone(lesson.id);
+        doneBtn.disabled = true;
+        doneError.hidden = true;
+        saveProgress(lesson.id, { completed_at: d ? new Date().toISOString() : null }).then(function () {
+          DB.progress[lesson.id] = Object.assign({ seen: Date.now() }, DB.progress[lesson.id], { done: d });
+          paintDone();
+          renderSide();
+        }, function () {
+          doneError.textContent = 'Хадгалж чадсангүй. Интернэтээ шалгаад дахин оролдоно уу.';
+          doneError.hidden = false;
+        }).then(function () { doneBtn.disabled = false; });
       });
     }
 
@@ -544,24 +639,26 @@
           '</div>' +
         '</div>' +
         course.modules.map(function (m) {
-          var doneCount = m.lessons.filter(function (l) { return isDone(course, l.id); }).length;
+          var doneCount = m.lessons.filter(function (l) { return isDone(l.id); }).length;
           var isOpen = first ? m === mod : openNums.indexOf(String(m.num)) !== -1;
           return '<details class="l-mod' + (doneCount === m.lessons.length ? ' is-complete' : '') + '" data-mod="' + m.num + '"' + (isOpen ? ' open' : '') + '>' +
             '<summary>' +
               '<span class="l-mod-num" aria-hidden="true">' + pad(m.num) + '</span>' +
-              '<span class="l-mod-name">' + m.num + '-р өдөр · ' + esc(m.label) + '<small>' + esc(m.title) + '</small></span>' +
+              '<span class="l-mod-name">' + m.num + '-р өдөр<small>' + esc(m.title) + '</small></span>' +
               '<span class="l-mod-count">' + doneCount + '/' + m.lessons.length + '</span>' +
               ICON.chev +
             '</summary>' +
             '<ol class="l-lessons">' +
               m.lessons.map(function (l) {
-                var d = isDone(course, l.id);
-                var status = locked ? 'түгжээтэй' : d ? 'үзсэн' : 'үзээгүй';
-                return '<li><a class="l-lesson' + (d ? ' is-done' : '') + (locked ? ' is-locked' : '') + '" href="' + lessonUrl(course, l.id) + '"' +
+                var d = isDone(l.id);
+                var lk = !canView(l);
+                var status = lk ? 'түгжээтэй' : d ? 'үзсэн' : 'үзээгүй';
+                var type = l.type === 'practice' ? 'Асуулт, тэмдэглэл' : minutes(l);
+                return '<li><a class="l-lesson' + (d ? ' is-done' : '') + (lk ? ' is-locked' : '') + '" href="' + lessonUrl(course, l.id) + '"' +
                   (l === lesson ? ' aria-current="page"' : '') + '>' +
-                  '<span class="l-tick" aria-hidden="true">' + (locked ? ICON.lock : d ? ICON.check : '') + '</span>' +
+                  '<span class="l-tick" aria-hidden="true">' + (lk ? ICON.lock : d ? ICON.check : '') + '</span>' +
                   '<span>' + esc(l.title) +
-                    (l.type === 'practice' ? '<span class="l-lesson-type">Асуулт, тэмдэглэл</span>' : '') +
+                    (type ? '<span class="l-lesson-type">' + esc(type) + '</span>' : '') +
                     '<span class="sr-only"> (' + status + ')</span>' +
                   '</span>' +
                 '</a></li>';
@@ -572,70 +669,143 @@
     }
     renderSide();
 
-    /* --- Тайлбар, өдрийн агуулга, материал --- */
-    $('[data-info]').innerHTML =
-      '<section class="l-block" aria-labelledby="about-title">' +
-        '<h2 class="l-h2" id="about-title">Хичээлийн тухай</h2>' +
-        '<p class="l-lead l-placeholder">Хичээлийн тайлбар нэмэгдээгүй байна.</p>' +
-      '</section>' +
-      '<section class="l-block" aria-labelledby="day-title">' +
+    /* --- Тайлбар, өдрийн хичээлүүд, материал --- */
+    // content: undefined = ачаалж байна, null = үзэх эрхгүй/алдаа
+    function renderInfo(content) {
+      var html = '';
+      if (!locked) {
+        html += '<section class="l-block" aria-labelledby="about-title">' +
+          '<h2 class="l-h2" id="about-title">Хичээлийн тухай</h2>' +
+          (content === undefined ? '<p class="l-muted">Ачаалж байна…</p>'
+            : content && content.description ? '<div class="l-lead l-prose">' + paragraphs(content.description) + '</div>'
+            : '<p class="l-lead l-placeholder">Хичээлийн тайлбар нэмэгдээгүй байна.</p>') +
+        '</section>';
+      }
+      html += '<section class="l-block" aria-labelledby="day-title">' +
         '<h2 class="l-h2" id="day-title">' + mod.num + '-р өдөр: ' + esc(mod.title) + '</h2>' +
         '<div class="l-day">' +
-          '<p>' + esc(mod.text) + '</p>' +
-          '<ul class="l-day-list">' + mod.list.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
+          (mod.summary ? paragraphs(mod.summary) : '') +
+          '<ul class="l-day-list">' + mod.lessons.map(function (l) {
+            return '<li>' + esc(l.title) + (l.duration ? ' · ' + minutes(l) : '') + '</li>';
+          }).join('') + '</ul>' +
         '</div>' +
-      '</section>' +
-      '<section class="l-block" aria-labelledby="files-title">' +
-        '<h2 class="l-h2" id="files-title">Татах материал</h2>' +
-        '<div class="l-empty"><p class="l-muted">Энэ хичээлд татах материал нэмэгдээгүй байна.</p></div>' +
       '</section>';
-  }
-
-  // Дадлагын маягт. Асуултын агуулга одоогоор алга — бүтцийг харуулах түр бичвэр.
-  function practiceForm(course, lesson) {
-    var saved = state.answers[course.id + ':' + lesson.id] || {};
-    var name = 'q-' + lesson.id;
-    function choice(v, label) {
-      return '<label class="l-choice"><input type="radio" name="' + name + '-2" value="' + v + '"' +
-        (saved[name + '-2'] === v ? ' checked' : '') + '> ' + label + '</label>';
+      if (!locked && content !== undefined) {
+        var files = ((content && content.attachments) || []).filter(function (a) {
+          return a && typeof a.title === 'string' && /^https:\/\//.test(a.url || '');
+        });
+        html += '<section class="l-block" aria-labelledby="files-title">' +
+          '<h2 class="l-h2" id="files-title">Татах материал</h2>' +
+          (files.length
+            ? '<div class="l-files">' + files.map(function (a) {
+                return '<a class="l-file" href="' + esc(a.url) + '" target="_blank" rel="noopener">' + ICON.file + '<span>' + esc(a.title) + '</span></a>';
+              }).join('') + '</div>'
+            : '<div class="l-empty"><p class="l-muted">Энэ хичээлд татах материал нэмэгдээгүй байна.</p></div>') +
+        '</section>';
+      }
+      $('[data-info]').innerHTML = html;
     }
-    return '<form class="l-practice" data-practice>' +
-      '<p class="l-lead l-placeholder">Дадлагын заавар, асуултуудын агуулгыг дараа оруулна.</p>' +
-      '<label class="l-q l-field"><span class="l-q-num">АСУУЛТ 1</span>' +
-        '<span class="l-placeholder">Нээлттэй асуулт — агуулгыг дараа оруулна</span>' +
-        '<textarea class="l-textarea" name="' + name + '-1" rows="3">' + esc(saved[name + '-1']) + '</textarea></label>' +
-      '<fieldset class="l-q"><legend class="l-q-num">АСУУЛТ 2</legend>' +
-        '<p class="l-placeholder">Сонголттой асуулт — агуулгыг дараа оруулна</p>' +
-        '<div>' + choice('a', 'Хариулт А') + choice('b', 'Хариулт Б') + choice('c', 'Хариулт В') + '</div>' +
-      '</fieldset>' +
-      '<label class="l-q l-field"><span class="l-q-num">ТЭМДЭГЛЭЛ</span>' +
-        '<span class="l-placeholder">Тэмдэглэлийн заавар — дараа оруулна</span>' +
-        '<textarea class="l-textarea" name="' + name + '-note" rows="4">' + esc(saved[name + '-note']) + '</textarea></label>' +
-      '<div class="l-practice-foot">' +
-        '<button class="btn btn-primary" type="submit">Хадгалах</button>' +
-        '<span class="l-saved" data-saved aria-live="polite"></span>' +
-      '</div>' +
-    '</form>';
+    renderInfo(locked ? null : undefined);
+    if (locked) return;
+
+    /* --- Агуулга, асуулт, хариулт (RLS: зөвхөн эрхтэй хүн уншина) --- */
+    var extra = $('[data-extra]');
+    Promise.all([
+      q(sb.from('lesson_content').select('description,questions,attachments').eq('lesson_id', lesson.id).maybeSingle()),
+      q(sb.from('answers').select('data').eq('lesson_id', lesson.id).eq('user_id', user.id).maybeSingle())
+    ]).then(function (r) {
+      var content = r[0] || { description: '', questions: [], attachments: [] };
+      renderInfo(content);
+      renderQuestions(extra, content.questions, (r[1] && r[1].data) || {});
+    }, function () {
+      renderInfo(null);
+      extra.innerHTML = '<p class="l-msg l-msg-error" role="alert">Хичээлийн агуулгыг ачаалж чадсангүй. Хуудсаа дахин ачаална уу.</p>';
+    });
+
+    function renderQuestions(box, questions, saved) {
+      var qs = (Array.isArray(questions) ? questions : []).filter(function (x) {
+        return x && /^[\w-]{1,40}$/.test(x.id || '') && typeof x.label === 'string' &&
+          (x.type === 'text' || (x.type === 'choice' && Array.isArray(x.options)));
+      });
+      if (!qs.length) {
+        box.innerHTML = lesson.type === 'practice'
+          ? '<div class="l-practice"><p class="l-lead l-placeholder">Асуултуудыг удахгүй нэмнэ.</p></div>'
+          : '';
+        return;
+      }
+      var n = 0;
+      box.innerHTML = '<form class="l-practice" data-practice>' +
+        qs.map(function (x) {
+          var num = x.id === 'note' ? 'ТЭМДЭГЛЭЛ' : 'АСУУЛТ ' + (++n);
+          var name = 'a-' + x.id;
+          if (x.type === 'choice') {
+            return '<fieldset class="l-q"><legend class="l-q-num">' + num + '</legend>' +
+              '<p class="l-q-text">' + esc(x.label) + '</p>' +
+              '<div>' + x.options.map(function (o) {
+                return '<label class="l-choice"><input type="radio" name="' + esc(name) + '" value="' + esc(o) + '"' +
+                  (saved[x.id] === String(o) ? ' checked' : '') + '> ' + esc(o) + '</label>';
+              }).join('') + '</div>' +
+            '</fieldset>';
+          }
+          return '<label class="l-q l-field"><span class="l-q-num">' + num + '</span>' +
+            '<span class="l-q-text">' + esc(x.label) + '</span>' +
+            '<textarea class="l-textarea" name="' + esc(name) + '" rows="4" maxlength="4000">' + esc(saved[x.id]) + '</textarea></label>';
+        }).join('') +
+        '<div class="l-practice-foot">' +
+          '<button class="btn btn-primary" type="submit">Хадгалах</button>' +
+          '<span class="l-saved" data-saved aria-live="polite"></span>' +
+        '</div>' +
+      '</form>';
+
+      var form = $('[data-practice]', box);
+      var status = $('[data-saved]', form);
+      var timer;
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var data = {};
+        new FormData(form).forEach(function (v, k) {
+          if (k.indexOf('a-') === 0) data[k.slice(2)] = String(v).slice(0, 4000);
+        });
+        var btn = $('button[type="submit"]', form);
+        btn.disabled = true;
+        clearTimeout(timer);
+        status.classList.remove('is-error');
+        status.textContent = 'Хадгалж байна…';
+        q(sb.from('answers').upsert(
+          { user_id: user.id, lesson_id: lesson.id, data: data },
+          { onConflict: 'user_id,lesson_id' }
+        )).then(function () {
+          status.textContent = 'Хадгалагдлаа ✓';
+          timer = setTimeout(function () { status.textContent = ''; }, 2500);
+        }, function () {
+          status.classList.add('is-error');
+          status.textContent = 'Хадгалж чадсангүй. Дахин оролдоно уу.';
+        }).then(function () { btn.disabled = false; });
+      });
+    }
   }
 
   if (page === 'auth') { initAuth(); return; }
 
-  // Session-ийг (хөтчид хадгалагдсан) уншиж, дараа нь хуудсыг зурна.
-  // Энэ нь зөвхөн дэлгэцийн төлөв: видео, хариулт зэрэг хамгаалагдсан өгөгдлийг
-  // 3-р шатанд сервер болон RLS шалгана.
+  // Session-ийг (хөтчид хадгалагдсан) уншаад Supabase-аас өгөгдлөө авч хуудсыг зурна.
   function start(session) {
     user = session ? session.user : null;
-    state.role = !user ? 'guest' : state.demoOwned ? 'owner' : 'buyer';
-    if (page === 'courses') initCourses();
-    else if (page === 'lesson') initLesson();
-    demoBar();
-    document.body.removeAttribute('aria-busy');
+    var box = page === 'courses' ? $('[data-owned]') : $('[data-stage]');
+    function finish() { document.body.removeAttribute('aria-busy'); }
+    if (!sb) { loadError(box); finish(); return; }
+    loadAll().then(function () {
+      if (page === 'courses') initCourses();
+      else if (page === 'lesson') initLesson();
+    }).catch(function (err) {
+      console.error('learn', err);
+      loadError(box);
+    }).then(finish);
   }
   document.body.setAttribute('aria-busy', 'true');
   if (!sb) { start(null); return; }
   sb.auth.getSession().then(function (r) { start(r.data.session); }, function () { start(null); });
 
-  // Өөр табаас гарсан/нэвтэрсэн бол хуудсыг шинэчилнэ
+  // Өөр табаас гарсан бол хуудсыг шинэчилнэ
   sb.auth.onAuthStateChange(function (event) {
     if (event === 'SIGNED_OUT' && user) location.reload();
   });

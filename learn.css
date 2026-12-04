@@ -189,36 +189,6 @@
 .l-msg-info { background: var(--l-soft); color: var(--ink); }
 .l-msg-ok { background: #e3efe1; color: #24452f; }
 
-/* Дизайны жишээ: төлөв сэлгэгч (1-р шат, 2-р шатанд устгана) ------- */
-.l-demo {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 12px;
-  margin-top: 16px;
-  margin-bottom: 16px;
-  padding: 8px 12px;
-  border: 1px dashed #9fb19b;
-  border-radius: 12px;
-  background: #fffef9;
-  color: var(--ink);
-  font-size: 13px;
-}
-.l-demo-label { font-weight: 700; }
-.l-demo-opts { display: flex; flex-wrap: wrap; gap: 4px; }
-.l-demo button {
-  min-height: 32px;
-  padding: 4px 10px;
-  border: 1px solid var(--line);
-  border-radius: 99px;
-  background: #fff;
-  color: var(--ink);
-  font: inherit;
-  cursor: pointer;
-}
-.l-demo button[aria-pressed="true"] { border-color: var(--green); background: var(--green); color: #fff; }
 
 /* =========================================================
    1. Нэвтрэх хуудас
@@ -788,3 +758,19 @@
   .l-video.is-locked { aspect-ratio: auto; min-height: 56.25vw; padding: 28px 0; }
 }
 .l-auth-card > [data-auth-notice] { margin-bottom: 20px; }
+
+/* 3-р шат: жинхэнэ видео (Bunny Stream iframe), тэмдэглэл, тайлбар */
+.l-video.is-playing { background: #000; }
+.l-video.is-playing::before { display: none; }
+.l-video.is-playing iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.l-extra:empty { display: none; }
+.l-q-text { color: var(--ink); font-weight: 600; line-height: 1.45; }
+.l-saved.is-error { color: #8a2f1c; }
+.l-prose { display: grid; gap: 12px; }
+.l-stage > [data-done-error] { justify-self: center; }
