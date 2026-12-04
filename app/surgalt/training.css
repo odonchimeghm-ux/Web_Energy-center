@@ -1,0 +1,518 @@
+/* =========================================================
+   Сургалт хуудас: олон төлөвтэй хэсгүүд (хуучин training.css + training-refresh.css-ээс).
+   Энгийн хэв маяг нь компонентын Tailwind класс; энд зөвхөн
+   огтолсон товч, амьсгалын дасгал, өдрийн таб, картын хээ.
+   ========================================================= */
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* Огтолсон булантай lime / glass товч ----------------------------- */
+  .t-btn {
+    --cut: 8px;
+    --shape: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%);
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    min-height: 55px;
+    padding: 0 27px;
+    border: 1px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    font-family: var(--font-manrope);
+    font-size: 14px;
+    line-height: 21px;
+    cursor: pointer;
+    transition: color 250ms var(--ease-fill), transform .2s;
+  }
+  .t-btn-lime {
+    --btn-bg: #d9f39b;
+    color: #244631;
+    font-weight: 700;
+    filter: drop-shadow(0 8px 17.5px rgba(16, 47, 41, .06));
+  }
+  .t-btn-glass {
+    --btn-bg: rgb(255 255 255 / .56);
+    /* 1px хүрээг огтлолтой нь хамт зурна */
+    --ring: polygon(evenodd,
+      0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 0,
+      1px 1px, 1px calc(100% - 1px), calc(100% - var(--cut) - .41px) calc(100% - 1px),
+      calc(100% - 1px) calc(100% - var(--cut) - .41px), calc(100% - 1px) 1px, 1px 1px);
+    color: #fff;
+    font-weight: 500;
+  }
+  .t-btn::before,
+  .t-btn::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    clip-path: var(--shape);
+  }
+  .t-btn::before { z-index: -2; background: var(--btn-bg); }
+  .t-btn-glass::before { clip-path: var(--ring); }
+  /* Hover: accent зүүнээс баруун тийш дүүрнэ; текст бараан ногоон (4.8:1) */
+  .t-btn::after {
+    z-index: -1;
+    background: var(--color-accent);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 250ms var(--ease-fill);
+  }
+  .t-btn:hover,
+  .t-btn:focus-visible { color: #193e33; }
+  .t-btn:hover::after,
+  .t-btn:focus-visible::after { transform: scaleX(1); }
+  .t-btn:focus-visible { border-radius: 0; outline-color: #f4f6ee; }
+  .t-btn-price-tag {
+    padding-left: 16px;
+    border-left: 1px solid rgba(141, 169, 104, .38);
+    font-weight: 600;
+    transition: border-color 250ms var(--ease-fill);
+  }
+  .t-btn:hover .t-btn-price-tag { border-left-color: rgb(25 62 51 / .35); }
+  @media (prefers-reduced-motion: no-preference) {
+    .t-btn-lime:hover { transform: translateY(-1px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .t-btn::after { transition: none !important; }
+  }
+
+  /* Хэсэг тодрох: энэ хуудсанд ease (spring биш) */
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal-on .reveal.reveal-ease { transition: opacity .6s ease, transform .6s ease; }
+  }
+
+  /* 1 минутын амьсгалын дасгал -------------------------------------- */
+  .t-breath { --t-live: #e2f5b5; }
+  .t-breath-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 24px;
+    margin: 0 45px;
+    padding: 35px 0 22px;
+    border-bottom: 1px solid rgba(232, 247, 216, .18);
+  }
+  .t-breath-body {
+    display: grid;
+    grid-template-columns: minmax(0, 460px) minmax(0, 1fr);
+    padding: 0 20px 0 45px;
+  }
+  .t-breath-copy { align-self: center; padding: 40px 0; }
+  .t-breath-stage { position: relative; padding-top: 64px; }
+  .t-breath-status { padding-left: 43px; }
+  .t-breath-phase {
+    color: #f3f9e9;
+    font-size: 26px;
+    font-weight: 500;
+    line-height: 36.4px;
+    letter-spacing: -.025em;
+  }
+  .t-breath-sub {
+    padding-top: 7px;
+    color: #c8d6bc;
+    font-size: 12px;
+    line-height: 20.4px;
+  }
+  .t-breath-count {
+    position: absolute;
+    top: 55px;
+    right: 45px;
+    width: 60px;
+    text-align: center;
+    opacity: 0;
+    transition: opacity .4s ease;
+  }
+  .t-breath-count-num {
+    display: block;
+    color: #e7f5cc;
+    font-size: 55px;
+    line-height: 55px;
+    letter-spacing: -.07em;
+  }
+  .t-breath-count-unit {
+    display: block;
+    padding-top: 10px;
+    color: #c4d8b4;
+    font-size: 10px;
+    line-height: 10px;
+  }
+  .is-running .t-breath-count { opacity: 1; }
+
+  /* Долгион: 634.25 × 296 харьцаатай талбай, бүх байрлал хувиар */
+  .t-wave { position: relative; margin-top: 2px; aspect-ratio: 634.25 / 296; }
+  .t-wave-line {
+    position: absolute;
+    left: -1.8%;
+    top: 30.47%;
+    width: 103.59%;
+    height: auto;
+    max-width: none;
+  }
+  .t-wave-trail {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(0 calc(100% - var(--trail, 45%)) 0 0);
+  }
+  .t-wave-trail img {
+    position: absolute;
+    left: -1.89%;
+    top: 30.27%;
+    width: 103.78%;
+    height: auto;
+    max-width: none;
+  }
+  .t-wave-dot {
+    position: absolute;
+    left: var(--dot-x, 45%);
+    top: var(--dot-y, 72.15%);
+    width: 13.34%;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    opacity: var(--dot-o, 1);
+  }
+  .t-wave-dot img {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    max-width: none;
+    height: auto;
+    transform: translate(-50%, -50%);
+  }
+  .t-wave-dot-glow { width: 100%; }
+  .t-wave-dot-halo { width: 47.5%; }
+  .t-wave-dot-ring { width: 30.88%; }
+  .t-wave-dot-core { width: 41.25%; }
+
+  .t-breath-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 24px;
+    margin-top: -3px;
+    padding-left: 43px;
+    color: #cedcc1;
+    font-size: 11px;
+    line-height: 19.25px;
+  }
+  .t-breath-legend li {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    opacity: .75;
+  }
+  .t-legend-arrow { color: #d9efb4; font-size: 12px; }
+  .t-breath-legend small { padding-left: 3px; color: #c3d4b3; font-size: 10px; }
+  .is-running .t-breath-legend li { opacity: .5; }
+  .is-running .t-breath-legend li.is-active { opacity: 1; }
+
+  /* Дадлагын үед цэг, төлөв, тайлбар, тоо, явц нэг өнгөөр асна */
+  .t-breath-phase,
+  .t-breath-count-num,
+  .t-breath-legend li { transition: color .3s ease, opacity .3s ease; }
+  .is-running .t-breath-phase,
+  .is-running .t-breath-count-num,
+  .is-running .t-breath-legend li.is-active,
+  .is-running .t-breath-legend li.is-active small,
+  .is-running .t-breath-legend li.is-active .t-legend-arrow { color: var(--t-live); }
+  .is-running .t-wave-dot { filter: drop-shadow(0 0 10px rgba(226, 245, 181, .55)); }
+
+  /* Товч, тоолуур, явцын шугам нэг шилэн хавтан дотор */
+  .t-breath-controls {
+    margin: 22px 45px 0;
+    padding: 12px 24px 14px 12px;
+    background: rgba(9, 41, 29, .42);
+    border: 1px solid rgba(232, 247, 216, .18);
+    border-radius: 38px;
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+  .t-breath-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 24px;
+  }
+  .t-breath-btn { --btn-bg: #dceeb4; min-width: 177px; min-height: 51px; color: #234633; }
+  .t-breath-meters { display: flex; align-items: center; padding-right: 18px; }
+  .t-meter { display: flex; flex-direction: column; align-items: center; min-width: 72px; }
+  .t-meter span {
+    color: #ebf6d9;
+    font-size: 22px;
+    line-height: 28.6px;
+    letter-spacing: -.025em;
+    font-variant-numeric: tabular-nums;
+  }
+  .t-meter small { padding-top: 5px; color: #b6caa6; font-size: 9px; line-height: 11.7px; }
+  .t-meter-cycles {
+    margin-right: 30px;
+    padding-right: 14px;
+    border-right: 1px solid rgba(188, 209, 165, .28);
+  }
+  .t-breath-progress {
+    height: 2px;
+    margin: 12px 0 0 14px;
+    overflow: hidden;
+    background: rgba(219, 234, 199, .17);
+    border-radius: 3px;
+  }
+  .t-breath-progress span {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--t-live);
+    transform: scaleX(var(--progress, 0));
+    transform-origin: left;
+  }
+  .t-breath-note {
+    padding: 15px 45px 24px;
+    color: #baccac;
+    font-size: 11px;
+    line-height: 19.8px;
+    text-align: center;
+  }
+
+  @media (max-width: 1100px) {
+    .t-breath-body { grid-template-columns: minmax(0, 380px) minmax(0, 1fr); }
+  }
+  @media (max-width: 900px) {
+    .t-breath-body { grid-template-columns: 1fr; padding: 0 20px 0 24px; }
+    .t-breath-top,
+    .t-breath-controls { margin-inline: 24px; }
+    .t-breath-note { padding-inline: 24px; }
+    .t-breath-copy { padding: 36px 0 8px; }
+    .t-breath-stage { padding-top: 28px; }
+    .t-breath-status { padding-left: 0; }
+    .t-breath-count { top: 28px; right: 8px; }
+    .t-breath-legend { padding-left: 0; }
+  }
+  @media (max-width: 640px) {
+    .t-breath-top { flex-direction: column; align-items: flex-start; padding-top: 24px; }
+    .t-breath-controls { padding: 12px; border-radius: 30px; }
+    .t-breath-bar { flex-direction: column; align-items: stretch; }
+    .t-breath-btn { width: 100%; }
+    .t-breath-meters { justify-content: center; padding-right: 0; }
+    .t-breath-progress { margin: 12px 6px 4px; }
+  }
+
+  /* Өдөр тутмын хэрэглээний картууд ---------------------------------- */
+  .t-uses {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-top: 46px;
+    text-align: left;
+  }
+  /* 3 картын иконыг тасралтай шугамаар холбоно */
+  .t-uses::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    top: 76px;
+    left: 74px;
+    right: calc((100% - 40px) / 3 - 74px);
+    border-top: 1.5px dashed #a9bda0;
+    pointer-events: none;
+  }
+  .t-use {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 32px 30px 34px;
+    background: var(--card);
+    border-radius: 20px;
+  }
+  .t-use-work   { --card: #e9f2f1; --card-deep: #d3e5e2; --card-accent: #3d6660; }
+  .t-use-family { --card: #ecf2e4; --card-deep: #d8e6cb; --card-accent: #4b6b3d; }
+  .t-use-self   { --card: #f3f4dc; --card-deep: #e5e8bf; --card-accent: #66672b; }
+  /* Хээ: картын баруун доод буланд тухайн иконы бүдэг том хувилбар */
+  .t-use::after {
+    content: "";
+    position: absolute;
+    right: -30px;
+    bottom: -40px;
+    width: 170px;
+    height: 170px;
+    background: center / contain no-repeat;
+    opacity: .055;
+    pointer-events: none;
+  }
+  .t-use-work::after   { background-image: url("/assets/training/icon-work.svg"); }
+  .t-use-family::after { background-image: url("/assets/training/icon-family.svg"); }
+  .t-use-self::after   { background-image: url("/assets/training/icon-self.svg"); }
+  .t-use-icon {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 88px;
+    height: 88px;
+    margin: -8px 0 0 -8px;
+    background: var(--card-deep);
+    border-radius: 50%;
+  }
+  .t-use-tag {
+    align-self: flex-start;
+    margin-top: 10px;
+    padding: 3px 12px;
+    background: var(--card-deep);
+    border-radius: 40px;
+    color: var(--card-accent);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 20px;
+  }
+  .t-use em {
+    color: var(--card-accent);
+    font-family: "Lora", var(--font-serif);
+    font-style: italic;
+    font-size: 1.05em;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .t-use { transition: box-shadow .3s ease; }
+    .t-use-icon img { transition: transform .35s ease; }
+    @media (hover: hover) {
+      .t-use:hover { box-shadow: 0 14px 30px rgba(25, 62, 51, .09); }
+      .t-use:hover .t-use-icon img { transform: rotate(-6deg); }
+    }
+    /* Карт ээлжлэн гарч ирнэ (0 / 120 / 240ms) */
+    .reveal-on .t-uses .t-use {
+      opacity: 0;
+      translate: 0 16px;
+      transition: opacity .6s ease var(--d, 0s), translate .6s ease var(--d, 0s), box-shadow .3s ease;
+    }
+    .reveal-on .t-uses .t-use:nth-child(2) { --d: .12s; }
+    .reveal-on .t-uses .t-use:nth-child(3) { --d: .24s; }
+    .reveal-on .is-visible .t-uses .t-use { opacity: 1; translate: none; }
+  }
+  @media (max-width: 900px) {
+    .t-uses { grid-template-columns: 1fr; }
+    .t-uses::before { display: none; }
+  }
+  @media (max-width: 640px) {
+    .t-use { padding: 28px 24px 28px; }
+  }
+
+  /* 7 хоногийн хөтөлбөр: өдрийн таб ба самбар ------------------------ */
+  /* Sprite: 4 багана × 2 мөр (400.5% — хөрш зургийн 1px зураас харагдахгүй) */
+  .t-day-img,
+  .t-panel-media { position: relative; overflow: hidden; }
+  .t-day-img img,
+  .t-panel-media > img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 400.5%;
+    height: auto;
+    max-width: none;
+    transform: translate(calc(var(--col) * -25%), calc(var(--row) * -50%));
+  }
+  .t-days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 12px;
+    isolation: isolate;
+  }
+  .t-day {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 7px 7px 12px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    color: #667f62;
+    font: inherit;
+    cursor: pointer;
+    transition: background-color .25s, border-color .25s;
+  }
+  .t-day:hover { background: rgba(255, 255, 255, .55); }
+  .t-day-img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 141.42 / 108;
+    border-radius: 7px;
+    box-shadow: inset 0 0 0 1px rgba(38, 62, 44, .03);
+  }
+  .t-day-label { font-size: 12px; font-weight: 500; line-height: 18px; text-align: center; }
+  .t-day-num { padding-right: 4px; opacity: .7; }
+  .t-day[aria-selected="true"] {
+    background: #234e3d;
+    border-color: #234e3d;
+    color: #f1f9df;
+    box-shadow: 0 7px 10px rgba(41, 79, 55, .1);
+  }
+  /* Өдрүүдийг дараалсан шугамаар холбоно; сонгосон өдөр хүртэлх хэсэг тод */
+  .t-day:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: 40px;
+    left: calc(100% - 8px);
+    width: 28px;
+    height: 2px;
+    background: #c3d3bb;
+    transition: background-color .25s;
+  }
+  .t-day.is-done::after { background: #234e3d; }
+  .t-day.is-done .t-day-num { color: #234e3d; opacity: 1; }
+  /* Сонгосон таб доорх самбартайгаа сумаар холбогдоно */
+  .t-day[aria-selected="true"]::before {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    border-top: 8px solid #234e3d;
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    transform: translate(-50%, 1px);
+  }
+  .t-panel-media { min-height: 425px; background: #c3d7b8; }
+  .t-panel-media::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg,
+      rgba(38, 58, 46, .02) 10%,
+      rgba(24, 48, 37, .09) 55%,
+      rgba(16, 43, 43, .6) 100%);
+  }
+  .t-panel-list li { position: relative; padding-left: 22px; }
+  .t-panel-list li::before,
+  .t-checks li::before {
+    content: "✓";
+    display: inline-block;
+    color: #6f964a;
+  }
+  .t-panel-list li::before { position: absolute; left: 0; }
+  .t-checks li::before { width: 20px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .t-day-img img { transition: transform .4s ease; }
+  }
+  @media (max-width: 1100px) {
+    .t-days { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  @media (max-width: 900px) {
+    .t-panel-media { min-height: 0; aspect-ratio: 493 / 340; }
+  }
+  @media (max-width: 640px) {
+    .t-days {
+      grid-template-columns: repeat(7, 112px);
+      overflow-x: auto;
+      padding-bottom: 10px;
+      scroll-snap-type: x mandatory;
+    }
+    .t-day:not(:last-child)::after { top: 34px; }
+    .t-day { scroll-snap-align: start; }
+  }
+
+  /* Хуудасны дэвсгэр (body нь layout-д байдаг тул :has-ээр) */
+  body:has(.page-training) { background: #fbfdf9; }
+}

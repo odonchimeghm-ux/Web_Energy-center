@@ -12,18 +12,44 @@ export const NAV = [
   { href: '/minii-hicheel', label: 'Миний хичээл' }
 ];
 
+/**
+ * home: нүүр хуудас.
+ * page: Дэлгүүр, Уулзалт (идэвхтэй цэс тод — mobile цэсэнд жирийн; skip link Manrope).
+ * training: Сургалт (цэсний холбоос бүдэг, эхнийх нь бараан; skip link бараан ногоон).
+ */
+export type HeaderVariant = 'home' | 'page' | 'training';
+
 type Props = {
   /** Идэвхтэй цэсний хаяг */
   current: string;
-  /** Брэнд дээр дарахад очих хаяг (нүүр хуудсанд "#top") */
-  brandHref?: string;
+  variant?: HeaderVariant;
+  /** Толгойн дэвсгэрийг хуудасны дэвсгэрээс ялгаж #faf9f4 болгох */
+  solid?: boolean;
 };
 
-export default function SiteHeader({ current, brandHref = '/' }: Props) {
+const SKIP: Record<HeaderVariant, string> = {
+  home: 'bg-white px-4 py-2 text-[16px] leading-[26.4px] text-ink',
+  page: 'bg-white px-4 py-2 font-manrope text-[16px] leading-[26.4px] text-ink',
+  training: 'bg-[#234e3d] p-3 font-manrope text-[16px] leading-7 text-white'
+};
+const LINK: Record<HeaderVariant, string> = {
+  home: 'text-ink',
+  page: 'text-ink aria-[current=page]:font-bold max-xl:js:aria-[current=page]:font-normal',
+  training: 'text-muted first:text-ink aria-[current=page]:font-bold max-xl:js:aria-[current=page]:font-normal'
+};
+
+export default function SiteHeader({ current, variant = 'home', solid }: Props) {
+  const home = variant === 'home';
   return (
-    <header className="site-header border-b border-line max-xl:js:relative max-xl:js:z-60">
+    <>
+    <a className={`skip-link absolute -top-[100px] left-4 z-100 focus:top-4 ${SKIP[variant]}`} href="#main">Агуулга руу очих</a>
+    <header className={`site-header border-b border-line font-sans max-xl:js:relative max-xl:js:z-60 ${solid ? 'bg-bg' : ''}`}>
       <div className="wrap flex min-h-[84px] items-center justify-start gap-6 xl:max-2xl:gap-4 max-xl:flex-wrap max-xl:py-[14px] max-xl:js:relative max-xl:js:z-[61] max-xl:js:min-h-[76px] max-xl:js:flex-nowrap max-xl:js:py-0">
-        <a className="flex items-center gap-[11px] max-xl:js:relative max-xl:js:z-[62]" href={brandHref}>
+        <a
+          className="flex items-center gap-[11px] max-xl:js:relative max-xl:js:z-[62]"
+          href={home ? '#top' : '/'}
+          aria-label={home ? undefined : 'Энержи сэтгэл зүйн төвийн нүүр'}
+        >
           <img className="h-[42px] w-[42px] object-cover" src="/assets/images/logo-mark.png" alt="" width={42} height={42} />
           <span className="text-[15px] font-[720] leading-[19.5px] text-ink xl:max-2xl:whitespace-nowrap">Энержи<br />сэтгэл зүйн төв</span>
         </a>
@@ -59,7 +85,7 @@ export default function SiteHeader({ current, brandHref = '/' }: Props) {
                 href={item.href}
                 aria-current={item.href === current ? 'page' : undefined}
                 style={i ? ({ '--i': i } as React.CSSProperties) : undefined}
-                className="whitespace-nowrap text-[14px] font-[560] leading-[23.1px] text-ink hover:text-green hover:underline hover:underline-offset-4 aria-[current=page]:text-black max-xl:js:translate-y-[14px] max-xl:js:border-b max-xl:js:border-line max-xl:js:py-[14px] max-xl:js:font-serif max-xl:js:text-[length:clamp(28px,7vw,40px)] max-xl:js:font-normal max-xl:js:not-italic max-xl:js:leading-[1.2] max-xl:js:tracking-[-0.02em] max-xl:js:whitespace-normal max-xl:js:opacity-0 max-xl:js:transition-[opacity,translate] max-xl:js:duration-[450ms] max-xl:js:ease-spring max-xl:js:hover:text-ink max-xl:js:aria-[current=page]:text-green max-xl:menu-open:translate-y-0 max-xl:menu-open:opacity-100 max-xl:menu-open:delay-[calc(var(--i,0)*55ms+80ms)] motion-reduce:transition-none!"
+                className={`whitespace-nowrap text-[14px] font-[560] leading-[23.1px] ${LINK[variant]} hover:text-green hover:underline hover:underline-offset-4 aria-[current=page]:text-black max-xl:js:translate-y-[14px] max-xl:js:border-b max-xl:js:border-line max-xl:js:py-[14px] max-xl:js:font-serif max-xl:js:text-[length:clamp(28px,7vw,40px)] max-xl:js:font-normal max-xl:js:not-italic max-xl:js:leading-[1.2] max-xl:js:tracking-[-0.02em] max-xl:js:whitespace-normal max-xl:js:opacity-0 max-xl:js:transition-[opacity,translate] max-xl:js:duration-[450ms] max-xl:js:ease-spring max-xl:js:hover:text-ink max-xl:js:aria-[current=page]:text-green max-xl:menu-open:translate-y-0 max-xl:menu-open:opacity-100 max-xl:menu-open:delay-[calc(var(--i,0)*55ms+80ms)] motion-reduce:transition-none! max-xl:js:text-ink`}
               >
                 {item.label}
               </a>
@@ -75,5 +101,6 @@ export default function SiteHeader({ current, brandHref = '/' }: Props) {
         </div>
       </div>
     </header>
+    </>
   );
 }

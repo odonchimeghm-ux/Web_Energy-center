@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, Lora } from 'next/font/google';
+import { Inter, Lora, Manrope } from 'next/font/google';
 import CursorGlow from '@/components/site/CursorGlow';
 import LegacyCart from '@/components/site/LegacyCart';
 import './globals.css';
@@ -19,6 +19,13 @@ const lora = Lora({
   variable: '--font-lora',
   display: 'swap'
 });
+// Сургалт, Дэлгүүр, Уулзалт хуудасны үндсэн фонт (нүүр хуудсанд татагдахгүй)
+const manrope = Manrope({
+  subsets: ['latin', 'cyrillic', 'cyrillic-ext'],
+  variable: '--font-manrope-face',
+  display: 'swap',
+  preload: false
+});
 
 export const metadata: Metadata = {
   title: 'Энержи сэтгэл зүйн төв',
@@ -35,12 +42,11 @@ if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="mn" className={`${inter.variable} ${lora.variable}`} suppressHydrationWarning>
+    <html lang="mn" className={`${inter.variable} ${lora.variable} ${manrope.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: BOOT }} />
       </head>
       <body id="top">
-        <a className="skip-link absolute -top-[100px] left-4 z-100 bg-white px-4 py-2 text-[16px] leading-[26.4px] text-ink focus:top-4" href="#main">Агуулга руу очих</a>
         {children}
         <CursorGlow />
         <LegacyCart />

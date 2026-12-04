@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 export default function HomePage() {
   return (
     <>
-      <SiteHeader current="/" brandHref="#top" />
+      <SiteHeader current="/" />
 
       <main id="main">
         <Hero />

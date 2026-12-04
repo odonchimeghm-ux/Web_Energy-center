@@ -93,7 +93,6 @@
 .s-purchase .cart-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .s-purchase .cart-actions > * { flex: 1 1 auto; }
 .s-purchase .cart-add { min-height: 52px; }
-.t-enroll-offer .cart-add { min-width: 240px; margin-top: 10px; border-radius: 999px; }
 .m-price .cart-add { margin-top: 14px; }
 
 /* Сагсны цонх ------------------------------------------------------- */

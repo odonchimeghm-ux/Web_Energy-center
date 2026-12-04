@@ -49,6 +49,7 @@
 @theme inline {
   --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-serif: var(--font-lora), Georgia, serif;
+  --font-manrope: var(--font-manrope-face), "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 /* html дээрх төлөвийн классууд (layout-ийн <head> скрипт ба хөдөлгөөний компонентууд нэмнэ) */
@@ -99,6 +100,12 @@
 
   summary { cursor: pointer; list-style: none; }
   summary::-webkit-details-marker { display: none; }
+}
+
+/* Сургалт хуудасны 1160px багана (хуучин .t-container) */
+@utility wrap-1160 {
+  width: min(1160px, 100% - 2 * var(--gutter));
+  margin-inline: auto;
 }
 
 /* Төв багана (хуучин .container). Tailwind-ийн "container"-тэй андуурахгүйн тулд нэрийг өөрчилсөн. */

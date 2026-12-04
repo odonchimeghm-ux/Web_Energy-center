@@ -3,13 +3,20 @@
 // Тоон үзүүлэлт харагдах үед 0-ээс бодит утга хүртэл өснө (хуучин site.js §2).
 // HTML-д эцсийн тоо хэвээр; "58.4%", "30<small>мин</small>" мэт бүтэц хадгалагдана.
 // Харагдах үед контейнерт .is-counted нэмэгдэнэ (bar-ууд хамт өснө).
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, type ElementType, type ReactNode } from 'react';
 import { clamp, onceVisible, revealOn } from '@/lib/motion';
 
-type Props = { selector: string; className?: string; children: ReactNode };
+type Props = {
+  selector: string;
+  /** Контейнерийн элемент (өгөгдмөл div) */
+  as?: ElementType;
+  className?: string;
+  children: ReactNode;
+  [attr: string]: unknown;
+};
 
-export default function CountUp({ selector, className, children }: Props) {
-  const ref = useRef<HTMLDivElement>(null);
+export default function CountUp({ selector, as: Tag = 'div', className, children, ...rest }: Props) {
+  const ref = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const group = ref.current;
@@ -52,5 +59,5 @@ export default function CountUp({ selector, className, children }: Props) {
     };
   }, [selector]);
 
-  return <div ref={ref} className={className}>{children}</div>;
+  return <Tag ref={ref} className={className} {...rest}>{children}</Tag>;
 }
