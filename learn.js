@@ -1,14 +1,14 @@
 // "Миний хичээл" хэсгийн хуудсууд: nevtreh.html, minii-hicheel.html, hicheel.html
 // <body data-page="auth|courses|lesson">-оор аль хуудас болохыг тодорхойлно.
 //
-// 1-р шат (дизайн): нэвтрэлт, эрх, явц нь ЖИШЭЭ — хөтчийн localStorage-д хадгалагдана.
-// Дэлгэцийн доод буланд "Дизайны жишээ" самбараар 3 төлөвийг сэлгэж харна:
-//   guest  — нэвтрээгүй
-//   buyer  — нэвтэрсэн, худалдаж аваагүй
-//   owner  — худалдаж авсан
-// 2–3-р шатанд эдгээрийг Supabase Auth болон серверийн шалгалтаар солино.
+// Хэрэглэгчийн төлөв (role):
+//   guest  — нэвтрээгүй           (2-р шат: Supabase Auth-ийн жинхэнэ session)
+//   buyer  — нэвтэрсэн, эрхгүй
+//   owner  — сургалтын эрхтэй
+// 2-р шат: нэвтрэлт жинхэнэ. Харин худалдаж авсан эсэх, явц, хариулт нь 3-р шат хүртэл
+// ЖИШЭЭ (localStorage) — нэвтэрсэн үед "Дизайны жишээ" мөрөөр buyer/owner-ийг сэлгэнэ.
 //
-// site.js-ээс ӨМНӨ ачаална: гарчгийг эхлээд зурж, дараа нь site.js үгээр хуваана.
+// learn-config.js, vendor/supabase-*.js-ийн дараа, site.js-ээс ӨМНӨ ачаална.
 (function () {
   'use strict';
 
@@ -17,25 +17,33 @@
   if (!DATA || !page) return;
 
   var KEY = 'energy-learn-demo-v1';
-  var DEMO_EMAIL = 'you@example.com';
+  var CFG = window.LEARN_CONFIG || {};
+  var sb = window.supabase && CFG.supabaseUrl
+    ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, {
+        auth: { flowType: 'implicit', detectSessionInUrl: true, persistSession: true, autoRefreshToken: true }
+      })
+    : null;
+  var user = null; // нэвтэрсэн хэрэглэгч (Supabase)
 
-  /* ---------- Төлөв (жишээ) ---------- */
+  /* ---------- Төлөв (3-р шат хүртэл жишээ) ---------- */
   function load() {
     try {
       var s = JSON.parse(localStorage.getItem(KEY) || '{}');
       return {
-        role: ['guest', 'buyer', 'owner'].indexOf(s.role) === -1 ? 'owner' : s.role,
+        demoOwned: s.demoOwned !== false,
         done: s.done && typeof s.done === 'object' ? s.done : {},
         last: typeof s.last === 'string' ? s.last : '',
         answers: s.answers && typeof s.answers === 'object' ? s.answers : {}
       };
     } catch (e) {
-      return { role: 'owner', done: {}, last: '', answers: {} };
+      return { demoOwned: true, done: {}, last: '', answers: {} };
     }
   }
   var state = load();
+  state.role = 'guest';
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* хувийн горим */ }
+    var copy = { demoOwned: state.demoOwned, done: state.done, last: state.last, answers: state.answers };
+    try { localStorage.setItem(KEY, JSON.stringify(copy)); } catch (e) { /* хувийн горим */ }
   }
 
   /* ---------- Туслах ---------- */
@@ -95,23 +103,24 @@
     return 'nevtreh.html?next=' + encodeURIComponent(location.pathname.split('/').pop() + location.search);
   }
 
-  /* ---------- Дизайны жишээ: төлөв сэлгэгч ---------- */
+  /* ---------- Дизайны жишээ: худалдаж авсан эсэх (3-р шатанд хасна) ---------- */
   function demoBar() {
+    if (!user) return;
     var bar = document.createElement('div');
     bar.className = 'container l-demo';
     bar.setAttribute('role', 'group');
-    bar.setAttribute('aria-label', 'Дизайны жишээ: хэрэглэгчийн төлөв');
+    bar.setAttribute('aria-label', 'Дизайны жишээ: сургалтын эрх');
     bar.innerHTML =
-      '<span class="l-demo-label">Дизайны жишээ:</span>' +
+      '<span class="l-demo-label">Дизайны жишээ (3-р шат хүртэл):</span>' +
       '<span class="l-demo-opts">' +
-        '<button type="button" data-role="guest">Нэвтрээгүй</button>' +
-        '<button type="button" data-role="buyer">Худалдаж аваагүй</button>' +
-        '<button type="button" data-role="owner">Худалдаж авсан</button>' +
+        '<button type="button" data-owned="0">Худалдаж аваагүй</button>' +
+        '<button type="button" data-owned="1">Худалдаж авсан</button>' +
       '</span>';
     $$('button', bar).forEach(function (b) {
-      b.setAttribute('aria-pressed', String(b.getAttribute('data-role') === state.role));
+      var v = b.getAttribute('data-owned') === '1';
+      b.setAttribute('aria-pressed', String(v === state.demoOwned));
       b.addEventListener('click', function () {
-        state.role = b.getAttribute('data-role');
+        state.demoOwned = v;
         save();
         location.reload();
       });
@@ -167,6 +176,86 @@
       $('[data-sent-text]').textContent = text;
       show('sent', true);
     }
+    function info(text, kind) {
+      var box = $('[data-auth-notice]');
+      box.className = 'l-msg ' + (kind === 'error' ? 'l-msg-error' : 'l-msg-ok');
+      box.textContent = text;
+      box.hidden = !text;
+    }
+
+    // Имэйлийн холбоос буцаж ирэх хаяг: энэ хуудас (Supabase-ийн Redirect URLs жагсаалтад байх ёстой)
+    var returnUrl = location.origin + location.pathname;
+
+    // Supabase-ийн алдааг монгол хэлээр
+    function authError(err) {
+      var code = (err && (err.code || err.error_code)) || '';
+      var msg = String((err && err.message) || '');
+      if (code === 'invalid_credentials' || /invalid login/i.test(msg)) return 'Имэйл эсвэл нууц үг буруу байна.';
+      if (code === 'email_not_confirmed' || /not confirmed/i.test(msg)) return 'Имэйл хаягаа баталгаажуулаагүй байна. Бид таны имэйл рүү илгээсэн холбоос дээр дарна уу.';
+      if (/rate limit|over_.*rate/i.test(code + msg)) return 'Хэт олон удаа оролдлоо. Хэсэг хүлээгээд дахин оролдоно уу.';
+      if (code === 'weak_password' || /password should/i.test(msg)) return 'Нууц үг хэт сул байна. Илүү урт, үсэг тоо холилдсон нууц үг сонгоно уу.';
+      if (code === 'same_password') return 'Шинэ нууц үг өмнөхөөсөө өөр байх ёстой.';
+      if (code === 'user_already_exists') return 'Энэ имэйлээр бүртгэл үүссэн байна. Нэвтэрнэ үү.';
+      if (code === 'email_address_invalid') return 'Энэ имэйл хаяг хүчингүй байна. Өөр хаяг оруулна уу.';
+      if (code === 'email_address_not_authorized') return 'Одоогоор энэ хаяг руу имэйл илгээх боломжгүй байна. Бидэнтэй утсаар холбогдоно уу.';
+      if (code === 'signup_disabled') return 'Шинэ бүртгэл түр хаалттай байна.';
+      if (code === 'otp_expired' || /token|link|otp/i.test(msg) && /expired|invalid/i.test(msg)) return 'Холбоосны хугацаа дууссан эсвэл хүчингүй байна. Дахин илгээнэ үү.';
+      if (/fetch|network/i.test(msg)) return 'Сүлжээний алдаа гарлаа. Интернэтээ шалгаад дахин оролдоно уу.';
+      return 'Алдаа гарлаа. Дахин оролдоно уу.';
+    }
+
+    if (!sb) {
+      info('Нэвтрэх систем ачаалагдсангүй. Хуудсаа дахин ачаалж үзнэ үү.', 'error');
+      return;
+    }
+
+    // --- Имэйлийн холбоосоор буцаж ирэх ---
+    // a) Манай загвар: ?token_hash=...&type=email|recovery (өөр төхөөрөмж дээр ч ажиллана)
+    // b) Supabase-ийн өгөгдмөл загвар: #access_token=...&type=recovery (supabase-js өөрөө уншина)
+    // c) Алдаа: #error=...&error_code=otp_expired
+    var tokenHash = params.get('token_hash');
+    var linkType = params.get('type');
+    var hashParams = new URLSearchParams(location.hash.replace(/^#/, ''));
+    var recovering = linkType === 'recovery' || hashParams.get('type') === 'recovery';
+
+    sb.auth.onAuthStateChange(function (event) {
+      if (event === 'PASSWORD_RECOVERY') { recovering = true; location.hash = '#shine-nuuts-ug'; }
+    });
+
+    if (hashParams.get('error')) {
+      var desc = hashParams.get('error_code') === 'otp_expired' ? { code: 'otp_expired' } : { message: hashParams.get('error_description') || '' };
+      history.replaceState(null, '', location.pathname + location.search);
+      route(false);
+      info(authError(desc), 'error');
+    }
+
+    if (tokenHash && (linkType === 'email' || linkType === 'signup' || linkType === 'recovery')) {
+      info('Шалгаж байна…');
+      sb.auth.verifyOtp({ token_hash: tokenHash, type: linkType === 'signup' ? 'email' : linkType }).then(function (r) {
+        history.replaceState(null, '', location.pathname + (linkType === 'recovery' ? '#shine-nuuts-ug' : ''));
+        if (r.error) {
+          location.hash = linkType === 'recovery' ? '#sergeeh' : '#nevtreh';
+          route(false);
+          return info(authError(r.error), 'error');
+        }
+        info('');
+        if (linkType === 'recovery') { route(true); return; }
+        // Бүртгэл баталгаажлаа: шууд нэвтэрсэн байна
+        location.replace('minii-hicheel.html');
+      });
+    } else if (!recovering) {
+      // Аль хэдийн нэвтэрсэн бол нэвтрэх хуудас хэрэггүй
+      sb.auth.getSession().then(function (r) {
+        if (r.data.session && !recovering && (ROUTES[location.hash] || 'login') !== 'reset') location.replace(next);
+      });
+    }
+
+    function busy(form, on) {
+      var btn = $('button[type="submit"]', form);
+      if (!btn.dataset.label) btn.dataset.label = btn.textContent;
+      btn.disabled = on;
+      btn.textContent = on ? 'Түр хүлээнэ үү…' : btn.dataset.label;
+    }
 
     $$('form[data-auth-form]').forEach(function (form) {
       form.addEventListener('submit', function (e) {
@@ -185,21 +274,49 @@
           return fail(form, 'Хоёр нууц үг таарахгүй байна.', f.password2);
         }
         $('.l-msg-error', form).hidden = true;
+        info('');
+        busy(form, true);
 
-        // 1-р шат: жинхэнэ нэвтрэлт 2-р шатанд Supabase Auth-аар холбогдоно.
+        var req;
         if (kind === 'login') {
-          state.role = state.role === 'guest' ? 'owner' : state.role;
-          save();
-          location.href = next;
+          req = sb.auth.signInWithPassword({ email: email, password: f.password.value });
         } else if (kind === 'signup') {
-          sent('Бүртгэлээ баталгаажуулах холбоосыг ' + email + ' хаяг руу илгээлээ. Имэйлээ нээж, холбоос дээр дарна уу.');
+          req = sb.auth.signUp({
+            email: email,
+            password: f.password.value,
+            options: { data: { name: f.name.value.trim().slice(0, 60) }, emailRedirectTo: returnUrl }
+          });
         } else if (kind === 'forgot') {
-          sent('Нууц үг шинэчлэх холбоосыг ' + email + ' хаяг руу илгээлээ.');
-        } else if (kind === 'reset') {
-          var ok = $('.l-msg-ok', form);
-          ok.hidden = false;
-          setTimeout(function () { location.hash = '#nevtreh'; }, 1400);
+          req = sb.auth.resetPasswordForEmail(email, { redirectTo: returnUrl });
+        } else {
+          req = sb.auth.updateUser({ password: f.password.value });
         }
+
+        req.then(function (r) {
+          busy(form, false);
+          if (r.error) {
+            if (kind === 'reset' && /session/i.test(String(r.error.message))) {
+              return fail(form, 'Холбоосны хугацаа дууссан байна. Нууц үг сэргээх холбоосыг дахин авна уу.');
+            }
+            return fail(form, authError(r.error));
+          }
+          if (kind === 'login') {
+            location.href = next;
+          } else if (kind === 'signup') {
+            // Имэйл баталгаажуулалт унтраалттай бол шууд session ирнэ
+            if (r.data.session) { location.href = next; return; }
+            sent('Бүртгэлээ баталгаажуулах холбоосыг ' + email + ' хаяг руу илгээлээ. Имэйлээ нээж, холбоос дээр дарна уу.');
+          } else if (kind === 'forgot') {
+            // Бүртгэлтэй эсэхийг задруулахгүйн тулд үргэлж ижил хариу
+            sent('Хэрэв ' + email + ' хаягаар бүртгэл байгаа бол нууц үг шинэчлэх холбоос илгээгдлээ.');
+          } else {
+            $('.l-msg-ok', form).hidden = false;
+            setTimeout(function () { location.replace('minii-hicheel.html'); }, 1400);
+          }
+        }, function (err) {
+          busy(form, false);
+          fail(form, authError(err));
+        });
       });
     });
   }
@@ -209,13 +326,13 @@
      ========================================================= */
   function initCourses() {
     var account = $('[data-account]');
-    if (state.role !== 'guest') {
+    if (user) {
       account.hidden = false;
-      $('[data-account-mail]').textContent = DEMO_EMAIL;
+      $('[data-account-mail]').textContent = user.email;
       $('[data-logout]').addEventListener('click', function () {
-        state.role = 'guest';
-        save();
-        location.reload();
+        var btn = this;
+        btn.disabled = true;
+        sb.auth.signOut().then(function () { location.reload(); }, function () { location.reload(); });
       });
     }
 
@@ -501,8 +618,25 @@
     '</form>';
   }
 
-  if (page === 'auth') initAuth();
-  else if (page === 'courses') initCourses();
-  else if (page === 'lesson') initLesson();
-  demoBar();
+  if (page === 'auth') { initAuth(); return; }
+
+  // Session-ийг (хөтчид хадгалагдсан) уншиж, дараа нь хуудсыг зурна.
+  // Энэ нь зөвхөн дэлгэцийн төлөв: видео, хариулт зэрэг хамгаалагдсан өгөгдлийг
+  // 3-р шатанд сервер болон RLS шалгана.
+  function start(session) {
+    user = session ? session.user : null;
+    state.role = !user ? 'guest' : state.demoOwned ? 'owner' : 'buyer';
+    if (page === 'courses') initCourses();
+    else if (page === 'lesson') initLesson();
+    demoBar();
+    document.body.removeAttribute('aria-busy');
+  }
+  document.body.setAttribute('aria-busy', 'true');
+  if (!sb) { start(null); return; }
+  sb.auth.getSession().then(function (r) { start(r.data.session); }, function () { start(null); });
+
+  // Өөр табаас гарсан/нэвтэрсэн бол хуудсыг шинэчилнэ
+  sb.auth.onAuthStateChange(function (event) {
+    if (event === 'SIGNED_OUT' && user) location.reload();
+  });
 })();

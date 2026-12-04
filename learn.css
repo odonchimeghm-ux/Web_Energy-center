@@ -787,3 +787,4 @@
   .l-actions.is-locked { grid-template-columns: 1fr 1fr; }
   .l-video.is-locked { aspect-ratio: auto; min-height: 56.25vw; padding: 28px 0; }
 }
+.l-auth-card > [data-auth-notice] { margin-bottom: 20px; }

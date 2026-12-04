@@ -1,0 +1,13 @@
+<!-- Supabase → Authentication → Emails → "Confirm sign up"
+     Subject: Бүртгэлээ баталгаажуулна уу — Энержи сэтгэл зүйн төв -->
+<div style="margin:0;padding:24px;background:#faf9f4;font-family:Arial,Helvetica,sans-serif;color:#26382d;">
+  <div style="max-width:480px;margin:0 auto;padding:32px;background:#fffef9;border:1px solid #d4dbcf;border-radius:16px;">
+    <p style="margin:0 0 8px;font-size:13px;letter-spacing:1px;color:#4d6655;">ЭНЕРЖИ СЭТГЭЛ ЗҮЙН ТӨВ</p>
+    <h1 style="margin:0 0 16px;font-size:24px;font-weight:normal;">Бүртгэлээ баталгаажуулна уу</h1>
+    <p style="margin:0 0 24px;font-size:15px;line-height:1.6;color:#46584c;">Сайн байна уу! Онлайн сургалтад бүртгүүлсэнд баярлалаа. Доорх товч дээр дарж имэйл хаягаа баталгаажуулна уу.</p>
+    <p style="margin:0 0 24px;">
+      <a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=email" style="display:inline-block;padding:14px 24px;background:#2b4738;color:#ffffff;text-decoration:none;font-weight:bold;border-radius:6px;">Имэйлээ баталгаажуулах</a>
+    </p>
+    <p style="margin:0;font-size:13px;line-height:1.6;color:#526455;">Хэрэв та бүртгүүлээгүй бол энэ имэйлийг үл тоомсорлоно уу.</p>
+  </div>
+</div>

@@ -21,6 +21,8 @@
       document.documentElement.classList.add('reveal-on');
     }
   </script>
+  <script src="vendor/supabase-2.120.0.js" defer></script>
+  <script src="learn-config.js" defer></script>
   <script src="learn-data.js" defer></script>
   <script src="learn.js" defer></script>
   <script src="site.js" defer></script>
@@ -73,6 +75,7 @@
       </div>
 
       <div class="l-auth-card">
+        <p class="l-msg" data-auth-notice role="status" hidden></p>
         <!-- Нэвтрэх -->
         <section class="l-auth-view" data-auth-view="login" aria-labelledby="login-title">
           <div>
@@ -157,7 +160,7 @@
             <label class="l-field"><span>Нууц үгээ давтах</span>
               <input class="l-input" name="password2" type="password" autocomplete="new-password" required></label>
             <p class="l-msg l-msg-error" role="alert" hidden></p>
-            <p class="l-msg l-msg-ok" role="status" hidden>Нууц үг шинэчлэгдлээ. Одоо нэвтэрнэ үү.</p>
+            <p class="l-msg l-msg-ok" role="status" hidden>Нууц үг шинэчлэгдлээ.</p>
             <button class="btn btn-primary" type="submit">Хадгалах</button>
           </form>
         </section>
