@@ -80,11 +80,6 @@
     .t-btn::after { transition: none !important; }
   }
 
-  /* Хэсэг тодрох: энэ хуудсанд ease (spring биш) */
-  @media (prefers-reduced-motion: no-preference) {
-    .reveal-on .reveal.reveal-ease { transition: opacity .6s ease, transform .6s ease; }
-  }
-
   /* 1 минутын амьсгалын дасгал -------------------------------------- */
   .t-breath { --t-live: #e2f5b5; }
   .t-breath-top {

@@ -140,7 +140,7 @@ export default function BreathPractice() {
   return (
     <Reveal
       id="breath"
-      className={`wrap-1160 reveal-ease t-breath relative isolate overflow-hidden rounded-[24px] bg-[#173c2d] text-white${running ? ' is-running' : ''}`}
+      className={`wrap-1160 reveal-ease t-breath relative isolate overflow-hidden rounded-[24px] bg-[#173c2d] text-white ${running ? 'is-running' : ''}`}
       aria-labelledby="t-breath-title"
     >
       <img

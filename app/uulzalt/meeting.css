@@ -1,0 +1,328 @@
+/* =========================================================
+   Бүлгийн уулзалт хуудас: олон төлөвтэй хэсгүүд (хуучин meeting.css + meeting-refresh.css-ээс).
+   Энгийн хэв маяг нь компонентын Tailwind класс; энд зөвхөн
+   огтолсон товч, хөтөлбөрийн шугам, шүүлтүүр, тавиурын удирдлага, маягтын алхам, цонх.
+   ========================================================= */
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* Хуудасны дэвсгэр (body нь layout-д байдаг тул :has-ээр) */
+  body:has(.page-meeting) { background: #f8f6ef; }
+
+  /* Огтолсон булантай товч ------------------------------------------ */
+  .m-btn {
+    --cut: 8px;
+    --btn-bg: #244a3b;
+    --shape: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%);
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 55px;
+    padding: 0 24px;
+    border: 1px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    color: #fff;
+    font: 700 14px/21px var(--font-manrope);
+    cursor: pointer;
+    transition: color 250ms var(--ease-fill), opacity .2s ease;
+  }
+  .m-btn::before,
+  .m-btn::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    clip-path: var(--shape);
+  }
+  .m-btn::before { z-index: -2; background: var(--btn-bg); }
+  /* Hover: accent зүүнээс баруун тийш дүүрнэ; текст ink (5.1:1) */
+  .m-btn::after {
+    z-index: -1;
+    background: var(--color-accent);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 250ms var(--ease-fill);
+  }
+  .m-btn:hover,
+  .m-btn:focus-visible { color: var(--color-ink); }
+  .m-btn:hover::after,
+  .m-btn:focus-visible::after { transform: scaleX(1); }
+  .m-btn:focus-visible { border-radius: 0; }
+  @media (prefers-reduced-motion: reduce) {
+    .m-btn::after { transition: none !important; }
+  }
+
+  /* Энэ хуудасны товч, холбоосын фокус */
+  .page-meeting :is(.m-btn, .m-text-link, .m-next-link, .m-filter, .m-pill, .m-round, .m-book-cover, .m-dialog-close):focus-visible {
+    outline: 2px solid #244a3b;
+    outline-offset: 3px;
+  }
+
+  /* Хэсэг тодрох: 18px-ээс (бусад хуудсанд 16px) */
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal-on .reveal.m-reveal:not(.is-visible) { transform: translateY(18px); }
+  }
+
+  /* Дараагийн уулзалтын суудлын цэг аажуу лугшина */
+  @media (prefers-reduced-motion: no-preference) {
+    .m-next-dot { animation: m-pulse 2.4s ease-in-out infinite; }
+  }
+  @keyframes m-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(94, 155, 108, .45); }
+    50% { box-shadow: 0 0 0 5px rgba(94, 155, 108, 0); }
+  }
+
+  /* Хуваарийн тууз: зүүн талын тусгаарлагч --------------------------- */
+  .m-band-list > div + div {
+    padding-left: 28px;
+    border-left: 1px solid rgba(255, 255, 255, .16);
+  }
+  @media (max-width: 900px) {
+    .m-band-list > div + div { padding-left: 0; border-left: 0; }
+    .m-band-list > div:nth-child(even) { padding-left: 20px; border-left: 1px solid rgba(255, 255, 255, .16); }
+  }
+
+  /* Хөтөлбөр: 30 → 60 минутыг нэг шугамаар холбосон дараалал -------- */
+  .m-program-grid > li + li {
+    padding-left: 35px;
+    border-left: 1px solid #d9dece;
+  }
+  .m-program-grid::before {
+    content: "";
+    position: absolute;
+    top: -1.5px;
+    left: 0;
+    width: calc(50% + 35px);
+    height: 2px;
+    background: #82946b;
+  }
+  .m-program-grid > li::before {
+    content: "";
+    position: absolute;
+    top: -6px;
+    left: 0;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #244a3b;
+    box-shadow: 0 0 0 3px #fbfaf2;
+  }
+  .m-program-grid > li + li::before { left: 35px; }
+  @media (max-width: 900px) {
+    .m-program-grid > li { padding: 26px 0 26px 28px; }
+    .m-program-grid::before { display: none; }
+    .m-program-grid > li::before,
+    .m-program-grid > li + li::before { top: 32px; left: 0; }
+    /* Дараалал босоо шугамаар */
+    .m-program-grid > li:first-child::after {
+      content: "";
+      position: absolute;
+      left: 4.5px;
+      top: 43px;
+      bottom: -32px;
+      width: 2px;
+      background: #82946b;
+    }
+    .m-program-grid > li + li { padding-left: 28px; border-left: 0; }
+  }
+  /* Минутын тоо бүдэг; hover-т тодорно (тиймээс opacity энд) */
+  .m-program-num { opacity: .28; }
+  @media (prefers-reduced-motion: no-preference) {
+    @media (hover: hover) {
+      .m-program-num { transition: opacity .3s ease, transform .3s ease; }
+      .m-program-grid > li:hover .m-program-num { opacity: .5; transform: translateY(-3px); }
+    }
+    /* Хөтөлбөрийн 2 алхам ээлжлэн гарч ирнэ */
+    .reveal-on .m-program-grid > li {
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity .5s ease var(--d, 0s), transform .5s ease var(--d, 0s);
+    }
+    .reveal-on .m-program-grid > li + li { --d: .18s; }
+    .reveal-on .is-visible .m-program-grid > li { opacity: 1; transform: none; }
+  }
+
+  /* Ангиллын шүүлтүүр: нэг хүрээнд холбогдсон segmented удирдлага ----- */
+  .m-filter {
+    position: relative;
+    min-height: 36.4px;
+    padding: 0 13px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #566658;
+    font: 400 14px/22.4px var(--font-manrope);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color .2s ease, color .2s ease;
+  }
+  /* Хэсэг хоорондын нимгэн тусгаарлагч (сонгосон хэсгийн хажууд нуугдана) */
+  .m-filter + .m-filter::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 9px;
+    bottom: 9px;
+    width: 1px;
+    background: #d6decd;
+  }
+  .m-filter[aria-pressed="true"]::before,
+  .m-filter[aria-pressed="true"] + .m-filter::before { display: none; }
+  .m-filter:hover { background: #fff; color: #244a3b; }
+  .m-filter[aria-pressed="true"] { background: #244a3b; color: #fff; }
+
+  .m-search input::placeholder,
+  .m-field input::placeholder { color: #808b79; opacity: 1; }
+
+  /* Тавиурын удирдлага: зогсоох, өмнөх, дараах ----------------------- */
+  .m-pill,
+  .m-round {
+    height: 34px;
+    border: 0;
+    background: transparent;
+    color: #244a3b;
+    cursor: pointer;
+    transition: background-color .2s ease;
+  }
+  .m-pill:hover,
+  .m-round:hover { background: #fff; }
+  /* ⏸ / ▶ — товчны төлөв нэг харцаар */
+  .m-motion-icon {
+    flex: none;
+    width: 9px;
+    height: 10px;
+    background: linear-gradient(90deg, currentColor 0 3px, transparent 3px 6px, currentColor 6px);
+  }
+  .m-pill[data-playing="false"] .m-motion-icon {
+    background: currentColor;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+  /* Зогсоох ба сумны хооронд нимгэн тусгаарлагч */
+  .m-pill + .m-round { position: relative; }
+  .m-pill + .m-round::before {
+    content: "";
+    position: absolute;
+    left: -4px;
+    top: 7px;
+    bottom: 7px;
+    width: 1px;
+    background: #cfd8c5;
+  }
+
+  .m-shelf,
+  .m-filters { scrollbar-width: none; }
+  .m-shelf::-webkit-scrollbar,
+  .m-filters::-webkit-scrollbar { display: none; }
+
+  /* Номын карт: хавтас зөөлөн сүүдэртэй, hover-т өргөгдөж хазайна ----- */
+  .m-book { border: 1px solid rgba(203, 212, 194, .75); }
+  .m-book-cover img { box-shadow: 0 12px 20px -14px rgba(28, 52, 40, .55), 0 1px 3px rgba(28, 52, 40, .12); }
+  @media (prefers-reduced-motion: no-preference) {
+    .m-shelf { scroll-behavior: smooth; }
+    @media (hover: hover) {
+      .m-book { transition: box-shadow .3s ease, border-color .3s ease; }
+      .m-book-cover img { transition: transform .4s ease, box-shadow .4s ease; }
+      .m-book:hover { border-color: #c3cfb9; box-shadow: 0 18px 34px -24px rgba(36, 74, 59, .4); }
+      .m-book:hover .m-book-cover img {
+        transform: translateY(-6px) rotate(-1.5deg);
+        box-shadow: 0 20px 26px -14px rgba(28, 52, 40, .55), 0 2px 5px rgba(28, 52, 40, .14);
+      }
+    }
+  }
+
+  /* Номын дэлгэрэнгүй цонх ------------------------------------------ */
+  .m-book-dialog {
+    width: min(640px, 100% - 32px);
+    margin: auto;
+    padding: 36px;
+    border: 1px solid #e2e4d8;
+    border-radius: 14px;
+    background: #fffefa;
+    color: #566658;
+    font-family: var(--font-manrope);
+  }
+  .m-book-dialog::backdrop { background: rgba(28, 45, 36, .55); }
+  @media (max-width: 640px) {
+    .m-book-dialog { padding: 28px 20px; }
+  }
+
+  /* Бүртгэлийн маягт: 1–4 алхам дугаартай цэг, босоо шугамаар холбогдоно */
+  .m-form { counter-reset: step; }
+  /* Хуудасны гол үйлдлийн карт: дээд ирмэгт ногоон зураас */
+  .m-form::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 28px;
+    right: 28px;
+    height: 3px;
+    border-radius: 0 0 3px 3px;
+    background: #82946b;
+  }
+  .m-field { counter-increment: step; }
+  .m-field::before {
+    content: counter(step);
+    position: absolute;
+    top: 1.25px;
+    left: 0;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border: 1px solid #82946b;
+    border-radius: 50%;
+    background: #fffefa;
+    color: #244a3b;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+    transition: background-color .2s ease, color .2s ease;
+  }
+  .m-field.is-done::before {
+    border-color: #244a3b;
+    background: #244a3b;
+    color: #fff;
+  }
+  .m-field:has(+ .m-field)::after {
+    content: "";
+    position: absolute;
+    top: 27px;
+    bottom: -20px;
+    left: 10.5px;
+    width: 1px;
+    background: #cfd8c5;
+  }
+  .m-field :is(input, select) {
+    width: 100%;
+    height: 50.4px;
+    margin-top: 6px;
+    padding: 0 12px;
+    border: 1px solid #dce1d2;
+    border-radius: 8px;
+    background-color: #fbfcf7;
+    color: #244a3b;
+    font: 400 14px/19.6px var(--font-manrope);
+  }
+  .m-field select {
+    padding-right: 36px;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6' fill='none'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%232F513B' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+    background-size: 10px 6px;
+    cursor: pointer;
+  }
+  .m-field :is(input, select):focus {
+    border-color: #94a389;
+    outline: 2px solid #244a3b;
+    outline-offset: 1px;
+  }
+  .m-field input[aria-invalid="true"] { border-color: #b0684f; }
+  /* Шаардлагатай талбар бөглөгдөөгүй үед товч бүдэг */
+  .m-form.is-incomplete .m-submit { opacity: .6; }
+  /* Хуучин шиг: дутуу үед hover-т тэгш өнцөгт суурь харагдана */
+  .m-form.is-incomplete .m-submit:hover { background: #244a3b; }
+}

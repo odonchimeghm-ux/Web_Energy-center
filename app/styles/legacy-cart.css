@@ -90,10 +90,6 @@
 .cart-add-light.is-added:hover { border-color: #d9f39b; background: #d9f39b; color: #244631; }
 
 .card .cart-add { width: 100%; margin-top: 8px; }
-.s-purchase .cart-actions { display: flex; flex-wrap: wrap; gap: 10px; }
-.s-purchase .cart-actions > * { flex: 1 1 auto; }
-.s-purchase .cart-add { min-height: 52px; }
-.m-price .cart-add { margin-top: 14px; }
 
 /* Сагсны цонх ------------------------------------------------------- */
 html.cart-open { overflow: hidden; }
