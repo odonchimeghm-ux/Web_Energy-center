@@ -235,32 +235,40 @@
   });
 
   /* ---------- "Сагсанд нэмэх" товчнууд ---------- */
+  // HTML-д hidden байгаа товчнуудыг гаргана. Даралтыг document дээр сонсдог тул
+  // хуудас ачаалагдсаны дараа JS-ээр үүссэн товч ч ажиллана.
+  // data-cart-open: нэмсний дараа сагсыг шууд нээнэ ("Худалдаж авах").
   document.querySelectorAll('[data-cart-add]').forEach(function (btn) {
+    if (CATALOG[btn.getAttribute('data-cart-add')]) btn.hidden = false;
+  });
+
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest && e.target.closest('[data-cart-add]');
+    if (!btn) return;
     var id = btn.getAttribute('data-cart-add');
     if (!CATALOG[id]) return;
-    btn.hidden = false;
-    var label = btn.textContent;
-    var timer = 0;
-    btn.addEventListener('click', function () {
-      var variant = '';
-      var from = btn.getAttribute('data-cart-variant-from');
-      if (from) {
-        var select = document.querySelector(from);
-        variant = select ? select.value : '';
-        if (CATALOG[id].variants.indexOf(variant) === -1) variant = CATALOG[id].variants[0];
-      }
-      add(id, variant);
-      btn.textContent = 'Сагсанд нэмэгдлээ ✓';
-      btn.classList.add('is-added');
-      clearTimeout(timer);
-      timer = setTimeout(function () { btn.textContent = label; btn.classList.remove('is-added'); }, 1800);
-      document.querySelectorAll('.cart-toggle').forEach(function (t) {
-        t.classList.remove('is-bumped');
-        void t.offsetWidth;
-        t.classList.add('is-bumped');
-      });
-      announce(CATALOG[id].short + ' сагсанд нэмэгдлээ. Сагсанд ' + count() + ' бараа байна.');
+
+    var variant = '';
+    var from = btn.getAttribute('data-cart-variant-from');
+    if (from) {
+      var select = document.querySelector(from);
+      variant = select ? select.value : '';
+      if (CATALOG[id].variants.indexOf(variant) === -1) variant = CATALOG[id].variants[0];
+    }
+    add(id, variant);
+    if (btn.hasAttribute('data-cart-open')) { open(); return; }
+
+    if (!btn.cartLabel) btn.cartLabel = btn.textContent;
+    btn.textContent = 'Сагсанд нэмэгдлээ ✓';
+    btn.classList.add('is-added');
+    clearTimeout(btn.cartTimer);
+    btn.cartTimer = setTimeout(function () { btn.textContent = btn.cartLabel; btn.classList.remove('is-added'); }, 1800);
+    document.querySelectorAll('.cart-toggle').forEach(function (t) {
+      t.classList.remove('is-bumped');
+      void t.offsetWidth;
+      t.classList.add('is-bumped');
     });
+    announce(CATALOG[id].short + ' сагсанд нэмэгдлээ. Сагсанд ' + count() + ' бараа байна.');
   });
 
   /* ---------- Захиалга ба төлбөр ---------- */

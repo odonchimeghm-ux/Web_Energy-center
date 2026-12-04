@@ -177,6 +177,14 @@
 .menu-toggle { display: none; }
 .nav-panel { display: contents; }
 
+/* Цэс 5 холбоостой: дунд өргөнд лого, товч шахагдахгүйн тулд зайг багасгана */
+@media (min-width: 1101px) and (max-width: 1340px) {
+  .header-inner { gap: 16px; }
+  .main-nav { gap: clamp(18px, 4.2vw - 28px, 32px); }
+  .brand-name,
+  .btn-header { white-space: nowrap; }
+}
+
 @media (max-width: 1100px) {
   .js .site-header {
     position: relative;
@@ -276,6 +284,7 @@
   .js .main-nav a:nth-child(2) { --i: 1; }
   .js .main-nav a:nth-child(3) { --i: 2; }
   .js .main-nav a:nth-child(4) { --i: 3; }
+  .js .main-nav a:nth-child(5) { --i: 4; }
   .menu-open .main-nav a {
     opacity: 1;
     transform: none;
