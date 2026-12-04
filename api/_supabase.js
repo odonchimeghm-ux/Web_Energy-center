@@ -15,7 +15,8 @@ var TIMEOUT_MS = 8000;
 
 function baseUrl() { return (process.env.SUPABASE_URL || URL_DEFAULT).replace(/\/+$/, ''); }
 function publishableKey() { return process.env.SUPABASE_PUBLISHABLE_KEY || PUBLISHABLE_DEFAULT; }
-function hasSecret() { return !!process.env.SUPABASE_SECRET_KEY; }
+function secretKey() { return String(process.env.SUPABASE_SECRET_KEY || '').trim(); }
+function hasSecret() { return !!secretKey(); }
 
 // Хэрэглэгчийн нэрийн өмнөөс (RLS үйлчилнэ)
 function userHeaders(token) {
@@ -23,7 +24,7 @@ function userHeaders(token) {
 }
 // Сервер өөрөө (RLS-ийг алгасна). Шинэ sb_secret_ түлхүүр JWT биш тул зөвхөн apikey-д явна.
 function serviceHeaders() {
-  var key = process.env.SUPABASE_SECRET_KEY;
+  var key = secretKey();
   var h = { apikey: key };
   if (/^eyJ/.test(key)) h.Authorization = 'Bearer ' + key;
   return h;

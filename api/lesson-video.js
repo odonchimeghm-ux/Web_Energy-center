@@ -17,17 +17,25 @@ var sb = require('./_supabase');
 var TTL_SECONDS = 2 * 60 * 60; // холбоос 2 цаг хүчинтэй
 var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-function isConfigured() {
-  return sb.hasSecret() && /^\d{1,12}$/.test(process.env.BUNNY_LIBRARY_ID || '') && !!process.env.BUNNY_TOKEN_KEY;
+// Хуулахад санамсаргүй орсон хоосон зайг арилгана
+function env(name) { return String(process.env[name] || '').trim(); }
+
+// Дутуу/буруу тохиргооны НЭРС (утгыг хэзээ ч буцаахгүй)
+function configProblems() {
+  var bad = [];
+  if (!sb.hasSecret()) bad.push('SUPABASE_SECRET_KEY');
+  if (!/^\d{1,12}$/.test(env('BUNNY_LIBRARY_ID'))) bad.push('BUNNY_LIBRARY_ID');
+  if (!env('BUNNY_TOKEN_KEY')) bad.push('BUNNY_TOKEN_KEY');
+  return bad;
 }
 
 // Bunny-ийн баримт бичиг: token = SHA256_HEX(token_security_key + video_id + expires)
 function signedEmbedUrl(videoId, now) {
   var expires = Math.floor((now || Date.now()) / 1000) + TTL_SECONDS;
   var token = crypto.createHash('sha256')
-    .update(process.env.BUNNY_TOKEN_KEY + videoId + expires)
+    .update(env('BUNNY_TOKEN_KEY') + videoId + expires)
     .digest('hex');
-  return 'https://player.mediadelivery.net/embed/' + process.env.BUNNY_LIBRARY_ID + '/' +
+  return 'https://player.mediadelivery.net/embed/' + env('BUNNY_LIBRARY_ID') + '/' +
     encodeURIComponent(videoId) + '?token=' + token + '&expires=' + expires +
     '&autoplay=false&preload=true&responsive=true';
 }
@@ -44,7 +52,8 @@ async function handler(req, res) {
 
   var token = sb.bearer(req);
   if (!token) return res.status(401).json({ error: 'login_required' });
-  if (!isConfigured()) return res.status(503).json({ error: 'not_configured' });
+  var problems = configProblems();
+  if (problems.length) return res.status(503).json({ error: 'not_configured', check: problems });
 
   try {
     var user = await sb.getUser(token);
