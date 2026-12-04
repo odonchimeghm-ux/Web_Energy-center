@@ -3,9 +3,10 @@
 // Бүртгэлийн маягтын огноо ба сэдэв. Номын цонх ("Энэ сэдвээр бүртгүүлэх") болон
 // hero-гийн "Энэ өдөр бүртгүүлэх" холбоос маягтын утгыг өөрчилдөг тул хуудсаар хуваалцана.
 import { createContext, useContext, useState, type ReactNode } from 'react';
-import { DATES } from './type';
 
 type Value = {
+  /** Бүртгүүлэх боломжтой уулзалтууд (эхнийх = дараагийн уулзалт) */
+  dates: string[];
   date: string;
   setDate: (v: string) => void;
   topic: string;
@@ -14,10 +15,10 @@ type Value = {
 
 const Ctx = createContext<Value | null>(null);
 
-export function MeetingProvider({ children }: { children: ReactNode }) {
-  const [date, setDate] = useState(DATES[0]);
+export function MeetingProvider({ dates, children }: { dates: string[]; children: ReactNode }) {
+  const [date, setDate] = useState(dates[0]);
   const [topic, setTopic] = useState('Бүх сэдэв');
-  return <Ctx.Provider value={{ date, setDate, topic, setTopic }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ dates, date, setDate, topic, setTopic }}>{children}</Ctx.Provider>;
 }
 
 export function useMeeting() {
@@ -28,9 +29,9 @@ export function useMeeting() {
 
 /** «Энэ өдөр бүртгүүлэх» — маягт дээр дараагийн уулзалтын огноог сонгоно */
 export function NextDateLink({ className, children }: { className?: string; children: ReactNode }) {
-  const { setDate } = useMeeting();
+  const { dates, setDate } = useMeeting();
   return (
-    <a className={className} href="#register" id="m-next-link" onClick={() => setDate(DATES[0])}>
+    <a className={className} href="#register" id="m-next-link" onClick={() => setDate(dates[0])}>
       {children}
     </a>
   );

@@ -16,11 +16,4 @@ export const M_BR = 'max-[1180.98px]:hidden';
 /** Доогуур зураастай холбоос (hero) */
 export const M_TEXT_LINK = 'm-text-link mb-[2.6px] border-b border-[#82946b] pt-[2px] pb-px text-[13px] font-semibold leading-[22.75px] text-[#244a3b] transition-[color,border-color] duration-200 ease-[ease] hover:border-[#244a3b]';
 
-/** Бүртгүүлэх боломжтой уулзалтууд (маягтын эхний сонголт = дараагийн уулзалт) */
-export const DATES = [
-  '2026.11.28 · Бямба · 07:00–08:30',
-  '2026.12.26 · Бямба · 07:00–08:30',
-  '2027.01.30 · Бямба · 07:00–08:30'
-];
-
 export const TOPICS = ['Өөрийгөө ойлгох', 'Харилцаа', 'Дадал ба сонголт', 'Сэтгэл хөдлөл'];

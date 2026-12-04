@@ -4,7 +4,7 @@
 // Огноо, сэдэв нь MeetingContext-оос (номын цонх, hero-гийн холбоос өөрчилж болно).
 import { useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useMeeting } from './MeetingContext';
-import { DATES, M_BR, M_EYEBROW, TOPICS } from './type';
+import { M_BR, M_EYEBROW, TOPICS } from './type';
 
 const phoneRe = /^(\+?976)?[\s-]?\d{4}[\s-]?\d{4}$/;
 const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -27,7 +27,7 @@ function Req() {
 }
 
 export default function RegisterForm() {
-  const { date, setDate, topic, setTopic } = useMeeting();
+  const { dates, date, setDate, topic, setTopic } = useMeeting();
   const [name, setName] = useState('');
   const [contact, setContact] = useState('');
   const [consent, setConsent] = useState(false);
@@ -92,7 +92,7 @@ export default function RegisterForm() {
       <Field first done={!!date}>
         <label className={LABEL} htmlFor="m-date">Оролцох уулзалт <Req /></label>
         <select id="m-date" name="date" required aria-describedby="m-date-hint" value={date} onChange={(e) => setDate(e.target.value)}>
-          {DATES.map((d) => <option key={d}>{d}</option>)}
+          {dates.map((d) => <option key={d}>{d}</option>)}
         </select>
         <p className="mt-[6px] text-[14px] leading-[23.8px] text-[#566658]" id="m-date-hint">
           Бүртгүүлэх боломжтой 8 суудал байна. Нэг бүлэг 6–8 хүнтэй.

@@ -2,9 +2,11 @@
 import SplitHeading from '@/components/site/SplitHeading';
 import CountUp from '@/components/site/CountUp';
 import { NextDateLink } from './MeetingContext';
+import type { MeetingDate } from '@/lib/meeting-dates';
 import { M_ACCENT, M_BR, M_EYEBROW, M_TEXT_LINK, M_TITLE } from './type';
 
-export function Hero() {
+/** next — дараагийн уулзалт (lib/meeting-dates) */
+export function Hero({ next }: { next: MeetingDate }) {
   return (
     <section
       className="wrap grid grid-cols-[minmax(0,1fr)_minmax(0,530px)] items-center gap-x-16 pt-[76px] pb-20 max-[1180.98px]:grid-cols-[minmax(0,1fr)_minmax(0,460px)] max-[1180.98px]:gap-x-12 max-md:grid-cols-1 max-md:gap-y-12 max-md:pt-14 max-md:pb-16"
@@ -42,7 +44,7 @@ export function Hero() {
           </span>
           <p className="text-[14px] leading-[24.5px]">Дараагийн уулзалт</p>
           <p className="mt-[5px] text-[20px] font-bold leading-[29px] text-[#244a3b]">
-            <time dateTime="2026-11-28T07:00+08:00">2026.11.28 · Бямба · 07:00–08:30</time>
+            <time dateTime={next.iso}>{next.label}</time>
           </p>
           <p className="mt-[5px] text-[13px] leading-[22.75px] text-[#5f6a58]">Өглөө 07:00–08:30 · Улаанбаатарын цаг</p>
           {/* Огноо → бүртгэлийн маягт */}

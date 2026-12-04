@@ -6,6 +6,24 @@
   if (typeof module === 'object' && module.exports) module.exports = catalog;
   else root.CART_CATALOG = catalog;
 })(this, function () {
+  // Бүлгийн уулзалт: сар бүрийн сүүлийн бямба 07:00–08:30 (Улаанбаатарын цаг, UTC+8).
+  // Уулзалт дуусмагц (08:30) жагсаалтаас гарна. lib/meeting-dates.ts-тэй ижил дүрэм —
+  // нэгийг нь өөрчилбөл нөгөөг нь хамт өөрчил.
+  function meetingDates() {
+    var now = Date.now();
+    var ub = new Date(now + 8 * 3600 * 1000);
+    var y = ub.getUTCFullYear(), m = ub.getUTCMonth(), list = [];
+    function pad(n) { return (n < 10 ? '0' : '') + n; }
+    while (list.length < 3) {
+      var last = new Date(Date.UTC(y, m + 1, 0));
+      var d = last.getUTCDate() - ((last.getUTCDay() + 1) % 7);
+      if (Date.UTC(y, m, d, 0, 30) > now) list.push(y + '.' + pad(m + 1) + '.' + pad(d) + ' · Бямба · 07:00–08:30');
+      m += 1;
+      if (m > 11) { m = 0; y += 1; }
+    }
+    return list;
+  }
+
   return {
     book: {
       name: 'Мэдрэлийн тогтолцоогоо чадавхжуулах нь',
@@ -27,12 +45,8 @@
       short: 'Номтой терапи',
       price: 29000,
       max: 8,
-      // components/meeting/type.ts-ийн DATES (#m-date) сонголтуудтай ижил байх ёстой
-      variants: [
-        '2026.11.28 · Бямба · 07:00–08:30',
-        '2026.12.26 · Бямба · 07:00–08:30',
-        '2027.01.30 · Бямба · 07:00–08:30'
-      ]
+      // Огноог дуудах бүрт шинээр тооцно (хуудасны #m-date сонголттой ижил)
+      get variants() { return meetingDates(); }
     },
     'consult-individual': {
       name: 'Ганцаарчилсан зөвлөгөө',
