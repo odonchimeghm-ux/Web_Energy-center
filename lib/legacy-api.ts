@@ -1,5 +1,5 @@
 // Хуучин Vercel /api функцуудыг (req, res) Next.js-ийн Route Handler дотор ажиллуулах адаптер.
-// M3, M4 шатанд эдгээрийг Route Handler болгож шинээр бичнэ; тэр хүртэл хариу нь яг хэвээр.
+// Одоо зөвхөн lesson-video үлдсэн; M4 шатанд Route Handler болгож шинээр бичнэ.
 import 'server-only';
 
 type LegacyReq = {

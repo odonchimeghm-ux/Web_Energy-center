@@ -8,7 +8,7 @@ Branch: `next-migration`. `main` болон үндсэн сайт өөрчлөг
 |---|---|---|
 | M1 | Суурь (Next.js 16, Tailwind 4), нийтлэг компонентууд, Нүүр хуудас | Хийгдсэн |
 | M2 | Сургалт, Дэлгүүр, Уулзалт | Хийгдсэн |
-| M3 | Сагс ба QPay (React болгох) | |
+| M3 | Сагс ба QPay (React болгох) | Хийгдсэн |
 | M4 | Миний хичээл: нэвтрэлт, хичээл, видео | |
 
 ## Бүтэц
@@ -34,9 +34,16 @@ Branch: `next-migration`. `main` болон үндсэн сайт өөрчлөг
 - `components/meeting/`: Уулзалтын хэсгүүд (Hero/Band, Ocean, Library, Join/RegisterForm).
   Маягтын огноо, сэдвийг `MeetingContext` хуваалцана (номын цонх, «Энэ өдөр бүртгүүлэх» холбоос
   өөрчилдөг). Уулзалтын огноог `lib/meeting-dates.ts` «сар бүрийн сүүлийн бямба» дүрмээр
-  автоматаар тооцно (хуудас 10 минут тутам шинэчлэгдэнэ). `public/cart-catalog.js`-ийн `meetingDates()`
-  ижил дүрэмтэй байх ёстой (сагс, сервер огноог тэндээс шалгадаг).
-- `app/api/*/route.ts`: хуучин `/api` функцууд хаяг нь хэвээр ажиллана (код нь `server/legacy-api/`-д).
+  автоматаар тооцно (хуудас 10 минут тутам шинэчлэгдэнэ).
+- `components/cart/`: Сагс (React). `CartProvider` (төлөв, localStorage `energy-cart-v1`), `CartToggle`
+  (header-ийн товч), `AddToCart` («Сагсанд нэмэх»), `CartDrawer` (сагс → QPay QR → амжилттай / утсаар).
+  Хөдөлгөөн, `[open]` төлөв, «Сагсанд нэмэх» товчны суурь хэв маяг нь `app/styles/cart.css`-д.
+- `lib/catalog.ts`: Бүтээгдэхүүн, үнийн цорын ганц эх сурвалж (сагс ба сервер хоёулаа уншина).
+  Уулзалтын огноо `lib/meeting-dates.ts`-ээс.
+- `app/api/checkout`, `payment-status`, `qpay-callback`: Захиалга, QPay (`lib/order.ts`, `lib/qpay.ts`).
+  `app/api/lesson-video` нь хуучин кодоороо (`server/legacy-api/`) ажилласаар — M4 шатанд шинэчилнэ.
+- `app/cart-catalog.js/route.ts`: хараахан шилжүүлээгүй хуудсуудын хуучин сагсанд (`public/cart.js`)
+  каталогийг `window.CART_CATALOG` хэлбэрээр өгнө. Хоёр сагс нэг localStorage-ийг хуваалцана.
 - `public/`: зураг, мөн хараахан шилжүүлээгүй хуудсууд (`hicheel.html` г.м.).
   `/hicheel` гэх мэт цэвэр хаягаар нээгдэнэ.
 
@@ -48,6 +55,7 @@ Branch: `next-migration`. `main` болон үндсэн сайт өөрчлөг
 
 ## Анхаарах (M4 үед)
 
+- Хуучин хуудсуудыг шилжүүлмэгц `public/cart.js`, `public/cart.css`, `app/cart-catalog.js/`-ийг устгана.
 - Supabase → Authentication → URL Configuration: redirect хаягийг `/nevtreh` болгож шинэчилнэ.
 - Bunny → Security → Allowed domains: `web-energy-center-git-next-migration-motak1.vercel.app` нэмнэ.
 

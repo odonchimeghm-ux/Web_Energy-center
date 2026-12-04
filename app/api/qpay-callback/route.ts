@@ -1,7 +1,8 @@
-import handler from '@/server/legacy-api/qpay-callback.js';
-import { legacyRoute, type LegacyHandler } from '@/lib/legacy-api';
-
+// QPay төлбөр хийгдсэний дараа энэ хаягийг дуудна.
+// Төлөв нь /api/payment-status-аар шалгагддаг тул энд зөвхөн хүлээн авснаа мэдэгдэнэ.
 export const dynamic = 'force-dynamic';
 
-const route = legacyRoute(handler as unknown as LegacyHandler);
-export { route as GET, route as POST };
+function ok() {
+  return new Response('SUCCESS', { headers: { 'Cache-Control': 'no-store', 'Content-Type': 'text/plain; charset=utf-8' } });
+}
+export { ok as GET, ok as POST };

@@ -1,4 +1,5 @@
 import Accordion from '@/components/site/Accordion';
+import AddToCart from '@/components/cart/AddToCart';
 import Button from '@/components/site/Button';
 import Eyebrow from '@/components/site/Eyebrow';
 import Reveal from '@/components/site/Reveal';
@@ -89,7 +90,7 @@ export default function Services() {
                 <small className="block text-[12px] leading-[21.6px] text-muted">{withBreaks(s.priceNote)}</small>
               </div>
               <Button href="tel:88116562" className="mt-3 min-h-12 w-full justify-between px-4 py-3">Зөвлөгөөний цаг товлох</Button>
-              <button className="cart-add mt-2 w-full" type="button" data-cart-add={s.cartId} hidden>Сагсанд нэмэх</button>
+              <AddToCart id={s.cartId} className="mt-2 w-full">Сагсанд нэмэх</AddToCart>
             </div>
           </article>
         ))}

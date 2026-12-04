@@ -3,6 +3,7 @@
 // Бүртгэлийн маягтын огноо ба сэдэв. Номын цонх ("Энэ сэдвээр бүртгүүлэх") болон
 // hero-гийн "Энэ өдөр бүртгүүлэх" холбоос маягтын утгыг өөрчилдөг тул хуудсаар хуваалцана.
 import { createContext, useContext, useState, type ReactNode } from 'react';
+import AddToCart from '@/components/cart/AddToCart';
 
 type Value = {
   /** Бүртгүүлэх боломжтой уулзалтууд (эхнийх = дараагийн уулзалт) */
@@ -25,6 +26,12 @@ export function useMeeting() {
   const v = useContext(Ctx);
   if (!v) throw new Error('useMeeting нь MeetingProvider дотор байх ёстой');
   return v;
+}
+
+/** Маягт дээр сонгосон огноогоор сагсанд нэмнэ */
+export function MeetingAddToCart({ className, children }: { className?: string; children: ReactNode }) {
+  const { date } = useMeeting();
+  return <AddToCart id="meeting" variant={date} className={className}>{children}</AddToCart>;
 }
 
 /** «Энэ өдөр бүртгүүлэх» — маягт дээр дараагийн уулзалтын огноог сонгоно */

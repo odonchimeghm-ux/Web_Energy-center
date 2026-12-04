@@ -1,5 +1,6 @@
 // Ном: нуман дэвсгэр дээрх хавтас, тайлбар, үнэ ба захиалах товч. Доор нь номын тухай 2 догол мөр.
 import Reveal from '@/components/site/Reveal';
+import AddToCart from '@/components/cart/AddToCart';
 import SplitHeading from '@/components/site/SplitHeading';
 import { S_ACCENT, S_EM, S_EYEBROW, S_SPEC, S_SPECS, S_TITLE } from './type';
 
@@ -55,7 +56,7 @@ export function Book() {
             </div>
             <div className="flex flex-wrap gap-[10px] [&>*]:flex-[1_1_auto]">
               <a className="s-btn max-sm:w-full" href="tel:88116562">Ном захиалах</a>
-              <button className="cart-add min-h-[52px]" type="button" data-cart-add="book" hidden>Сагсанд нэмэх</button>
+              <AddToCart id="book" className="min-h-[52px]">Сагсанд нэмэх</AddToCart>
             </div>
           </div>
         </div>

@@ -3,6 +3,7 @@
 // "js:" = html.js, "menu-open:" = html.menu-open (globals.css @custom-variant).
 import MenuToggle from './MenuToggle';
 import Button from './Button';
+import CartToggle from '@/components/cart/CartToggle';
 
 export const NAV = [
   { href: '/', label: 'Сэтгэл зүйн зөвлөгөө' },
@@ -54,17 +55,7 @@ export default function SiteHeader({ current, variant = 'home', solid }: Props) 
           <span className="text-[15px] font-[720] leading-[19.5px] text-ink xl:max-2xl:whitespace-nowrap">Энержи<br />сэтгэл зүйн төв</span>
         </a>
 
-        <button
-          className="cart-toggle order-5 -ml-[10px] max-xl:order-2 max-xl:-ml-3 max-xl:js:ml-auto max-sm:order-1 max-sm:ml-auto"
-          type="button"
-          aria-label="Сагс хоосон"
-          aria-haspopup="dialog"
-          aria-controls="cart-drawer"
-          hidden
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2.5 3.5h2.4l2.5 11a1.5 1.5 0 0 0 1.5 1.2h8.4a1.5 1.5 0 0 0 1.5-1.1L21 7.5H5.8" /><circle cx="9.5" cy="19.5" r="1.4" /><circle cx="17" cy="19.5" r="1.4" /></svg>
-          <span className="cart-count" aria-hidden="true">0</span>
-        </button>
+        <CartToggle className="order-5 -ml-[10px] max-xl:order-2 max-xl:-ml-3 max-xl:js:ml-auto max-sm:order-1 max-sm:ml-auto" />
 
         <MenuToggle
           panelId="site-menu"

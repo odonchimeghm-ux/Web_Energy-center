@@ -1,5 +1,6 @@
 // Бүртгэлийн хэсэг: дэлгэцийн ирмэгээс 16px зайтай зурагтай том хавтан, үнэ ба товч нэг шилэн карт дотор.
 import Reveal from '@/components/site/Reveal';
+import AddToCart from '@/components/cart/AddToCart';
 import SplitHeading from '@/components/site/SplitHeading';
 import { T_ACCENT_ON_DARK, T_EYEBROW } from './type';
 
@@ -32,7 +33,7 @@ export default function Enroll() {
           <p className="text-[36px] font-medium leading-[50.4px] tracking-[-.05em]">49,000₮</p>
           <p className="text-[11px] leading-[19.25px] text-[#d5e7c7]">Сургалтын нийт төлбөр</p>
           <a className="t-btn t-btn-lime mt-5 min-w-[240px] max-sm:w-full max-sm:min-w-0" href="tel:88116562">Сургалтад бүртгүүлэх</a>
-          <button className="cart-add cart-add-light mt-[10px] min-w-[240px] rounded-full" type="button" data-cart-add="training" hidden>Сагсанд нэмэх</button>
+          <AddToCart id="training" className="cart-add-light mt-[10px] min-w-[240px] rounded-full">Сагсанд нэмэх</AddToCart>
         </div>
         <p className="pt-[17px] text-[11px] leading-[19.25px] text-[#d6e8cd]">Өөрийн цаг, өөрийн хэмнэлээр.</p>
       </div>

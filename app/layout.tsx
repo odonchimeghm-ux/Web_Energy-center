@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter, Lora, Manrope } from 'next/font/google';
 import CursorGlow from '@/components/site/CursorGlow';
-import LegacyCart from '@/components/site/LegacyCart';
+import { CartProvider } from '@/components/cart/CartProvider';
+import CartDrawer from '@/components/cart/CartDrawer';
 import './globals.css';
 
 // Фонтыг өөрсдөө host хийнэ (Google Fonts-ийн render-blocking холбоосгүй).
@@ -47,9 +48,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: BOOT }} />
       </head>
       <body id="top">
-        {children}
-        <CursorGlow />
-        <LegacyCart />
+        <CartProvider>
+          {children}
+          <CursorGlow />
+          <CartDrawer />
+        </CartProvider>
       </body>
     </html>
   );

@@ -2,6 +2,7 @@
 import Contour from '@/components/site/Contour';
 import SplitHeading from '@/components/site/SplitHeading';
 import RegisterForm from './RegisterForm';
+import { MeetingAddToCart } from './MeetingContext';
 import { M_BR, M_EYEBROW_BASE, M_TITLE_BASE } from './type';
 
 const JOIN_TEXT = 'max-w-[65ch] text-[15px] leading-[28.5px] text-[#dfe6da]';
@@ -39,9 +40,7 @@ export default function Join() {
             30 минутын номын хэлэлцүүлэг + 60 минутын бүлгийн<br className={M_BR} />{' '}
             зөвлөгөө
           </p>
-          <button className="cart-add mt-[14px]" type="button" data-cart-add="meeting" data-cart-variant-from="#m-date" hidden>
-            Сонгосон өдрөөр сагсанд нэмэх
-          </button>
+          <MeetingAddToCart className="mt-[14px]">Сонгосон өдрөөр сагсанд нэмэх</MeetingAddToCart>
         </div>
 
         <p className={`${JOIN_TEXT} mt-[23px]`}>
