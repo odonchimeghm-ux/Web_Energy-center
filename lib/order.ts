@@ -1,6 +1,6 @@
 // Сагсны захиалгыг шалгаж, үнийг каталогоос дахин тооцно (хөтөчөөс ирсэн үнэд итгэхгүй).
 import 'server-only';
-import { EMAIL_RE, PHONE_RE, getProduct } from './catalog';
+import { EMAIL_RE, PHONE_RE, productIn, type Catalog } from './catalog';
 
 export type OrderLine = { id: string; short: string; variant: string; qty: number; price: number };
 export type Customer = { name: string; phone: string; email: string };
@@ -14,8 +14,8 @@ function clean(value: unknown, max: number) {
     .slice(0, max);
 }
 
-/** Буруу өгөгдөлд { error } буцаана, зөв бол захиалга */
-export function buildOrder(body: unknown): Order | { error: string } {
+/** Буруу өгөгдөлд { error } буцаана, зөв бол захиалга. catalog: lib/products.ts-ийн getCatalog() */
+export function buildOrder(body: unknown, catalog: Catalog): Order | { error: string } {
   const b = (body ?? {}) as { items?: unknown; customer?: Record<string, unknown> };
   if (!Array.isArray(b.items) || !b.items.length) return { error: 'Сагс хоосон байна.' };
   if (b.items.length > 20) return { error: 'Сагсанд хэт олон мөр байна.' };
@@ -24,7 +24,7 @@ export function buildOrder(body: unknown): Order | { error: string } {
   let amount = 0;
   for (const raw of b.items) {
     const item = (raw ?? {}) as { id?: unknown; qty?: unknown; variant?: unknown };
-    const product = getProduct(item.id);
+    const product = productIn(catalog, item.id);
     if (!product) return { error: 'Тодорхойгүй бүтээгдэхүүн байна.' };
 
     const qty = Number(item.qty);

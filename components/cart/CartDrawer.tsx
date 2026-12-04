@@ -4,7 +4,7 @@
 // Төлбөр: /api/checkout (QPay нэхэмжлэх) → QR → /api/payment-status-аар 5 секунд тутам шалгана.
 // QPay тохируулагдаагүй эсвэл сервер ажиллахгүй үед утас, имэйлээр захиалах сонголт гарна.
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { EMAIL_RE, PHONE_RE, getProduct, money } from '@/lib/catalog';
+import { EMAIL_RE, PHONE_RE, money } from '@/lib/catalog';
 import { useCart } from './CartProvider';
 
 const PHONE = '88116562';
@@ -36,7 +36,7 @@ const FIELD = 'grid gap-[6px] [&>span]:text-[13px] [&>span]:font-semibold [&>spa
 const INPUT = 'min-h-[46px] w-full rounded-[8px] border border-[#c9d3c5] bg-[#fffef9] px-[14px] py-[10px] text-[16px] text-ink focus-visible:border-green focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-green';
 
 export default function CartDrawer() {
-  const { items, count, total, setQty, clear, isOpen, close, announce } = useCart();
+  const { items, count, total, setQty, clear, isOpen, close, announce, getProduct } = useCart();
   const dialog = useRef<HTMLDialogElement>(null);
   const form = useRef<HTMLFormElement>(null);
   const [view, setView] = useState<View>('cart');

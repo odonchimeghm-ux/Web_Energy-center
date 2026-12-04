@@ -2,11 +2,13 @@
 import Reveal from '@/components/site/Reveal';
 import AddToCart from '@/components/cart/AddToCart';
 import SplitHeading from '@/components/site/SplitHeading';
+import { getCatalog } from '@/lib/products';
 import { S_ACCENT, S_EM, S_EYEBROW, S_SPEC, S_SPECS, S_TITLE } from './type';
 
 const SPECS = ['Монгол хэлээр', '140 нүүр', 'Зөөлөн хавтастай'];
 
-export function Book() {
+export async function Book() {
+  const { price } = (await getCatalog()).book;
   return (
     <Reveal
       id="book"
@@ -50,7 +52,7 @@ export function Book() {
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <p className="text-[36px] font-semibold leading-[42px] tracking-[-.06em] text-[#243f35]">
-                39,000<span className="text-[23px] font-normal">₮</span>
+                {price.toLocaleString('en-US')}<span className="text-[23px] font-normal">₮</span>
               </p>
               <p className="mt-[5px] text-[12px] leading-[22.2px] text-[#5e6f60]">Номын үнэ · Хүргэлттэй</p>
             </div>

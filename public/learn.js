@@ -65,7 +65,7 @@
 
   function loadAll() {
     var jobs = [
-      q(sb.from('courses').select('id,slug,title,subtitle,meta,price,image_url').eq('published', true).order('sort').order('created_at')),
+      q(sb.from('courses').select('id,slug,title,subtitle,meta,price,image_url').eq('published', true).eq('kind', 'course').order('sort').order('created_at')),
       q(sb.from('modules').select('id,course_id,position,label,title,summary,points').order('position')),
       q(sb.from('lessons').select('id,course_id,module_id,position,kind,title,duration_min,is_preview').eq('published', true).order('position'))
     ];

@@ -1,13 +1,15 @@
 // Бүртгэл: бараан ногоон том хавтан. Зүүн талд урилга, үнэ, холбоо барих; баруун талд маягт.
 import Contour from '@/components/site/Contour';
 import SplitHeading from '@/components/site/SplitHeading';
+import { getCatalog } from '@/lib/products';
 import RegisterForm from './RegisterForm';
 import { MeetingAddToCart } from './MeetingContext';
 import { M_BR, M_EYEBROW_BASE, M_TITLE_BASE } from './type';
 
 const JOIN_TEXT = 'max-w-[65ch] text-[15px] leading-[28.5px] text-[#dfe6da]';
 
-export default function Join() {
+export default async function Join() {
+  const { price } = (await getCatalog()).meeting;
   return (
     <section
       id="register"
@@ -33,7 +35,7 @@ export default function Join() {
         {/* Үнэ болон тайлбар нэг хайрцагт */}
         <div className="mt-[28.75px] rounded-[14px] border border-[#dfe6d6] bg-[#f0f3e9] px-[22px] py-5">
           <p className="text-[38px] font-bold leading-12 tracking-[-.045em] text-[#244a3b]">
-            29,000<span className="ml-[2px] text-[.72em] text-[#82946b]">₮</span>
+            {price.toLocaleString('en-US')}<span className="ml-[2px] text-[.72em] text-[#82946b]">₮</span>
           </p>
           <p className="mt-[10.6px] text-[14px] leading-[25.2px] text-[#566658]">
             Нэг хүний нэг уулзалтын төлбөр<br />

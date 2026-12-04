@@ -1,6 +1,8 @@
 // Танилцуулга: гарчиг, тайлбар, 2 үйлдэл, дараагийн уулзалтын карт, нуман зураг. Доор нь хуваарийн тууз.
 import SplitHeading from '@/components/site/SplitHeading';
 import CountUp from '@/components/site/CountUp';
+import { money } from '@/lib/catalog';
+import { getCatalog } from '@/lib/products';
 import { NextDateLink } from './MeetingContext';
 import type { MeetingDate } from '@/lib/meeting-dates';
 import { M_ACCENT, M_BR, M_EYEBROW, M_TEXT_LINK, M_TITLE } from './type';
@@ -72,11 +74,12 @@ export function Hero({ next }: { next: MeetingDate }) {
 const BAND = [
   { dt: 'Хэзээ', dd: 'Сар бүрийн сүүлийн бямба' },
   { dt: 'Өглөө · Улаанбаатарын цаг', dd: '07:00–08:30' },
-  { dt: 'Нэг бүлэг', dd: '6–8 хүн' },
-  { dt: 'Нэг уулзалтын төлбөр', dd: '29,000₮' }
+  { dt: 'Нэг бүлэг', dd: '6–8 хүн' }
 ];
 
-export function Band() {
+export async function Band() {
+  const { price } = (await getCatalog()).meeting;
+  const band = [...BAND, { dt: 'Нэг уулзалтын төлбөр', dd: money(price) }];
   return (
     <section className="bg-[#244a3b]" aria-label="Уулзалтын хуваарь, төлбөр">
       <CountUp
@@ -84,7 +87,7 @@ export function Band() {
         selector="div:nth-child(3) dd"
         className="m-band-list wrap my-0 grid grid-cols-[375.6fr_268.3fr_187.8fr_268.3fr] gap-7 py-[26px] max-md:grid-cols-[1fr_1fr] max-md:gap-y-5"
       >
-        {BAND.map((b) => (
+        {band.map((b) => (
           <div key={b.dt}>
             <dt className="text-[13px] leading-[20.8px] text-[#c4d0b7]">{b.dt}</dt>
             <dd className="mt-[7px] text-[19px] font-semibold leading-[28.5px] tracking-[-.03em] text-[#fafbed] max-sm:text-[17px]">{b.dd}</dd>

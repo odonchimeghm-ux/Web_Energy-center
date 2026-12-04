@@ -3,6 +3,7 @@ import { Inter, Lora, Manrope } from 'next/font/google';
 import CursorGlow from '@/components/site/CursorGlow';
 import { CartProvider } from '@/components/cart/CartProvider';
 import CartDrawer from '@/components/cart/CartDrawer';
+import { getCatalogData } from '@/lib/products';
 import './globals.css';
 
 // Фонтыг өөрсдөө host хийнэ (Google Fonts-ийн render-blocking холбоосгүй).
@@ -41,14 +42,16 @@ if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-
   document.documentElement.classList.add('reveal-on');
 }`;
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // Сагсны нэр, тайлбар, үнэ мэдээллийн сангаас (минут тутам шинэчлэгдэнэ)
+  const catalogData = await getCatalogData();
   return (
     <html lang="mn" className={`${inter.variable} ${lora.variable} ${manrope.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: BOOT }} />
       </head>
       <body id="top">
-        <CartProvider>
+        <CartProvider data={catalogData}>
           {children}
           <CursorGlow />
           <CartDrawer />

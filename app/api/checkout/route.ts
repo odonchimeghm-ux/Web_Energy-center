@@ -2,6 +2,7 @@
 import { randomBytes } from 'node:crypto';
 import { json, methodNotAllowed } from '@/lib/api';
 import { buildOrder, describe } from '@/lib/order';
+import { getCatalog } from '@/lib/products';
 import * as qpay from '@/lib/qpay';
 
 export const dynamic = 'force-dynamic';
@@ -13,7 +14,8 @@ export async function POST(request: Request) {
 
   let body: unknown;
   try { body = await request.json(); } catch { body = undefined; }
-  const order = buildOrder(body);
+  // Үнийг мэдээллийн сангаас шууд (force-dynamic тул cache-гүй) дахин тооцно
+  const order = buildOrder(body, await getCatalog());
   if ('error' in order) return json({ error: 'invalid_order', message: order.error }, 400);
 
   const invoiceNo = 'EC' + Date.now().toString(36).toUpperCase() + randomBytes(3).toString('hex').toUpperCase();

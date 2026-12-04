@@ -2,9 +2,12 @@
 import Reveal from '@/components/site/Reveal';
 import AddToCart from '@/components/cart/AddToCart';
 import SplitHeading from '@/components/site/SplitHeading';
+import { money } from '@/lib/catalog';
+import { getCatalog } from '@/lib/products';
 import { T_ACCENT_ON_DARK, T_EYEBROW } from './type';
 
-export default function Enroll() {
+export default async function Enroll() {
+  const { price } = (await getCatalog()).training;
   return (
     <Reveal
       id="enroll"
@@ -30,7 +33,7 @@ export default function Enroll() {
 
         {/* Үнэ ба бүртгэлийн товч нэг шилэн карт дотор */}
         <div className="mx-auto mt-7 flex w-fit max-w-full flex-col items-center rounded-[20px] border border-[rgba(255,255,255,.28)] bg-[rgba(255,255,255,.08)] px-9 pt-5 pb-[26px] backdrop-blur-[12px] max-sm:w-full max-sm:px-4 max-sm:pb-6">
-          <p className="text-[36px] font-medium leading-[50.4px] tracking-[-.05em]">49,000₮</p>
+          <p className="text-[36px] font-medium leading-[50.4px] tracking-[-.05em]">{money(price)}</p>
           <p className="text-[11px] leading-[19.25px] text-[#d5e7c7]">Сургалтын нийт төлбөр</p>
           <a className="t-btn t-btn-lime mt-5 min-w-[240px] max-sm:w-full max-sm:min-w-0" href="tel:88116562">Сургалтад бүртгүүлэх</a>
           <AddToCart id="training" className="cart-add-light mt-[10px] min-w-[240px] rounded-full">Сагсанд нэмэх</AddToCart>

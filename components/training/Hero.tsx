@@ -1,6 +1,8 @@
 // Бүтэн дэлгэцийн зурагтай hero: гарчиг, 2 товч, доор нь 4 тоон үзүүлэлт.
 import SplitHeading from '@/components/site/SplitHeading';
 import CountUp from '@/components/site/CountUp';
+import { money } from '@/lib/catalog';
+import { getCatalog } from '@/lib/products';
 import { T_ACCENT_ON_DARK, T_EYEBROW, T_LINK_LIGHT } from './type';
 
 const FACTS = [
@@ -10,7 +12,8 @@ const FACTS = [
   { num: '10–20', unit: 'минут', label: 'Өдөр бүрийн дадлага' }
 ];
 
-export default function Hero() {
+export default async function Hero() {
+  const { price } = (await getCatalog()).training;
   return (
     <section className="relative overflow-hidden rounded-b-[24px] bg-[#234c39] text-white" aria-labelledby="t-hero-title">
       <img className="absolute inset-0 h-full w-full object-cover" src="/assets/training/hero-lake.jpg" alt="" width={1672} height={941} fetchPriority="high" />
@@ -40,7 +43,7 @@ export default function Hero() {
           <div className="flex flex-wrap justify-center gap-[14px] pt-[31px]">
             <a className="t-btn t-btn-lime max-sm:w-full" href="#enroll">
               Өөртөө цаг гаргая
-              <span className="t-btn-price-tag">49,000₮</span>
+              <span className="t-btn-price-tag">{money(price)}</span>
             </a>
             <a className="t-btn t-btn-glass max-sm:w-full" href="#breath">
               <span className="h-0 w-0 border-y-[5px] border-l-8 border-y-transparent border-l-current" aria-hidden="true" />

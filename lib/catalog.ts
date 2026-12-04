@@ -1,7 +1,10 @@
-// Сагсанд нэмж болох бүтээгдэхүүн, үйлчилгээ — үнийн цорын ганц эх сурвалж.
-// Хөтөчийн сагс (components/cart), захиалгын сервер (lib/order.ts) хоёулаа эндээс уншина.
-// Хараахан шилжүүлээгүй хуудсуудад (public/*.html) app/cart-catalog.js/route.ts үүнийг
-// хуучин window.CART_CATALOG хэлбэрээр өгдөг.
+// Сагсанд нэмж болох бүтээгдэхүүн, үйлчилгээ.
+// Нэр, тайлбар (meta), үнийг Supabase-ийн courses хүснэгтээс уншина (lib/products.ts).
+// Энд байгаа утгууд нь мэдээллийн сан хариу өгөхгүй үеийн нөөц. Богино нэр, дээд тоо,
+// тэмдэглэл, уулзалтын огноо зэрэг ажиллагааны утгууд зөвхөн энд байна.
+// Сагс (components/cart), захиалгын сервер (lib/order.ts) хоёулаа buildCatalog()-оор ижил
+// каталог үүсгэнэ. Хараахан шилжүүлээгүй хуудсуудад (public/*.html)
+// app/cart-catalog.js/route.ts үүнийг хуучин window.CART_CATALOG хэлбэрээр өгдөг.
 import { meetingDates } from './meeting-dates';
 
 export type Product = {
@@ -20,7 +23,13 @@ export type Product = {
 
 const CONSULT_NOTE = 'Уулзах цагийг төлбөр баталгаажсаны дараа утсаар тохирно.';
 
-export const CATALOG: Record<string, Product> = {
+export type Catalog = Record<string, Product>;
+
+/** Мэдээллийн сангаас ирэх хэсэг: каталогийн id → нэр, тайлбар, үнэ */
+export type CatalogData = Record<string, Pick<Product, 'name' | 'meta' | 'price'>>;
+
+/** Нөөц каталог (мэдээллийн сан хариу өгөхгүй үед) */
+const FALLBACK: Catalog = {
   book: {
     name: 'Мэдрэлийн тогтолцоогоо чадавхжуулах нь',
     meta: 'Ном · Б. Болормаа · Хүргэлттэй',
@@ -70,8 +79,21 @@ export const CATALOG: Record<string, Product> = {
   }
 };
 
-export function getProduct(id: unknown): Product | null {
-  return typeof id === 'string' && Object.prototype.hasOwnProperty.call(CATALOG, id) ? CATALOG[id] : null;
+/** Нөөц каталог дээр мэдээллийн сангийн нэр, тайлбар, үнийг давхарлана.
+ *  Уулзалтын огнооны getter хадгалагдана (JSON.stringify-д тухайн үеийн огноо орно). */
+export function buildCatalog(data: CatalogData = {}): Catalog {
+  const out: Catalog = {};
+  for (const id of Object.keys(FALLBACK)) {
+    const p = Object.defineProperties({}, Object.getOwnPropertyDescriptors(FALLBACK[id])) as Product;
+    const d = data[id];
+    if (d) { p.name = d.name; p.meta = d.meta; p.price = d.price; }
+    out[id] = p;
+  }
+  return out;
+}
+
+export function productIn(catalog: Catalog, id: unknown): Product | null {
+  return typeof id === 'string' && Object.prototype.hasOwnProperty.call(catalog, id) ? catalog[id] : null;
 }
 
 /** 39000 → «39,000₮» */

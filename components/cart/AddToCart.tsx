@@ -4,7 +4,6 @@
 // variant: уулзалтын огноо г.м. Каталогт байхгүй бол эхний сонголтыг авна.
 // openCart: нэмсний дараа сагсыг шууд нээнэ («Худалдаж авах»).
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { getProduct } from '@/lib/catalog';
 import { useCart } from './CartProvider';
 
 type Props = {
@@ -16,7 +15,7 @@ type Props = {
 };
 
 export default function AddToCart({ id, variant, openCart, className = '', children }: Props) {
-  const { ready, items, count, add, open, announce } = useCart();
+  const { ready, items, count, add, open, announce, getProduct } = useCart();
   const [added, setAdded] = useState(false);
   const timer = useRef(0);
   useEffect(() => () => clearTimeout(timer.current), []);
