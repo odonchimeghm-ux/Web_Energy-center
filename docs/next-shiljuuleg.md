@@ -36,11 +36,13 @@ Branch: `next-migration`. `main` болон үндсэн сайт өөрчлөг
   өөрчилдөг). Уулзалтын огноог `lib/meeting-dates.ts` «сар бүрийн сүүлийн бямба» дүрмээр
   автоматаар тооцно (хуудас 10 минут тутам шинэчлэгдэнэ).
 - `components/cart/`: Сагс (React). `CartProvider` (төлөв, localStorage `energy-cart-v1`), `CartToggle`
-  (header-ийн товч), `AddToCart` («Сагсанд нэмэх»), `CartDrawer` (сагс → QPay QR → амжилттай / утсаар).
+  (header-ийн товч), `AddToCart` («Сагсанд нэмэх»), `CartDrawer` (сагс → Byl-ийн төлбөрийн хуудас / утсаар),
+  `OrderResult` (`/tolbor/amjilttai` — Byl-ээс буцаж ирэх хуудас).
   Хөдөлгөөн, `[open]` төлөв, «Сагсанд нэмэх» товчны суурь хэв маяг нь `app/styles/cart.css`-д.
 - `lib/catalog.ts`: Бүтээгдэхүүн, үнийн цорын ганц эх сурвалж (сагс ба сервер хоёулаа уншина).
   Уулзалтын огноо `lib/meeting-dates.ts`-ээс.
-- `app/api/checkout`, `payment-status`, `qpay-callback`: Захиалга, QPay (`lib/order.ts`, `lib/qpay.ts`).
+- `app/api/checkout`, `order-status`, `byl-webhook`: Захиалга, Byl төлбөр (`lib/order.ts`, `lib/byl.ts`,
+  `lib/shop-orders.ts`). Захиалга Supabase-ийн `shop_orders` хүснэгтэд хадгалагдана.
   `app/api/lesson-video` нь хуучин кодоороо (`server/legacy-api/`) ажилласаар — M4 шатанд шинэчилнэ.
 - `app/cart-catalog.js/route.ts`: хараахан шилжүүлээгүй хуудсуудын хуучин сагсанд (`public/cart.js`)
   каталогийг `window.CART_CATALOG` хэлбэрээр өгнө. Хоёр сагс нэг localStorage-ийг хуваалцана.

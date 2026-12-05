@@ -1,8 +1,10 @@
 // GET /api/order-status?order=EC... — «Төлбөр амжилттай» хуудас захиалгын төлөвийг шалгана.
 // Мэдээллийн сан дахь төлөвийг уншина. Хүлээгдэж байвал (webhook хараахан ирээгүй)
-// Byl-ээс checkout-ийн төлөвийг шууд асууна. Хувийн мэдээлэл (нэр, утас, имэйл) буцаахгүй.
+// Byl-ээс checkout-ийн төлөвийг шууд асууж, төлөгдсөн бол захиалгыг paid болгоно.
+// Хувийн мэдээлэл (нэр, утас, имэйл) буцаахгүй.
 import { json, methodNotAllowed } from '@/lib/api';
 import * as byl from '@/lib/byl';
+import { markOrderPaid } from '@/lib/shop-orders';
 import { hasServiceKey, selectRows } from '@/lib/supabase-admin';
 
 export const dynamic = 'force-dynamic';
@@ -39,8 +41,17 @@ export async function GET(request: Request) {
     try {
       const checkout = await byl.getCheckout(row.byl_checkout_id);
       if (checkout.orderNo === row.order_no) {
-        if (checkout.status === 'complete') status = 'paid';
-        else if (checkout.status === 'pending') status = 'verifying';
+        if (checkout.status === 'complete') {
+          // Webhook хоцорсон: Byl API-ийн хариугаар (бидний токеноор шууд асуусан тул найдвартай) тэмдэглэнэ
+          const result = await markOrderPaid({
+            orderNo: row.order_no,
+            checkoutId: row.byl_checkout_id,
+            amountSubtotal: checkout.amountSubtotal,
+            amountTotal: checkout.amountTotal
+          });
+          if (result === 'paid' || result === 'already_paid') status = 'paid';
+          else console.error(`order-status: ${result} — захиалга ${row.order_no}`);
+        } else if (checkout.status === 'pending') status = 'verifying';
         else if (checkout.status === 'expired') status = 'expired';
       }
     } catch (err) {

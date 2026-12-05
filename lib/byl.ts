@@ -4,9 +4,11 @@
 // Vercel → Project → Settings → Environment Variables:
 //   BYL_TOKEN        Byl → Төсөл → Тохиргоо → API токэн (нэг л удаа харагдана)
 //   BYL_PROJECT_ID   Byl → Төсөл → Тохиргоо дахь төслийн ID
+//   BYL_WEBHOOK_SECRET  Byl → Webhooks → endpoint → Signing secret (/api/byl-webhook)
 //   BYL_BASE_URL     (заавал биш) өгөгдмөл нь https://byl.mn/api/v1
 // Test ба Live горимд код ижил; зөвхөн токен, төслийн ID солигдоно.
 import 'server-only';
+import { createHmac, timingSafeEqual } from 'node:crypto';
 
 const TIMEOUT_MS = 10000;
 const baseUrl = () => (process.env.BYL_BASE_URL || 'https://byl.mn/api/v1').replace(/\/+$/, '');
@@ -15,6 +17,28 @@ const projectId = () => String(process.env.BYL_PROJECT_ID || '').trim();
 
 export function isConfigured() {
   return !!token() && /^\d+$/.test(projectId());
+}
+
+/** Манай Byl төслийн ID (webhook-ийн project_id-тай тулгана) */
+export function projectIdNumber() {
+  return /^\d+$/.test(projectId()) ? Number(projectId()) : NaN;
+}
+
+/**
+ * Webhook-ийн гарын үсгийг шалгана: HMAC-SHA256(түүхий body, secret) === Byl-Signature header.
+ * BYL_WEBHOOK_SECRET — Byl → Webhooks → endpoint-ийн хуудасны «Signing secret».
+ * Тогтмол хугацааны харьцуулалт (timingSafeEqual) хэрэглэнэ.
+ */
+export function verifySignature(rawBody: string, header: string | null) {
+  const secret = String(process.env.BYL_WEBHOOK_SECRET || '').trim();
+  const given = String(header || '').trim().toLowerCase();
+  if (!secret || !/^[0-9a-f]{64}$/.test(given)) return false;
+  const expected = createHmac('sha256', secret).update(rawBody, 'utf8').digest();
+  return timingSafeEqual(expected, Buffer.from(given, 'hex'));
+}
+
+export function hasWebhookSecret() {
+  return !!String(process.env.BYL_WEBHOOK_SECRET || '').trim();
 }
 
 export class BylError extends Error {
@@ -73,14 +97,30 @@ export type CheckoutInput = {
 /** open: хүлээж байна · pending: банкны шилжүүлгийг мерчант шалгаж байна · complete: төлөгдсөн · expired */
 export type CheckoutStatus = 'open' | 'pending' | 'complete' | 'expired';
 
-/** Checkout-ийн одоогийн төлөв ба манай захиалгын дугаар */
-export async function getCheckout(id: number): Promise<{ status: CheckoutStatus | ''; orderNo: string }> {
+/** Byl дүнг заримдаа тэмдэгт мөрөөр ("27000.000000") өгдөг */
+export function toAmount(value: unknown) {
+  const n = typeof value === 'number' ? value : typeof value === 'string' ? Number(value) : NaN;
+  return Number.isFinite(n) && n >= 0 ? n : NaN;
+}
+
+/** Checkout-ийн одоогийн төлөв, манай захиалгын дугаар, дүн */
+export async function getCheckout(id: number): Promise<{
+  status: CheckoutStatus | '';
+  orderNo: string;
+  amountSubtotal: number;
+  amountTotal: number;
+}> {
   const res = await call('GET', '/checkouts/' + id);
-  const data = (res.data ?? {}) as { status?: unknown; client_reference_id?: unknown };
+  const data = (res.data ?? {}) as Record<string, unknown>;
   const status = typeof data.status === 'string' && ['open', 'pending', 'complete', 'expired'].includes(data.status)
     ? (data.status as CheckoutStatus)
     : '';
-  return { status, orderNo: typeof data.client_reference_id === 'string' ? data.client_reference_id : '' };
+  return {
+    status,
+    orderNo: typeof data.client_reference_id === 'string' ? data.client_reference_id : '',
+    amountSubtotal: toAmount(data.amount_subtotal),
+    amountTotal: toAmount(data.amount_total)
+  };
 }
 
 /** Checkout үүсгэж, төлбөрийн хуудасны хаягийг буцаана. */
