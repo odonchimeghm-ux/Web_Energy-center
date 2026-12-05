@@ -174,9 +174,42 @@ export const TABLES: Table[] = [
     ]
   },
   {
+    name: 'shop_orders',
+    label: 'Сайтын захиалга',
+    note: 'Сагсаар Byl-ээр төлсөн захиалга. Шинэ мөрийг сервер үүсгэж, төлөгдөхөд Byl-ийн webhook «Төлөгдсөн» болгоно. Энд төлөв, захиалагчийн мэдээллийг засна.',
+    pk: ['id'],
+    order: [{ col: 'created_at', asc: false }],
+    list: ['order_no', 'customer_name', 'amount', 'status', 'created_at'],
+    canInsert: false,
+    canDelete: true,
+    cols: [
+      { name: 'id', label: 'ID', type: 'text', auto: true },
+      { name: 'order_no', label: 'Захиалгын дугаар', type: 'text', readonly: true, hint: 'Byl-д client_reference_id болж очдог.' },
+      {
+        name: 'status', label: 'Төлөв', type: 'enum',
+        options: [
+          { value: 'pending', label: 'Төлөөгүй' }, { value: 'paid', label: 'Төлөгдсөн' },
+          { value: 'cancelled', label: 'Цуцлагдсан' }, { value: 'expired', label: 'Хугацаа дууссан' }
+        ]
+      },
+      { name: 'customer_name', label: 'Нэр', type: 'text' },
+      { name: 'customer_phone', label: 'Утас', type: 'text' },
+      { name: 'customer_email', label: 'Имэйл', type: 'text' },
+      { name: 'items', label: 'Бараа (JSON)', type: 'json', readonly: true },
+      { name: 'amount', label: 'Үнэ (₮)', type: 'int', readonly: true, hint: 'Хөнгөлөлтөөс өмнөх дүн.' },
+      { name: 'amount_paid', label: 'Төлсөн дүн (₮)', type: 'text', readonly: true, nullable: true },
+      { name: 'promo_codes', label: 'Хөнгөлөлтийн код (JSON)', type: 'json', readonly: true },
+      { name: 'byl_checkout_id', label: 'Byl checkout ID', type: 'text', readonly: true, nullable: true },
+      { name: 'byl_event_id', label: 'Byl event ID', type: 'text', readonly: true, nullable: true },
+      { name: 'paid_at', label: 'Төлсөн огноо', type: 'time', nullable: true },
+      created,
+      updated
+    ]
+  },
+  {
     name: 'orders',
-    label: 'Төлбөрийн захиалга',
-    note: 'QPay-ийн нэхэмжлэх. Шинэ захиалгыг сервер үүсгэнэ; энд төлөв, мэдээллийг засна.',
+    label: 'Сургалтын захиалга (хуучин)',
+    note: 'Онлайн сургалтын эрхэд зориулсан хуучин QPay-ийн захиалга. Одоо сайтын төлбөр «Сайтын захиалга»-д бүртгэгдэнэ.',
     pk: ['id'],
     order: [{ col: 'created_at', asc: false }],
     list: ['sender_invoice_no', 'user_id', 'amount', 'status', 'created_at'],

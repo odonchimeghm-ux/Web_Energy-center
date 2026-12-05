@@ -5,6 +5,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase-browser';
+import Orders from './Orders';
 import Products from './Products';
 import Students from './Students';
 import DataEditor from './DataEditor';
@@ -12,7 +13,7 @@ import { ADMIN_BTN, ADMIN_BTN_GHOST } from './ui';
 
 type State = 'loading' | 'signed-out' | 'forbidden' | 'error' | 'ready';
 
-const TABS = [['products', 'Бүтээгдэхүүн'], ['students', 'Суралцагчид'], ['data', 'Мэдээллийн сан']] as const;
+const TABS = [['orders', 'Захиалгууд'], ['products', 'Бүтээгдэхүүн'], ['students', 'Суралцагчид'], ['data', 'Мэдээллийн сан']] as const;
 type Tab = (typeof TABS)[number][0];
 
 function Notice({ title, children }: { title: string; children: ReactNode }) {
@@ -27,7 +28,7 @@ function Notice({ title, children }: { title: string; children: ReactNode }) {
 export default function AdminApp() {
   const [state, setState] = useState<State>('loading');
   const [session, setSession] = useState<Session | null>(null);
-  const [tab, setTab] = useState<Tab>('products');
+  const [tab, setTab] = useState<Tab>('orders');
 
   // Хуудсыг дахин ачаалахад сонгосон хэсэг (#students г.м.) хадгалагдана
   useEffect(() => {
@@ -122,6 +123,7 @@ export default function AdminApp() {
         </nav>
       </header>
       <main className="wrap pt-10 pb-24">
+        {tab === 'orders' && <Orders />}
         {tab === 'products' && <Products />}
         {tab === 'students' && <Students me={session!.user.id} />}
         {tab === 'data' && <DataEditor me={session!.user.id} />}
