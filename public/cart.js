@@ -1,6 +1,8 @@
 // Сагс: бүх хуудсанд ажиллана. Агуулга нь localStorage-д хадгалагдаж, хуудас хооронд дамжина.
-// Төлбөр: /api/checkout (QPay нэхэмжлэх) → QR → /api/payment-status-аар шалгана.
-// QPay тохируулагдаагүй эсвэл сервер байхгүй үед утас, имэйлээр захиалах сонголт гарна.
+// Төлбөр: /api/checkout (Byl checkout) → хөтөч byl.mn руу шилжинэ → төлсний дараа
+// /tolbor/amjilttai руу буцна, цуцалбал энэ хуудас руу (сагс хадгалагдсан хэвээр).
+// Byl тохируулагдаагүй эсвэл сервер байхгүй үед утас, имэйлээр захиалах сонголт гарна.
+// components/cart/CartDrawer.tsx-тэй ижил ажиллана.
 // JS ажиллахгүй үед сагсны товчнууд нуугдмал хэвээр, хуучин "утсаар захиалах" холбоосууд ажиллана.
 (function () {
   'use strict';
@@ -11,8 +13,7 @@
   var STORAGE_KEY = 'energy-cart-v1';
   var PHONE = '88116562';
   var EMAIL = 'Motakenergy@gmail.com';
-  var POLL_MS = 5000;
-  var POLL_LIMIT_MS = 15 * 60 * 1000;
+  var SUBMIT_LABEL = 'Төлбөр төлөх';
   var root = document.documentElement;
 
   function money(n) { return n.toLocaleString('en-US') + '₮'; }
@@ -103,32 +104,9 @@
       '</div>' +
       '<div class="cart-foot">' +
         '<p class="cart-total"><span>Нийт дүн</span><strong data-cart-total>0₮</strong></p>' +
-        '<button class="cart-btn" type="submit" form="cart-form" data-cart-submit>QPay-ээр төлөх</button>' +
-        '<p class="cart-fine">Төлбөрийг банкны аппаар QPay QR уншуулж төлнө.</p>' +
+        '<button class="cart-btn" type="submit" form="cart-form" data-cart-submit>' + SUBMIT_LABEL + '</button>' +
+        '<p class="cart-fine">Byl-ийн аюулгүй төлбөрийн хуудас руу шилжиж, QPay-ээр төлнө.</p>' +
       '</div>' +
-    '</div>' +
-
-    '<div class="cart-view" data-view="pay" hidden>' +
-      '<div class="cart-body cart-pay">' +
-        '<p class="cart-pay-amount">Төлөх дүн <strong data-pay-amount></strong></p>' +
-        '<img class="cart-qr" data-pay-qr alt="QPay төлбөрийн QR код" width="220" height="220">' +
-        '<p class="cart-pay-hint">Банкны аппаараа QR кодыг уншуулна уу.<br>Утсаараа үзэж байгаа бол доорх банкаа сонгоно уу.</p>' +
-        '<ul class="cart-banks" data-pay-banks></ul>' +
-        '<p class="cart-pay-status" data-pay-status aria-live="polite">Төлбөр хүлээж байна…</p>' +
-      '</div>' +
-      '<div class="cart-foot">' +
-        '<button class="cart-btn" type="button" data-pay-check>Төлбөрөө шалгах</button>' +
-        '<button class="cart-link" type="button" data-back>Сагс руу буцах</button>' +
-      '</div>' +
-    '</div>' +
-
-    '<div class="cart-view" data-view="done" hidden>' +
-      '<div class="cart-body cart-message">' +
-        '<span class="cart-message-icon" aria-hidden="true">✓</span>' +
-        '<p class="cart-message-title">Төлбөр амжилттай төлөгдлөө.</p>' +
-        '<p data-done-text></p>' +
-      '</div>' +
-      '<div class="cart-foot"><button class="cart-btn" type="button" data-close>Хаах</button></div>' +
     '</div>' +
 
     '<div class="cart-view" data-view="offline" hidden>' +
@@ -155,7 +133,6 @@
 
   function showView(name) {
     views.forEach(function (v) { v.hidden = v.dataset.view !== name; });
-    if (name !== 'pay') stopPolling();
   }
 
   function render() {
@@ -210,9 +187,7 @@
 
   function open() {
     if (!dialog.open) {
-      var paying = invoice && !$('[data-view="pay"]').hidden;
-      if (paying) schedulePoll();
-      else showView('cart');
+      showView('cart');
       dialog.showModal();
       root.classList.add('cart-open');
     }
@@ -220,7 +195,6 @@
   function close() { if (dialog.open) dialog.close(); }
   dialog.addEventListener('close', function () {
     root.classList.remove('cart-open');
-    stopPolling();
   });
   dialog.addEventListener('click', function (e) {
     if (e.target === dialog) close(); // ар талын бүрхүүл дээр дарахад
@@ -273,9 +247,6 @@
 
   /* ---------- Захиалга ба төлбөр ---------- */
   var customer = null;
-  var invoice = null;
-  var pollTimer = 0;
-  var pollStart = 0;
 
   function showError(text) {
     errorBox.textContent = text;
@@ -324,104 +295,40 @@
     showError('');
     customer = c;
     submitBtn.disabled = true;
-    submitBtn.textContent = 'Нэхэмжлэх үүсгэж байна…';
+    submitBtn.textContent = 'Төлбөрийн хуудас руу шилжиж байна…';
 
     fetch('/api/checkout', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         items: items.map(function (l) { return { id: l.id, variant: l.variant, qty: l.qty }; }),
-        customer: customer
+        customer: customer,
+        // Цуцалбал энэ хуудас руу буцна
+        return_path: location.pathname + location.search
       })
     }).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (data) { return { status: res.status, data: data }; });
     }).then(function (r) {
-      if (r.status === 200 && r.data.invoice_id) return showInvoice(r.data);
+      // Byl-ийн төлбөрийн хуудас руу (товч «шилжиж байна…» төлөвтэй үлдэнэ)
+      if (r.status === 200 && typeof r.data.url === 'string') return location.assign(r.data.url);
+      resetSubmit();
       if (r.status === 400 && r.data.message) return showError(r.data.message);
       showOffline(r.status === 502 ? 'Төлбөрийн систем түр ажиллахгүй байна.' : 'Онлайн төлбөр одоогоор идэвхгүй байна.');
     }).catch(function () {
+      resetSubmit();
       showOffline('Онлайн төлбөр одоогоор идэвхгүй байна.');
-    }).then(function () {
-      submitBtn.disabled = false;
-      submitBtn.textContent = 'QPay-ээр төлөх';
     });
   });
 
-  function showInvoice(data) {
-    invoice = data;
-    $('[data-pay-amount]').textContent = money(data.amount);
-    var qr = $('[data-pay-qr]');
-    qr.hidden = !data.qr_image;
-    if (data.qr_image) qr.src = 'data:image/png;base64,' + data.qr_image;
-
-    var banks = $('[data-pay-banks]');
-    banks.textContent = '';
-    data.urls.forEach(function (u) {
-      var li = el('li');
-      var a = el('a', 'cart-bank');
-      a.href = u.link;
-      a.rel = 'noopener';
-      if (u.logo) {
-        var img = el('img');
-        img.src = u.logo; img.alt = ''; img.width = 32; img.height = 32; img.loading = 'lazy';
-        a.appendChild(img);
-      }
-      a.appendChild(el('span', null, u.description || u.name));
-      li.appendChild(a);
-      banks.appendChild(li);
-    });
-    banks.hidden = !data.urls.length;
-
-    setStatus('Төлбөр хүлээж байна…');
-    showView('pay');
-    pollStart = Date.now();
-    schedulePoll();
+  function resetSubmit() {
+    submitBtn.disabled = false;
+    submitBtn.textContent = SUBMIT_LABEL;
   }
 
-  function setStatus(text) { $('[data-pay-status]').textContent = text; }
-
-  function stopPolling() { clearTimeout(pollTimer); pollTimer = 0; }
-  function schedulePoll() {
-    stopPolling();
-    if (Date.now() - pollStart > POLL_LIMIT_MS) {
-      setStatus('Хүлээх хугацаа дууслаа. Төлсөн бол "Төлбөрөө шалгах" дээр дарна уу.');
-      return;
-    }
-    pollTimer = setTimeout(function () { checkPayment(false); }, POLL_MS);
-  }
-
-  function checkPayment(manual) {
-    if (!invoice) return;
-    if (manual) setStatus('Шалгаж байна…');
-    fetch('/api/payment-status?invoice_id=' + encodeURIComponent(invoice.invoice_id), { cache: 'no-store' })
-      .then(function (res) { return res.ok ? res.json() : { paid: false, failed: true }; })
-      .then(function (data) {
-        if (data.paid) return paid();
-        if (manual) setStatus(data.failed ? 'Шалгаж чадсангүй. Дахин оролдоно уу.' : 'Төлбөр хараахан ороогүй байна.');
-        if (dialog.open && !$('[data-view="pay"]').hidden) schedulePoll();
-      })
-      .catch(function () {
-        if (manual) setStatus('Шалгаж чадсангүй. Дахин оролдоно уу.');
-        if (dialog.open) schedulePoll();
-      });
-  }
-  $('[data-pay-check]').addEventListener('click', function () { checkPayment(true); });
-
-  // Банкны аппаас буцаж ирэхэд шууд шалгана
-  document.addEventListener('visibilitychange', function () {
-    if (!document.hidden && invoice && dialog.open && !$('[data-view="pay"]').hidden) checkPayment(false);
+  // Byl-ийн хуудаснаас «Буцах»-аар ирэхэд хөтөч хуудсыг санахаас сэргээж болно (bfcache)
+  window.addEventListener('pageshow', function (e) {
+    if (e.persisted) resetSubmit();
   });
-
-  function paid() {
-    stopPolling();
-    $('[data-done-text]').textContent = 'Захиалгын талаар бид тантай ' + customer.phone + ' дугаараар удахгүй холбогдоно.';
-    invoice = null;
-    items = [];
-    save();
-    form.reset();
-    showView('done');
-    announce('Төлбөр амжилттай төлөгдлөө.');
-  }
 
   render();
 })();

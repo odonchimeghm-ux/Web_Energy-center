@@ -24,11 +24,11 @@ function headers(): Record<string, string> {
   return h;
 }
 
-async function request<T>(method: 'POST' | 'PATCH', path: string, body: unknown): Promise<T[]> {
+async function request<T>(method: 'GET' | 'POST' | 'PATCH', path: string, body?: unknown): Promise<T[]> {
   const res = await fetch(baseUrl() + '/rest/v1/' + path, {
     method,
     headers: headers(),
-    body: JSON.stringify(body),
+    body: body === undefined ? undefined : JSON.stringify(body),
     cache: 'no-store',
     signal: AbortSignal.timeout(TIMEOUT_MS)
   });
@@ -36,6 +36,11 @@ async function request<T>(method: 'POST' | 'PATCH', path: string, body: unknown)
   if (!res.ok) throw new Error(`supabase ${method} ${path.split('?')[0]} → ${res.status}`);
   const data = text ? JSON.parse(text) : [];
   return Array.isArray(data) ? (data as T[]) : [];
+}
+
+/** query: PostgREST, ж: "shop_orders?select=status&order_no=eq.EC123" */
+export async function selectRows<T>(query: string): Promise<T[]> {
+  return request<T>('GET', query);
 }
 
 /** Нэг мөр нэмээд буцаана */

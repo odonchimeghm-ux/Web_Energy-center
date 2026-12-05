@@ -70,6 +70,19 @@ export type CheckoutInput = {
   cancelUrl: string;
 };
 
+/** open: хүлээж байна · pending: банкны шилжүүлгийг мерчант шалгаж байна · complete: төлөгдсөн · expired */
+export type CheckoutStatus = 'open' | 'pending' | 'complete' | 'expired';
+
+/** Checkout-ийн одоогийн төлөв ба манай захиалгын дугаар */
+export async function getCheckout(id: number): Promise<{ status: CheckoutStatus | ''; orderNo: string }> {
+  const res = await call('GET', '/checkouts/' + id);
+  const data = (res.data ?? {}) as { status?: unknown; client_reference_id?: unknown };
+  const status = typeof data.status === 'string' && ['open', 'pending', 'complete', 'expired'].includes(data.status)
+    ? (data.status as CheckoutStatus)
+    : '';
+  return { status, orderNo: typeof data.client_reference_id === 'string' ? data.client_reference_id : '' };
+}
+
 /** Checkout үүсгэж, төлбөрийн хуудасны хаягийг буцаана. */
 export async function createCheckout(input: CheckoutInput): Promise<{ id: number; url: string }> {
   const res = await call('POST', '/checkouts', {

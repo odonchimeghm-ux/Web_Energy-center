@@ -1,26 +1,19 @@
 'use client';
 
-// Сагсны цонх (баруун талаас гарна): сагс → QPay QR → амжилттай / утсаар захиалах.
-// Төлбөр: /api/checkout (QPay нэхэмжлэх) → QR → /api/payment-status-аар 5 секунд тутам шалгана.
-// QPay тохируулагдаагүй эсвэл сервер ажиллахгүй үед утас, имэйлээр захиалах сонголт гарна.
+// Сагсны цонх (баруун талаас гарна): сагс → Byl-ийн төлбөрийн хуудас / утсаар захиалах.
+// Төлбөр: /api/checkout (Byl checkout) → хөтөч byl.mn руу шилжинэ → төлсний дараа
+// /tolbor/amjilttai хуудас руу буцна, цуцалбал энэ хуудас руу (сагс хадгалагдсан хэвээр).
+// Byl тохируулагдаагүй эсвэл сервер ажиллахгүй үед утас, имэйлээр захиалах сонголт гарна.
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { EMAIL_RE, PHONE_RE, money } from '@/lib/catalog';
 import { useCart } from './CartProvider';
 
 const PHONE = '88116562';
 const EMAIL = 'Motakenergy@gmail.com';
-const POLL_MS = 5000;
-const POLL_LIMIT_MS = 15 * 60 * 1000;
-const SUBMIT_LABEL = 'QPay-ээр төлөх';
+const SUBMIT_LABEL = 'Төлбөр төлөх';
 
-type View = 'cart' | 'pay' | 'done' | 'offline';
+type View = 'cart' | 'offline';
 type Customer = { name: string; phone: string; email: string };
-type Invoice = {
-  invoice_id: string;
-  amount: number;
-  qr_image: string;
-  urls: { name: string; description: string; logo: string; link: string }[];
-};
 
 /* Хэв маяг (хуучин cart.css) */
 const BODY = 'flex-1 overflow-y-auto px-6 pb-6';
@@ -36,101 +29,41 @@ const FIELD = 'grid gap-[6px] [&>span]:text-[13px] [&>span]:font-semibold [&>spa
 const INPUT = 'min-h-[46px] w-full rounded-[8px] border border-[#c9d3c5] bg-[#fffef9] px-[14px] py-[10px] text-[16px] text-ink focus-visible:border-green focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-green';
 
 export default function CartDrawer() {
-  const { items, count, total, setQty, clear, isOpen, close, announce, getProduct } = useCart();
+  const { items, count, total, setQty, isOpen, close, announce, getProduct } = useCart();
   const dialog = useRef<HTMLDialogElement>(null);
   const form = useRef<HTMLFormElement>(null);
   const [view, setView] = useState<View>('cart');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [customer, setCustomer] = useState<Customer | null>(null);
-  const [invoice, setInvoice] = useState<Invoice | null>(null);
   const [offlineTitle, setOfflineTitle] = useState('');
-  const [status, setStatus] = useState('');
-  const [donePhone, setDonePhone] = useState('');
-
-  // Polling-д хамгийн сүүлийн утгыг ашиглана
-  const poll = useRef({ timer: 0, start: 0 });
-  const live = useRef({ view, isOpen, invoice });
-  live.current = { view, isOpen, invoice };
-  const customerRef = useRef<Customer | null>(null);
-  customerRef.current = customer;
 
   /* ---------- Нээх, хаах ---------- */
   useEffect(() => {
     const d = dialog.current;
     if (!d) return;
     if (isOpen && !d.open) {
-      // Төлбөр хүлээж байсан бол QR руу буцна, үгүй бол сагс
-      if (invoice && view === 'pay') schedulePoll();
-      else setView('cart');
+      setView('cart');
       d.showModal();
       document.documentElement.classList.add('cart-open');
     } else if (!isOpen && d.open) {
       d.close();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
 
   const onClose = () => {
     document.documentElement.classList.remove('cart-open');
-    stopPolling();
     close();
   };
 
-  // Төлбөрийн харагдацаас гарахад шалгалтыг зогсооно
-  useEffect(() => { if (view !== 'pay') stopPolling(); }, [view]);
-
-  /* ---------- Төлбөр шалгах ---------- */
-  function stopPolling() {
-    clearTimeout(poll.current.timer);
-    poll.current.timer = 0;
-  }
-  function schedulePoll() {
-    stopPolling();
-    if (Date.now() - poll.current.start > POLL_LIMIT_MS) {
-      setStatus('Хүлээх хугацаа дууслаа. Төлсөн бол "Төлбөрөө шалгах" дээр дарна уу.');
-      return;
-    }
-    poll.current.timer = window.setTimeout(() => checkPayment(false), POLL_MS);
-  }
-
-  function checkPayment(manual: boolean) {
-    const inv = live.current.invoice;
-    if (!inv) return;
-    if (manual) setStatus('Шалгаж байна…');
-    fetch('/api/payment-status?invoice_id=' + encodeURIComponent(inv.invoice_id), { cache: 'no-store' })
-      .then((res) => (res.ok ? res.json() : { paid: false, failed: true }))
-      .then((data: { paid?: boolean; failed?: boolean }) => {
-        if (data.paid) return paid();
-        if (manual) setStatus(data.failed ? 'Шалгаж чадсангүй. Дахин оролдоно уу.' : 'Төлбөр хараахан ороогүй байна.');
-        if (live.current.isOpen && live.current.view === 'pay') schedulePoll();
-      })
-      .catch(() => {
-        if (manual) setStatus('Шалгаж чадсангүй. Дахин оролдоно уу.');
-        if (live.current.isOpen) schedulePoll();
-      });
-  }
-
-  // Банкны аппаас буцаж ирэхэд шууд шалгана
+  // Byl-ийн хуудаснаас «Буцах»-аар ирэхэд хөтөч хуудсыг санахаас сэргээж болно (bfcache):
+  // тэр үед товч «шилжиж байна…» төлөвтөө гацахгүй.
   useEffect(() => {
-    const onVisible = () => {
-      const { invoice: inv, isOpen: o, view: v } = live.current;
-      if (!document.hidden && inv && o && v === 'pay') checkPayment(false);
-    };
-    document.addEventListener('visibilitychange', onVisible);
-    return () => document.removeEventListener('visibilitychange', onVisible);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const onShow = (e: PageTransitionEvent) => { if (e.persisted) setBusy(false); };
+    window.addEventListener('pageshow', onShow);
+    return () => window.removeEventListener('pageshow', onShow);
   }, []);
 
-  function paid() {
-    stopPolling();
-    setDonePhone(customerRef.current?.phone ?? '');
-    setInvoice(null);
-    clear();
-    form.current?.reset();
-    setView('done');
-    announce('Төлбөр амжилттай төлөгдлөө.');
-  }
   /* ---------- Захиалга ---------- */
   function readCustomer(): Customer | { error: string; field: string } {
     const data = new FormData(form.current!);
@@ -160,26 +93,28 @@ export default function CartDrawer() {
     fetch('/api/checkout', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ items: items.map((l) => ({ id: l.id, variant: l.variant, qty: l.qty })), customer: c })
+      body: JSON.stringify({
+        items: items.map((l) => ({ id: l.id, variant: l.variant, qty: l.qty })),
+        customer: c,
+        // Цуцалбал энэ хуудас руу буцна
+        return_path: location.pathname + location.search
+      })
     })
       .then((res) => res.json().catch(() => ({})).then((data) => ({ status: res.status, data })))
       .then((r) => {
-        if (r.status === 200 && r.data.invoice_id) return showInvoice(r.data as Invoice);
+        if (r.status === 200 && typeof r.data.url === 'string') {
+          // Byl-ийн төлбөрийн хуудас руу (товч «шилжиж байна…» төлөвтэй үлдэнэ)
+          window.location.assign(r.data.url);
+          return;
+        }
+        setBusy(false);
         if (r.status === 400 && r.data.message) return setError(r.data.message);
         showOffline(r.status === 502 ? 'Төлбөрийн систем түр ажиллахгүй байна.' : 'Онлайн төлбөр одоогоор идэвхгүй байна.');
       })
-      .catch(() => showOffline('Онлайн төлбөр одоогоор идэвхгүй байна.'))
-      .then(() => setBusy(false));
-  }
-
-  function showInvoice(data: Invoice) {
-    setInvoice(data);
-    live.current.invoice = data;
-    setStatus('Төлбөр хүлээж байна…');
-    setView('pay');
-    live.current.view = 'pay';
-    poll.current.start = Date.now();
-    schedulePoll();
+      .catch(() => {
+        setBusy(false);
+        showOffline('Онлайн төлбөр одоогоор идэвхгүй байна.');
+      });
   }
 
   function showOffline(title: string) {
@@ -289,61 +224,13 @@ export default function CartDrawer() {
             <strong className="text-[24px] font-bold tracking-[-.02em] text-ink tabular-nums">{money(total)}</strong>
           </p>
           <button className={BTN} type="submit" form="cart-form" disabled={busy}>
-            {busy ? 'Нэхэмжлэх үүсгэж байна…' : SUBMIT_LABEL}
+            {busy ? 'Төлбөрийн хуудас руу шилжиж байна…' : SUBMIT_LABEL}
           </button>
-          <p className="text-center text-[12px] leading-[1.5] text-muted">Төлбөрийг банкны аппаар QPay QR уншуулж төлнө.</p>
+          <p className="text-center text-[12px] leading-[1.5] text-muted">Byl-ийн аюулгүй төлбөрийн хуудас руу шилжиж, QPay-ээр төлнө.</p>
         </div>
       </div>
 
-      {/* 2. QPay QR */}
-      <div className="flex min-h-0 flex-1 flex-col" hidden={view !== 'pay'}>
-        <div className={`${BODY} flex flex-col items-center gap-[14px] pt-6 text-center`}>
-          <p className={PAY_AMOUNT}>Төлөх дүн <strong>{invoice ? money(invoice.amount) : ''}</strong></p>
-          {invoice?.qr_image && (
-            <img
-              className="h-[220px] w-[220px] rounded-[12px] border border-line bg-white p-[10px]"
-              src={'data:image/png;base64,' + invoice.qr_image}
-              alt="QPay төлбөрийн QR код"
-              width={220}
-              height={220}
-            />
-          )}
-          <p className="text-[13px] leading-[1.6] text-body">Банкны аппаараа QR кодыг уншуулна уу.<br />Утсаараа үзэж байгаа бол доорх банкаа сонгоно уу.</p>
-          {invoice && invoice.urls.length > 0 && (
-            <ul className="grid w-full grid-cols-[repeat(auto-fill,minmax(118px,1fr))] gap-2">
-              {invoice.urls.map((u, i) => (
-                <li key={i}>
-                  <a
-                    className="flex min-h-[46px] items-center gap-2 rounded-[8px] border border-line bg-[#fffef9] px-[10px] py-[7px] text-left text-[12px] font-semibold leading-[1.3] text-ink hover:border-green"
-                    href={u.link}
-                    rel="noopener"
-                  >
-                    {u.logo && <img className="h-7 w-7 flex-none rounded-[6px] object-contain" src={u.logo} alt="" width={32} height={32} loading="lazy" />}
-                    <span>{u.description || u.name}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          )}
-          <p className="text-[13px] font-semibold text-label" aria-live="polite">{status}</p>
-        </div>
-        <div className={FOOT}>
-          <button className={BTN} type="button" onClick={() => checkPayment(true)}>Төлбөрөө шалгах</button>
-          <button className={LINK} type="button" onClick={back}>Сагс руу буцах</button>
-        </div>
-      </div>
-
-      {/* 3. Амжилттай */}
-      <div className="flex min-h-0 flex-1 flex-col" hidden={view !== 'done'}>
-        <div className={MESSAGE}>
-          <span className="grid h-12 w-12 place-items-center rounded-full bg-green text-[24px] text-white" aria-hidden="true">✓</span>
-          <p className={MESSAGE_TITLE}>Төлбөр амжилттай төлөгдлөө.</p>
-          <p>Захиалгын талаар бид тантай {donePhone} дугаараар удахгүй холбогдоно.</p>
-        </div>
-        <div className={FOOT}><button className={BTN} type="button" onClick={close}>Хаах</button></div>
-      </div>
-
-      {/* 4. Онлайн төлбөр ажиллахгүй — утас, имэйлээр */}
+      {/* 2. Онлайн төлбөр ажиллахгүй — утас, имэйлээр */}
       <div className="flex min-h-0 flex-1 flex-col" hidden={view !== 'offline'}>
         <div className={MESSAGE}>
           <p className={MESSAGE_TITLE}>{offlineTitle}</p>

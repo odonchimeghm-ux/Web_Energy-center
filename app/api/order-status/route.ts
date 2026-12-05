@@ -1,0 +1,63 @@
+// GET /api/order-status?order=EC... — «Төлбөр амжилттай» хуудас захиалгын төлөвийг шалгана.
+// Мэдээллийн сан дахь төлөвийг уншина. Хүлээгдэж байвал (webhook хараахан ирээгүй)
+// Byl-ээс checkout-ийн төлөвийг шууд асууна. Хувийн мэдээлэл (нэр, утас, имэйл) буцаахгүй.
+import { json, methodNotAllowed } from '@/lib/api';
+import * as byl from '@/lib/byl';
+import { hasServiceKey, selectRows } from '@/lib/supabase-admin';
+
+export const dynamic = 'force-dynamic';
+
+export type OrderStatus = 'paid' | 'verifying' | 'pending' | 'cancelled' | 'expired';
+
+type Row = {
+  order_no: string;
+  status: 'pending' | 'paid' | 'cancelled' | 'expired';
+  amount: number;
+  items: { name?: string; variant?: string; qty?: number }[];
+  byl_checkout_id: number | null;
+};
+
+export async function GET(request: Request) {
+  if (!hasServiceKey()) return json({ error: 'not_configured' }, 503);
+
+  const orderNo = new URL(request.url).searchParams.get('order') || '';
+  if (!/^EC[A-Z0-9]{6,46}$/.test(orderNo)) return json({ error: 'not_found' }, 404);
+
+  let row: Row | undefined;
+  try {
+    [row] = await selectRows<Row>(
+      'shop_orders?select=order_no,status,amount,items,byl_checkout_id&order_no=eq.' + orderNo + '&limit=1'
+    );
+  } catch (err) {
+    console.error('order-status db', err instanceof Error ? err.message : err);
+    return json({ error: 'unavailable' }, 502);
+  }
+  if (!row) return json({ error: 'not_found' }, 404);
+
+  let status: OrderStatus = row.status;
+  if (row.status === 'pending' && row.byl_checkout_id && byl.isConfigured()) {
+    try {
+      const checkout = await byl.getCheckout(row.byl_checkout_id);
+      if (checkout.orderNo === row.order_no) {
+        if (checkout.status === 'complete') status = 'paid';
+        else if (checkout.status === 'pending') status = 'verifying';
+        else if (checkout.status === 'expired') status = 'expired';
+      }
+    } catch (err) {
+      // Byl хариу өгөхгүй бол мэдээллийн сангийн төлөвөөр үлдэнэ
+      console.error('order-status byl', err instanceof Error ? err.message : err);
+    }
+  }
+
+  return json({
+    status,
+    amount: row.amount,
+    items: (Array.isArray(row.items) ? row.items : []).map((i) => ({
+      name: String(i.name ?? ''),
+      variant: String(i.variant ?? ''),
+      qty: Number(i.qty) || 1
+    }))
+  });
+}
+
+export const POST = () => methodNotAllowed('GET');

@@ -370,53 +370,9 @@ html.cart-open { overflow: hidden; }
 }
 .cart-fine { color: var(--muted); font-size: 12px; line-height: 1.5; text-align: center; }
 
-/* Төлбөр */
-.cart-pay { display: flex; flex-direction: column; align-items: center; gap: 14px; padding-top: 24px; text-align: center; }
+/* Төлбөр, мэдэгдэл */
 .cart-pay-amount { color: var(--text); font-size: 14px; }
 .cart-pay-amount strong { display: block; color: var(--ink); font-size: 28px; font-weight: 700; letter-spacing: -.02em; }
-.cart-qr {
-  width: 220px;
-  height: 220px;
-  padding: 10px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: #fff;
-}
-.cart-pay-hint { color: var(--text); font-size: 13px; line-height: 1.6; }
-.cart-banks {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
-  gap: 8px;
-  width: 100%;
-}
-.cart-bank {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 46px;
-  padding: 7px 10px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: #fffef9;
-  color: var(--ink);
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.3;
-  text-align: left;
-}
-.cart-bank:hover { border-color: var(--green); }
-.cart-bank img { flex: none; width: 28px; height: 28px; border-radius: 6px; object-fit: contain; }
-.cart-pay-status { color: var(--label); font-size: 13px; font-weight: 600; }
 
 .cart-message { display: flex; flex-direction: column; gap: 12px; padding-top: 40px; color: var(--text); font-size: 15px; line-height: 1.6; }
 .cart-message-title { color: var(--ink); font-size: 20px; font-weight: 700; line-height: 1.35; }
-.cart-message-icon {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: var(--green);
-  color: #fff;
-  font-size: 24px;
-}
