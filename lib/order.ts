@@ -2,7 +2,7 @@
 import 'server-only';
 import { EMAIL_RE, PHONE_RE, productIn, type Catalog } from './catalog';
 
-export type OrderLine = { id: string; short: string; variant: string; qty: number; price: number };
+export type OrderLine = { id: string; name: string; short: string; variant: string; qty: number; price: number };
 export type Customer = { name: string; phone: string; email: string };
 export type Order = { lines: OrderLine[]; amount: number; customer: Customer };
 
@@ -37,7 +37,7 @@ export function buildOrder(body: unknown, catalog: Catalog): Order | { error: st
     }
 
     amount += product.price * qty;
-    lines.push({ id: item.id as string, short: product.short, variant, qty, price: product.price });
+    lines.push({ id: item.id as string, name: product.name, short: product.short, variant, qty, price: product.price });
   }
 
   const c = b.customer ?? {};
@@ -49,12 +49,7 @@ export function buildOrder(body: unknown, catalog: Catalog): Order | { error: st
   return { lines, amount, customer };
 }
 
-/** QPay-ийн нэхэмжлэхийн тайлбар: юу авсан, хэн авсан нь merchant самбарт харагдана */
-export function describe(order: Order) {
-  const items = order.lines
-    .map((l) => l.short + (l.variant ? ' (' + l.variant.split(' · ')[0] + ')' : '') + ' x' + l.qty)
-    .join(', ');
-  const c = order.customer;
-  const who = c.name + ' ' + c.phone + (c.email ? ' ' + c.email : '');
-  return ('Энержи: ' + items + ' | ' + who).slice(0, 255);
+/** Byl-ийн төлбөрийн хуудас, баримтад харагдах барааны нэр: уулзалтын огноо нэрэнд орно */
+export function lineTitle(line: OrderLine) {
+  return (line.name + (line.variant ? ' — ' + line.variant : '')).slice(0, 255);
 }

@@ -1,16 +1,32 @@
-// POST /api/checkout — сагснаас QPay нэхэмжлэх үүсгэнэ.
+// POST /api/checkout — сагснаас Byl checkout үүсгэж, төлбөрийн хуудасны хаягийг буцаана.
+// 1) Үнийг мэдээллийн сангаас дахин тооцно  2) shop_orders-т "pending" мөр хадгална
+// 3) Byl-д checkout үүсгэнэ  4) { url } → хөтөч Byl-ийн хуудас руу шилжинэ.
+// Төлөгдсөнийг Byl-ийн webhook (/api/byl-webhook) мэдэгдэнэ.
 import { randomBytes } from 'node:crypto';
 import { json, methodNotAllowed } from '@/lib/api';
-import { buildOrder, describe } from '@/lib/order';
+import * as byl from '@/lib/byl';
+import { buildOrder, lineTitle } from '@/lib/order';
 import { getCatalog } from '@/lib/products';
-import * as qpay from '@/lib/qpay';
+import { hasServiceKey, insertRow, updateRows } from '@/lib/supabase-admin';
 
 export const dynamic = 'force-dynamic';
 
-type QPayUrl = { name?: string; description?: string; logo?: string; link?: string };
+/** Цуцлахад буцах хуудас: зөвхөн манай сайтын зам ("/delguur" г.м.) */
+function returnPath(value: unknown) {
+  return typeof value === 'string' && value.length <= 200 && /^\/(?![/\\])[^\s\\]*$/.test(value) ? value : '/';
+}
+
+/** Сайтын хаяг: SITE_URL (заавал биш) эсвэл хүсэлт ирсэн хост */
+function siteOrigin(request: Request) {
+  const fixed = String(process.env.SITE_URL || '').trim().replace(/\/+$/, '');
+  if (fixed) return fixed;
+  const host = request.headers.get('x-forwarded-host') || request.headers.get('host');
+  const proto = request.headers.get('x-forwarded-proto') === 'http' || new URL(request.url).protocol === 'http:' ? 'http' : 'https';
+  return host ? proto + '://' + host : new URL(request.url).origin;
+}
 
 export async function POST(request: Request) {
-  if (!qpay.isConfigured()) return json({ error: 'not_configured' }, 503);
+  if (!byl.isConfigured() || !hasServiceKey()) return json({ error: 'not_configured' }, 503);
 
   let body: unknown;
   try { body = await request.json(); } catch { body = undefined; }
@@ -18,39 +34,45 @@ export async function POST(request: Request) {
   const order = buildOrder(body, await getCatalog());
   if ('error' in order) return json({ error: 'invalid_order', message: order.error }, 400);
 
-  const invoiceNo = 'EC' + Date.now().toString(36).toUpperCase() + randomBytes(3).toString('hex').toUpperCase();
-  const host = request.headers.get('x-forwarded-host') || request.headers.get('host');
-  const callbackUrl = process.env.QPAY_CALLBACK_URL || 'https://' + host + '/api/qpay-callback?ref=' + invoiceNo;
+  const orderNo = 'EC' + Date.now().toString(36).toUpperCase() + randomBytes(3).toString('hex').toUpperCase();
+  const origin = siteOrigin(request);
+  const back = returnPath((body as { return_path?: unknown } | undefined)?.return_path);
 
+  // 1. Захиалгыг төлбөрөөс өмнө хадгална (төлөөгүй ч хэн юу захиалах гэснийг админ харна)
   try {
-    const invoice = await qpay.call('/v2/invoice', {
-      invoice_code: process.env.QPAY_INVOICE_CODE,
-      sender_invoice_no: invoiceNo,
-      invoice_receiver_code: process.env.QPAY_RECEIVER_CODE || 'terminal',
-      invoice_description: describe(order),
+    await insertRow('shop_orders', {
+      order_no: orderNo,
+      items: order.lines.map((l) => ({ id: l.id, name: l.name, variant: l.variant, qty: l.qty, price: l.price })),
       amount: order.amount,
-      callback_url: callbackUrl
-    });
-    if (!invoice.invoice_id) throw new Error('QPay invoice хариунд invoice_id алга');
-
-    const urls = (Array.isArray(invoice.urls) ? (invoice.urls as QPayUrl[]) : [])
-      .map((u) => ({ name: u.name || '', description: u.description || '', logo: u.logo || '', link: u.link || '' }))
-      // Банкны апп өөрийн scheme-тэй (khanbank:// г.м.), харин скрипт ажиллуулах scheme-ийг хаана.
-      .filter((u) => {
-        const link = u.link.trim();
-        return /^[a-z][a-z0-9+.-]*:/i.test(link) && !/^(javascript|data|vbscript|file):/i.test(link);
-      });
-
-    return json({
-      invoice_id: invoice.invoice_id,
-      amount: order.amount,
-      qr_image: invoice.qr_image || '',
-      short_url: invoice.qPay_shortUrl || '',
-      urls
+      customer_name: order.customer.name,
+      customer_phone: order.customer.phone,
+      customer_email: order.customer.email
     });
   } catch (err) {
-    console.error('checkout', err instanceof Error ? err.message : err);
-    return json({ error: 'qpay_unavailable' }, 502);
+    console.error('checkout db', err instanceof Error ? err.message : err);
+    return json({ error: 'payment_unavailable' }, 502);
+  }
+
+  // 2. Byl checkout
+  try {
+    const checkout = await byl.createCheckout({
+      items: order.lines.map((l) => ({ name: lineTitle(l), unitAmount: l.price, quantity: l.qty, ref: l.id })),
+      orderNo,
+      customerEmail: order.customer.email || undefined,
+      successUrl: origin + '/tolbor/amjilttai?order=' + orderNo,
+      cancelUrl: origin + back
+    });
+
+    // checkout ID-г хадгална. Амжилтгүй байсан ч webhook захиалгын дугаараар олно.
+    await updateRows('shop_orders', 'order_no=eq.' + orderNo, { byl_checkout_id: checkout.id }).catch((err) => {
+      console.error('checkout db update', err instanceof Error ? err.message : err);
+    });
+
+    return json({ url: checkout.url, order_no: orderNo });
+  } catch (err) {
+    console.error('checkout byl', err instanceof Error ? err.message : err);
+    await updateRows('shop_orders', 'order_no=eq.' + orderNo, { status: 'cancelled' }).catch(() => {});
+    return json({ error: 'payment_unavailable' }, 502);
   }
 }
 
