@@ -17,6 +17,7 @@ type Order = {
   customer_name: string;
   customer_phone: string;
   customer_email: string;
+  delivery_address: string;
   status: 'pending' | 'paid' | 'cancelled' | 'expired';
   promo_codes: Promo[];
   paid_at: string | null;
@@ -59,13 +60,13 @@ export default function Orders() {
   const load = useCallback(async (f: Filter, q: string) => {
     let req = supabase()
       .from('shop_orders')
-      .select('order_no,items,amount,amount_paid,customer_name,customer_phone,customer_email,status,promo_codes,paid_at,created_at')
+      .select('order_no,items,amount,amount_paid,customer_name,customer_phone,customer_email,delivery_address,status,promo_codes,paid_at,created_at')
       .order('created_at', { ascending: false })
       .limit(LIMIT);
     if (f !== 'all') req = req.eq('status', f);
     // PostgREST-ийн or() шүүлтүүрийг эвдэх тэмдэгтүүдийг хасна
     const safe = q.replace(/[,()*%\\]/g, ' ').trim();
-    if (safe) req = req.or(`order_no.ilike.*${safe}*,customer_name.ilike.*${safe}*,customer_phone.ilike.*${safe}*,customer_email.ilike.*${safe}*`);
+    if (safe) req = req.or(`order_no.ilike.*${safe}*,customer_name.ilike.*${safe}*,customer_phone.ilike.*${safe}*,customer_email.ilike.*${safe}*,delivery_address.ilike.*${safe}*`);
     const { data, error } = await req;
     if (error) { setError('Захиалгуудыг ачаалж чадсангүй. Хуудсаа дахин ачаална уу.'); return; }
     setError('');
@@ -109,7 +110,7 @@ export default function Orders() {
           ))}
         </div>
         <label className="block w-full max-w-[360px] text-[13px] font-semibold text-body">
-          Нэр, утас, имэйл, дугаараар хайх
+          Нэр, утас, имэйл, хаяг, дугаараар хайх
           <input className={`${INPUT} mt-1.5`} type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
         </label>
       </div>
@@ -141,6 +142,9 @@ export default function Orders() {
                     <a className="underline-offset-3 hover:underline" href={'tel:' + o.customer_phone.replace(/[^\d+]/g, '')}>{o.customer_phone}</a>
                     {o.customer_email && <> · <a className="break-all underline-offset-3 hover:underline" href={'mailto:' + o.customer_email}>{o.customer_email}</a></>}
                   </p>
+                  {o.delivery_address && (
+                    <p className="pt-1 text-[14px] text-body"><span className="font-semibold text-ink">Хүргэлтийн хаяг:</span> {o.delivery_address}</p>
+                  )}
                 </div>
                 <div className="text-right">
                   <p className="text-[18px] font-semibold text-ink tabular-nums">{money(paidAmount ?? o.amount)}</p>

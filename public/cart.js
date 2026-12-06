@@ -45,6 +45,12 @@
     for (var i = 0; i < items.length; i++) if (keyOf(items[i].id, items[i].variant) === keyOf(id, variant)) return i;
     return -1;
   }
+  // Сагсны агуулгаас хамаарах шаардлага (lib/customer.ts-ийн needsOf-той ижил):
+  // ном (fulfil: delivery) → хүргэлтийн хаяг, бусад (fulfil: email) → имэйл заавал
+  function needs() {
+    var kinds = items.map(function (l) { return CATALOG[l.id].fulfil; });
+    return { email: kinds.indexOf('email') !== -1, address: kinds.indexOf('delivery') !== -1 };
+  }
   function count() { return items.reduce(function (s, l) { return s + l.qty; }, 0); }
   function total() { return items.reduce(function (s, l) { return s + CATALOG[l.id].price * l.qty; }, 0); }
 
@@ -96,9 +102,14 @@
           '<label class="cart-field"><span>Таны нэр <span aria-hidden="true">*</span></span>' +
             '<input name="name" type="text" autocomplete="name" required></label>' +
           '<label class="cart-field"><span>Утасны дугаар <span aria-hidden="true">*</span></span>' +
-            '<input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="88116562" required></label>' +
-          '<label class="cart-field"><span>Имэйл (заавал биш)</span>' +
-            '<input name="email" type="email" autocomplete="email"></label>' +
+            '<input name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="16" required>' +
+            '<small class="cart-hint">8 оронтой дугаар</small></label>' +
+          '<label class="cart-field"><span data-email-label>Имэйл (заавал биш)</span>' +
+            '<input name="email" type="email" autocomplete="email" maxlength="80">' +
+            '<small class="cart-hint" data-email-hint></small></label>' +
+          '<label class="cart-field" data-address-field hidden><span>Хүргэлтийн хаяг <span aria-hidden="true">*</span></span>' +
+            '<textarea name="address" rows="3" autocomplete="street-address" maxlength="300"></textarea>' +
+            '<small class="cart-hint">Дүүрэг, хороо, байр, орц, тоот. Номыг энэ хаягаар хүргэнэ.</small></label>' +
           '<p class="cart-error" role="alert" hidden></p>' +
         '</form>' +
       '</div>' +
@@ -183,6 +194,13 @@
     form.hidden = n === 0;
     $('.cart-foot').hidden = n === 0;
     $('[data-cart-total]').textContent = money(total());
+
+    var need = needs();
+    $('[data-address-field]').hidden = !need.address;
+    $('[data-email-label]').innerHTML = need.email ? 'Имэйл <span aria-hidden="true">*</span>' : 'Имэйл (заавал биш)';
+    $('[data-email-hint]').textContent = need.email
+      ? 'Сургалт, уулзалт, зөвлөгөөний мэдээлэл, линкийг энэ хаягаар илгээнэ.'
+      : 'Бичвэл төлбөрийн баримт имэйлээр ирнэ.';
   }
 
   function open() {
@@ -255,14 +273,26 @@
 
   function readCustomer() {
     var data = new FormData(form);
+    var need = needs();
     var c = {
       name: String(data.get('name') || '').trim(),
       phone: String(data.get('phone') || '').trim(),
-      email: String(data.get('email') || '').trim()
+      email: String(data.get('email') || '').trim(),
+      address: need.address ? String(data.get('address') || '').trim() : ''
     };
+    // Алдааны бичиг lib/customer.ts-ийн customerErrors-той ижил
     if (!c.name) return { error: 'Нэрээ бичнэ үү.', field: 'name' };
-    if (!/^\+?[\d\s-]{8,16}$/.test(c.phone)) return { error: 'Утасны дугаараа зөв бичнэ үү.', field: 'phone' };
-    if (c.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email)) return { error: 'Имэйл хаягаа зөв бичнэ үү.', field: 'email' };
+    if (!c.phone) return { error: 'Утасны дугаараа бичнэ үү.', field: 'phone' };
+    if (!/^\+?[\d\s-]{8,16}$/.test(c.phone)) return { error: 'Утасны дугаар 8 оронтой тоо байна.', field: 'phone' };
+    if (!c.email) {
+      if (need.email) return { error: 'Имэйлээ бичнэ үү — мэдээллийг энэ хаягаар илгээнэ.', field: 'email' };
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email)) {
+      return { error: 'Имэйл хаягаа зөв бичнэ үү (жишээ нь name@gmail.com).', field: 'email' };
+    }
+    if (need.address) {
+      if (!c.address) return { error: 'Хүргэлтийн хаягаа бичнэ үү.', field: 'address' };
+      if (c.address.length < 8) return { error: 'Хаягаа дэлгэрэнгүй бичнэ үү: дүүрэг, хороо, байр, тоот.', field: 'address' };
+    }
     return c;
   }
 
@@ -278,11 +308,18 @@
       'Нэр: ' + customer.name, 'Утас: ' + customer.phone
     ]);
     if (customer.email) body.push('Имэйл: ' + customer.email);
+    if (customer.address) body.push('Хүргэлтийн хаяг: ' + customer.address);
     $('[data-offline-mail]').href = 'mailto:' + EMAIL +
       '?subject=' + encodeURIComponent('Захиалга — Энержи сэтгэл зүйн төв') +
       '&body=' + encodeURIComponent(body.join('\n'));
     showView('offline');
   }
+
+  // Утас: зөвхөн тоо, +, зай, зураас бичигдэнэ
+  form.elements.phone.addEventListener('input', function () {
+    var v = this.value.replace(/[^\d+\s-]/g, '');
+    if (v !== this.value) this.value = v;
+  });
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();

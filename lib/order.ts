@@ -1,9 +1,10 @@
 // Сагсны захиалгыг шалгаж, үнийг каталогоос дахин тооцно (хөтөчөөс ирсэн үнэд итгэхгүй).
 import 'server-only';
-import { EMAIL_RE, PHONE_RE, productIn, type Catalog } from './catalog';
+import { productIn, type Catalog } from './catalog';
+import { ADDRESS_MAX, EMAIL_MAX, FIELD_ORDER, NAME_MAX, PHONE_MAX, customerErrors, needsOf, type Customer } from './customer';
 
 export type OrderLine = { id: string; name: string; short: string; variant: string; qty: number; price: number };
-export type Customer = { name: string; phone: string; email: string };
+export type { Customer };
 export type Order = { lines: OrderLine[]; amount: number; customer: Customer };
 
 function clean(value: unknown, max: number) {
@@ -41,10 +42,18 @@ export function buildOrder(body: unknown, catalog: Catalog): Order | { error: st
   }
 
   const c = b.customer ?? {};
-  const customer = { name: clean(c.name, 60), phone: clean(c.phone, 20), email: clean(c.email, 80) };
-  if (!customer.name) return { error: 'Нэрээ бичнэ үү.' };
-  if (!PHONE_RE.test(customer.phone)) return { error: 'Утасны дугаараа зөв бичнэ үү.' };
-  if (customer.email && !EMAIL_RE.test(customer.email)) return { error: 'Имэйл хаягаа зөв бичнэ үү.' };
+  const customer: Customer = {
+    name: clean(c.name, NAME_MAX),
+    phone: clean(c.phone, PHONE_MAX),
+    email: clean(c.email, EMAIL_MAX),
+    address: clean(c.address, ADDRESS_MAX)
+  };
+  const needs = needsOf(catalog, lines.map((l) => l.id));
+  const errors = customerErrors(customer, needs);
+  const first = FIELD_ORDER.find((f) => errors[f]);
+  if (first) return { error: errors[first]! };
+  // Хүргэлтгүй захиалгад хаяг хадгалахгүй
+  if (!needs.address) customer.address = '';
 
   return { lines, amount, customer };
 }

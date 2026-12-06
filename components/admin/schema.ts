@@ -195,6 +195,7 @@ export const TABLES: Table[] = [
       { name: 'customer_name', label: 'Нэр', type: 'text' },
       { name: 'customer_phone', label: 'Утас', type: 'text' },
       { name: 'customer_email', label: 'Имэйл', type: 'text' },
+      { name: 'delivery_address', label: 'Хүргэлтийн хаяг', type: 'text', hint: 'Сагсанд ном байвал захиалагч бичнэ.' },
       { name: 'items', label: 'Бараа (JSON)', type: 'json', readonly: true },
       { name: 'amount', label: 'Үнэ (₮)', type: 'int', readonly: true, hint: 'Хөнгөлөлтөөс өмнөх дүн.' },
       { name: 'amount_paid', label: 'Төлсөн дүн (₮)', type: 'text', readonly: true, nullable: true },

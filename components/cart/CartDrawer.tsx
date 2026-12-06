@@ -2,41 +2,76 @@
 
 // Сагсны цонх (баруун талаас гарна): сагс → Byl-ийн төлбөрийн хуудас / утсаар захиалах.
 // Төлбөр: /api/checkout (Byl checkout) → хөтөч byl.mn руу шилжинэ → төлсний дараа
-// /tolbor/amjilttai хуудас руу буцна, цуцалбал энэ хуудас руу (сагс хадгалагдсан хэвээр).
+// /tolbor/amjilttai хуудас руу буцна, цуцалбал энэ хуудас руу ?tolbor=tsutsalsan-тай буцаж
+// сагс автоматаар нээгдэн «Төлбөр цуцлагдлаа» гэж мэдэгдэнэ (сагс, мэдээлэл хадгалагдсан).
 // Byl тохируулагдаагүй эсвэл сервер ажиллахгүй үед утас, имэйлээр захиалах сонголт гарна.
-import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { EMAIL_RE, PHONE_RE, money } from '@/lib/catalog';
+//
+// Дон Норманы зарчмаар: алхмын зам (metaphor, signifier), талбар бүрийн доорх алдаа (feedback),
+// сагсны агуулгаас хамаарах заавал талбар ба утасны тоон хязгаар (constraints), дүнтэй,
+// гадагш сумтай төлөх товч (affordance, signifier), ачааллын дугуй (feedback).
+import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react';
+import { money } from '@/lib/catalog';
+import {
+  ADDRESS_MAX, EMAIL_MAX, FIELD_ORDER, NAME_MAX, PHONE_MAX,
+  customerErrors, type Customer, type CustomerField, type Needs
+} from '@/lib/customer';
 import { useCart } from './CartProvider';
+import CheckoutSteps, { Spinner } from './CheckoutSteps';
 
 const PHONE = '88116562';
 const EMAIL = 'Motakenergy@gmail.com';
-const SUBMIT_LABEL = 'Төлбөр төлөх';
+/** Цуцлаад буцаж ирэхэд дахин бичүүлэхгүйн тулд захиалагчийн мэдээллийг tab хаагдтал хадгална */
+const CUSTOMER_KEY = 'energy-cart-customer';
+const CANCEL_PARAM = 'tolbor';
 
 type View = 'cart' | 'offline';
-type Customer = { name: string; phone: string; email: string };
+const EMPTY: Customer = { name: '', phone: '', email: '', address: '' };
 
 /* Хэв маяг (хуучин cart.css) */
 const BODY = 'flex-1 overflow-y-auto px-6 pb-6';
 const FOOT = 'grid flex-none gap-[10px] border-t border-line bg-bg px-6 pt-[18px] pb-[max(22px,env(safe-area-inset-bottom))]';
-const BTN_BASE = 'flex min-h-[52px] cursor-pointer items-center justify-center rounded-[8px] border border-green px-5 py-3 text-[15px] font-bold transition-[background-color] duration-200 ease-[ease]';
-const BTN = `${BTN_BASE} bg-green text-white hover:bg-[#1f3529] disabled:cursor-progress disabled:opacity-70`;
+const BTN_BASE = 'flex min-h-[52px] cursor-pointer items-center justify-center gap-[10px] rounded-[8px] border border-green px-5 py-3 text-[15px] font-bold transition-[background-color] duration-200 ease-[ease]';
+const BTN = `${BTN_BASE} bg-green text-white hover:bg-[#1f3529] disabled:cursor-progress disabled:opacity-80`;
 const BTN_OUTLINE = `${BTN_BASE} bg-transparent text-green hover:bg-[rgb(143_174_139/.2)]`;
 const LINK = 'cursor-pointer justify-self-center border-0 bg-none p-[6px] text-[13px] text-body underline underline-offset-3';
 const MESSAGE = `${BODY} flex flex-col gap-3 pt-10 text-[15px] leading-[1.6] text-body`;
 const MESSAGE_TITLE = 'text-[20px] font-bold leading-[1.35] text-ink';
 const PAY_AMOUNT = 'text-[14px] text-body [&_strong]:block [&_strong]:text-[28px] [&_strong]:font-bold [&_strong]:tracking-[-.02em] [&_strong]:text-ink';
-const FIELD = 'grid gap-[6px] [&>span]:text-[13px] [&>span]:font-semibold [&>span]:text-body';
-const INPUT = 'min-h-[46px] w-full rounded-[8px] border border-[#c9d3c5] bg-[#fffef9] px-[14px] py-[10px] text-[16px] text-ink focus-visible:border-green focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-green';
+const INPUT =
+  'min-h-[46px] w-full rounded-[8px] border border-[#c9d3c5] bg-[#fffef9] px-[14px] py-[10px] text-[16px] text-ink ' +
+  'focus-visible:border-green focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-green ' +
+  'aria-[invalid=true]:border-[#b5452c] aria-[invalid=true]:bg-[#fdf6f3]';
+const ALERT = 'rounded-[8px] bg-[#f8e9e4] px-3 py-[10px] text-[13px] leading-[1.5] text-[#8a2f1c]';
+
+function readSaved(): Customer {
+  try {
+    const c = JSON.parse(sessionStorage.getItem(CUSTOMER_KEY) || 'null');
+    if (c && typeof c === 'object') return { ...EMPTY, ...Object.fromEntries(Object.entries(c).filter(([, v]) => typeof v === 'string')) };
+  } catch { /* хувийн горим */ }
+  return EMPTY;
+}
 
 export default function CartDrawer() {
-  const { items, count, total, setQty, isOpen, close, announce, getProduct } = useCart();
+  const { ready, items, count, total, setQty, isOpen, open, close, announce, getProduct } = useCart();
   const dialog = useRef<HTMLDialogElement>(null);
   const form = useRef<HTMLFormElement>(null);
   const [view, setView] = useState<View>('cart');
-  const [error, setError] = useState('');
+  const [values, setValues] = useState<Customer>(EMPTY);
+  const [touched, setTouched] = useState<Partial<Record<CustomerField, boolean>>>({});
+  const [tried, setTried] = useState(false);
+  const [serverError, setServerError] = useState('');
   const [busy, setBusy] = useState(false);
-  const [customer, setCustomer] = useState<Customer | null>(null);
+  const [cancelled, setCancelled] = useState(false);
   const [offlineTitle, setOfflineTitle] = useState('');
+
+  // Сагсны агуулгаас хамаарах шаардлага: ном → хүргэлтийн хаяг, бусад → имэйл заавал
+  const needs: Needs = {
+    email: items.some((l) => getProduct(l.id)?.fulfil === 'email'),
+    address: items.some((l) => getProduct(l.id)?.fulfil === 'delivery')
+  };
+  const errors = customerErrors(trimmed(values), needs);
+  /** Алдааг илгээх оролдлогын дараа, эсвэл бөглөөд гарсан талбарт л харуулна (хоосон талбарт эрт загнахгүй) */
+  const shown = (f: CustomerField) => (tried || (touched[f] && values[f].trim() !== '') ? errors[f] : undefined);
 
   /* ---------- Нээх, хаах ---------- */
   useEffect(() => {
@@ -53,42 +88,60 @@ export default function CartDrawer() {
 
   const onClose = () => {
     document.documentElement.classList.remove('cart-open');
+    setCancelled(false);
     close();
   };
 
+  // Өмнө бөглөсөн мэдээлэл (цуцлаад буцаж ирсэн г.м.)
+  useEffect(() => { setValues(readSaved()); }, []);
+
+  // Byl-ийн хуудаснаас «цуцлах»-аар буцаж ирэв: мэдэгдээд сагсыг нээнэ, хаягаас тэмдгийг арилгана
+  useEffect(() => {
+    if (!ready) return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get(CANCEL_PARAM) !== 'tsutsalsan') return;
+    url.searchParams.delete(CANCEL_PARAM);
+    window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+    setCancelled(true);
+    open();
+  }, [ready, open]);
+
   // Byl-ийн хуудаснаас «Буцах»-аар ирэхэд хөтөч хуудсыг санахаас сэргээж болно (bfcache):
-  // тэр үед товч «шилжиж байна…» төлөвтөө гацахгүй.
+  // тэр үед товч «нээгдэж байна…» төлөвтөө гацахгүй.
   useEffect(() => {
     const onShow = (e: PageTransitionEvent) => { if (e.persisted) setBusy(false); };
     window.addEventListener('pageshow', onShow);
     return () => window.removeEventListener('pageshow', onShow);
   }, []);
 
-  /* ---------- Захиалга ---------- */
-  function readCustomer(): Customer | { error: string; field: string } {
-    const data = new FormData(form.current!);
-    const c = {
-      name: String(data.get('name') || '').trim(),
-      phone: String(data.get('phone') || '').trim(),
-      email: String(data.get('email') || '').trim()
-    };
-    if (!c.name) return { error: 'Нэрээ бичнэ үү.', field: 'name' };
-    if (!PHONE_RE.test(c.phone)) return { error: 'Утасны дугаараа зөв бичнэ үү.', field: 'phone' };
-    if (c.email && !EMAIL_RE.test(c.email)) return { error: 'Имэйл хаягаа зөв бичнэ үү.', field: 'email' };
-    return c;
-  }
+  /* ---------- Талбарууд ---------- */
+  const change = (f: CustomerField) => (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    let v = e.target.value;
+    // Утас: зөвхөн тоо, +, зай, зураас (хязгаарлалт — буруу тэмдэгт бичигдэхгүй)
+    if (f === 'phone') v = v.replace(/[^\d+\s-]/g, '').slice(0, PHONE_MAX);
+    setValues((cur) => ({ ...cur, [f]: v }));
+    setServerError('');
+  };
+  const blur = (f: CustomerField) => () => setTouched((cur) => ({ ...cur, [f]: true }));
 
+  /* ---------- Захиалга ---------- */
   function onSubmit(e: FormEvent) {
     e.preventDefault();
-    const c = readCustomer();
-    if ('error' in c) {
-      setError(c.error);
-      (form.current!.elements.namedItem(c.field) as HTMLInputElement).focus();
+    setTried(true);
+    setCancelled(false);
+    const first = FIELD_ORDER.find((f) => errors[f]);
+    if (first) {
+      const n = FIELD_ORDER.filter((f) => errors[f]).length;
+      announce(n === 1 ? errors[first]! : `${n} талбарыг засна уу. ${errors[first]}`);
+      (form.current!.elements.namedItem(first) as HTMLElement | null)?.focus();
       return;
     }
-    setError('');
-    setCustomer(c);
+    const c = trimmed(values);
+    if (!needs.address) c.address = '';
+    try { sessionStorage.setItem(CUSTOMER_KEY, JSON.stringify(c)); } catch { /* хувийн горим */ }
+    setServerError('');
     setBusy(true);
+    announce('Byl-ийн төлбөрийн хуудас нээгдэж байна.');
 
     fetch('/api/checkout', {
       method: 'POST',
@@ -103,12 +156,12 @@ export default function CartDrawer() {
       .then((res) => res.json().catch(() => ({})).then((data) => ({ status: res.status, data })))
       .then((r) => {
         if (r.status === 200 && typeof r.data.url === 'string') {
-          // Byl-ийн төлбөрийн хуудас руу (товч «шилжиж байна…» төлөвтэй үлдэнэ)
+          // Byl-ийн төлбөрийн хуудас руу (товч «нээгдэж байна…» төлөвтэй үлдэнэ)
           window.location.assign(r.data.url);
           return;
         }
         setBusy(false);
-        if (r.status === 400 && r.data.message) return setError(r.data.message);
+        if (r.status === 400 && r.data.message) return setServerError(r.data.message);
         showOffline(r.status === 502 ? 'Төлбөрийн систем түр ажиллахгүй байна.' : 'Онлайн төлбөр одоогоор идэвхгүй байна.');
       })
       .catch(() => {
@@ -124,13 +177,14 @@ export default function CartDrawer() {
 
   // Имэйлээр захиалах: захиалгын жагсаалттай бэлэн захидал
   const mailBody = () => {
-    const c = customer;
+    const c = trimmed(values);
     const lines = items.map((l) => {
       const p = getProduct(l.id)!;
       return '- ' + p.name + (l.variant ? ' (' + l.variant + ')' : '') + ' × ' + l.qty + ' — ' + money(p.price * l.qty);
     });
-    const body = ['Сайн байна уу, дараах захиалгыг өгье:', '', ...lines, '', 'Нийт: ' + money(total), '', 'Нэр: ' + (c?.name ?? ''), 'Утас: ' + (c?.phone ?? '')];
-    if (c?.email) body.push('Имэйл: ' + c.email);
+    const body = ['Сайн байна уу, дараах захиалгыг өгье:', '', ...lines, '', 'Нийт: ' + money(total), '', 'Нэр: ' + c.name, 'Утас: ' + c.phone];
+    if (c.email) body.push('Имэйл: ' + c.email);
+    if (needs.address && c.address) body.push('Хүргэлтийн хаяг: ' + c.address);
     return 'mailto:' + EMAIL + '?subject=' + encodeURIComponent('Захиалга — Энержи сэтгэл зүйн төв') + '&body=' + encodeURIComponent(body.join('\n'));
   };
 
@@ -157,9 +211,21 @@ export default function CartDrawer() {
         </button>
       </div>
 
-      {/* 1. Сагс */}
+      {/* 1. Сагс + захиалагчийн мэдээлэл */}
       <div className="flex min-h-0 flex-1 flex-col" hidden={view !== 'cart'}>
-        <div className={`${BODY} pt-2`}>
+        <div className={`${BODY} pt-5`}>
+          {count > 0 && <CheckoutSteps current={busy ? 2 : 1} warn={cancelled} className="pb-5" />}
+
+          {cancelled && (
+            <div className="mb-2 flex gap-3 rounded-[10px] border border-[#e4d3ad] bg-[#fbf5e6] px-4 py-3 text-[14px] leading-[1.55] text-[#5c4a22]" role="status">
+              <span className="pt-[1px] text-[16px]" aria-hidden="true">↩</span>
+              <p>
+                <strong className="block text-ink">Төлбөр цуцлагдлаа.</strong>
+                {count > 0 ? 'Сагс, мэдээлэл тань хадгалагдсан тул доорх товчоор дахин төлж болно.' : 'Сагс хоосон байна.'}
+              </p>
+            </div>
+          )}
+
           <ul>
             {items.map((line, index) => {
               const p = getProduct(line.id)!;
@@ -201,21 +267,31 @@ export default function CartDrawer() {
             </p>
           </div>
 
-          <form ref={form} className="grid gap-[14px] pt-6" id="cart-form" noValidate hidden={count === 0} onSubmit={onSubmit}>
-            <p className="text-[13px] font-bold tracking-[.02em] text-ink">Захиалагчийн мэдээлэл</p>
-            <label className={FIELD}>
-              <span>Таны нэр <span aria-hidden="true">*</span></span>
-              <input className={INPUT} name="name" type="text" autoComplete="name" required />
-            </label>
-            <label className={FIELD}>
-              <span>Утасны дугаар <span aria-hidden="true">*</span></span>
-              <input className={INPUT} name="phone" type="tel" autoComplete="tel" inputMode="tel" placeholder={PHONE} required />
-            </label>
-            <label className={FIELD}>
-              <span>Имэйл (заавал биш)</span>
-              <input className={INPUT} name="email" type="email" autoComplete="email" />
-            </label>
-            <p className="rounded-[8px] bg-[#f8e9e4] px-3 py-[10px] text-[13px] leading-[1.5] text-[#8a2f1c]" role="alert" hidden={!error}>{error}</p>
+          <form ref={form} className="grid gap-[16px] pt-6" id="cart-form" noValidate hidden={count === 0} onSubmit={onSubmit}>
+            <div>
+              <p className="text-[13px] font-bold tracking-[.02em] text-ink">Захиалагчийн мэдээлэл</p>
+              <p className="pt-[2px] text-[12px] text-muted"><span aria-hidden="true">*</span> тэмдэгтэй талбарыг заавал бөглөнө.</p>
+            </div>
+            <Field label="Таны нэр" required error={shown('name')}>
+              {(a) => <input {...a} className={INPUT} name="name" type="text" autoComplete="name" maxLength={NAME_MAX} value={values.name} onChange={change('name')} onBlur={blur('name')} />}
+            </Field>
+            <Field label="Утасны дугаар" required hint="8 оронтой дугаар" error={shown('phone')}>
+              {(a) => <input {...a} className={INPUT} name="phone" type="tel" autoComplete="tel" inputMode="tel" maxLength={PHONE_MAX} value={values.phone} onChange={change('phone')} onBlur={blur('phone')} />}
+            </Field>
+            <Field
+              label={needs.email ? 'Имэйл' : 'Имэйл (заавал биш)'}
+              required={needs.email}
+              hint={needs.email ? 'Сургалт, уулзалт, зөвлөгөөний мэдээлэл, линкийг энэ хаягаар илгээнэ.' : 'Бичвэл төлбөрийн баримт имэйлээр ирнэ.'}
+              error={shown('email')}
+            >
+              {(a) => <input {...a} className={INPUT} name="email" type="email" autoComplete="email" inputMode="email" maxLength={EMAIL_MAX} value={values.email} onChange={change('email')} onBlur={blur('email')} />}
+            </Field>
+            {needs.address && (
+              <Field label="Хүргэлтийн хаяг" required hint="Дүүрэг, хороо, байр, орц, тоот. Номыг энэ хаягаар хүргэнэ." error={shown('address')}>
+                {(a) => <textarea {...a} className={`${INPUT} min-h-[84px] resize-y leading-[1.5]`} name="address" rows={3} autoComplete="street-address" maxLength={ADDRESS_MAX} value={values.address} onChange={change('address')} onBlur={blur('address')} />}
+              </Field>
+            )}
+            <p className={ALERT} role="alert" hidden={!serverError}>{serverError}</p>
           </form>
         </div>
         <div className={FOOT} hidden={count === 0}>
@@ -223,10 +299,21 @@ export default function CartDrawer() {
             <span>Нийт дүн</span>
             <strong className="text-[24px] font-bold tracking-[-.02em] text-ink tabular-nums">{money(total)}</strong>
           </p>
-          <button className={BTN} type="submit" form="cart-form" disabled={busy}>
-            {busy ? 'Төлбөрийн хуудас руу шилжиж байна…' : SUBMIT_LABEL}
+          <button className={BTN} type="submit" form="cart-form" disabled={busy} aria-describedby="cart-pay-note">
+            {busy ? (
+              <><Spinner />Төлбөрийн хуудас нээгдэж байна…</>
+            ) : (
+              <>
+                <span className="tabular-nums">{money(total)} төлөх</span>
+                {/* Гадагш сум: өөр (Byl-ийн) хуудас руу шилжинэ */}
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" /></svg>
+              </>
+            )}
           </button>
-          <p className="text-center text-[12px] leading-[1.5] text-muted">Byl-ийн аюулгүй төлбөрийн хуудас руу шилжиж, QPay-ээр төлнө.</p>
+          <p className="flex items-start justify-center gap-[6px] text-center text-[12px] leading-[1.5] text-muted" id="cart-pay-note">
+            <svg className="mt-[2px] flex-none" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" /><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" /></svg>
+            <span>Byl-ийн аюулгүй төлбөрийн хуудас нээгдэнэ. QPay-ээр төлсний дараа энэ сайт руу автоматаар буцна.</span>
+          </p>
         </div>
       </div>
 
@@ -244,6 +331,39 @@ export default function CartDrawer() {
         </div>
       </div>
     </dialog>
+  );
+}
+
+function trimmed(c: Customer): Customer {
+  return { name: c.name.trim(), phone: c.phone.trim(), email: c.email.trim(), address: c.address.trim() };
+}
+
+type FieldAttrs = { id: string; required?: boolean; 'aria-invalid'?: boolean; 'aria-describedby'?: string };
+
+/** Шошго, тайлбар, алдаа бүхий талбар. Алдаа талбарын доор гарч, улаан хүрээтэй болно. */
+function Field({ label, required, hint, error, children }: {
+  label: string;
+  required?: boolean;
+  hint?: string;
+  error?: string;
+  children: (attrs: FieldAttrs) => ReactNode;
+}) {
+  const id = useId();
+  const describedBy = [hint && id + '-hint', error && id + '-error'].filter(Boolean).join(' ') || undefined;
+  return (
+    <div className="grid gap-[6px]">
+      <label className="text-[13px] font-semibold text-body" htmlFor={id}>
+        {label}{required && <span aria-hidden="true"> *</span>}
+      </label>
+      {children({ id, required, 'aria-invalid': error ? true : undefined, 'aria-describedby': describedBy })}
+      {error && (
+        <p className="flex items-start gap-[6px] text-[13px] leading-[1.45] text-[#9a3a22]" id={id + '-error'}>
+          <svg className="mt-[2px] flex-none" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.5" /><path d="M8 4.8v3.6M8 11.1v.1" /></svg>
+          {error}
+        </p>
+      )}
+      {hint && <p className="text-[12px] leading-[1.45] text-muted" id={id + '-hint'}>{hint}</p>}
+    </div>
   );
 }
 

@@ -301,7 +301,8 @@ html.cart-open { overflow: hidden; }
   font-size: 13px;
   font-weight: 600;
 }
-.cart-field input {
+.cart-field input,
+.cart-field textarea {
   width: 100%;
   min-height: 46px;
   padding: 10px 14px;
@@ -312,7 +313,10 @@ html.cart-open { overflow: hidden; }
   font: inherit;
   font-size: 16px;
 }
-.cart-field input:focus-visible { outline: 2px solid var(--green); outline-offset: 1px; border-color: var(--green); }
+.cart-field textarea { min-height: 84px; resize: vertical; line-height: 1.5; }
+.cart-field input:focus-visible,
+.cart-field textarea:focus-visible { outline: 2px solid var(--green); outline-offset: 1px; border-color: var(--green); }
+.cart-hint { color: var(--muted); font-size: 12px; line-height: 1.45; }
 .cart-error {
   padding: 10px 12px;
   border-radius: 8px;

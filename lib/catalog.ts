@@ -19,9 +19,15 @@ export type Product = {
   note?: string;
   /** Сонголт (уулзалтын огноо) — дуудах бүрт шинээр тооцогдоно */
   variants?: string[];
+  /** Төлбөрийн дараа хэрхэн хүргэх: 'delivery' — хаягаар хүргэнэ (хүргэлтийн хаяг заавал),
+   *  'email' — мэдээллийг имэйлээр илгээнэ (имэйл заавал) */
+  fulfil: 'delivery' | 'email';
+  /** «Төлбөр амжилттай» хуудасны «Дараа нь юу болох вэ» хэсэгт харагдана */
+  after: string;
 };
 
-const CONSULT_NOTE = 'Уулзах цагийг төлбөр баталгаажсаны дараа утсаар тохирно.';
+const CONSULT_NOTE = 'Үйлчилгээний карт, онлайн линкийг төлбөр баталгаажсаны дараа имэйлээр илгээнэ.';
+const CONSULT_AFTER = 'Зөвлөгөөний үйлчилгээний карт, онлайн линкийг имэйлээр илгээнэ.';
 
 export type Catalog = Record<string, Product>;
 
@@ -35,14 +41,18 @@ const FALLBACK: Catalog = {
     meta: 'Ном · Б. Болормаа · Хүргэлттэй',
     short: 'Ном',
     price: 39000,
-    max: 10
+    max: 10,
+    fulfil: 'delivery',
+    after: 'Номыг таны бичсэн хаяг руу хүргэнэ.'
   },
   training: {
     name: 'Амьсгалын хүч — онлайн сургалт',
     meta: 'Тайвшруулах амьсгалын 8 арга · 7 хоног',
     short: 'Сургалт',
     price: 49000,
-    max: 1
+    max: 1,
+    fulfil: 'email',
+    after: 'Сургалтын мэдээллийг имэйлээр илгээнэ.'
   },
   meeting: {
     name: 'Номтой терапи — бүлгийн уулзалт',
@@ -50,6 +60,8 @@ const FALLBACK: Catalog = {
     short: 'Номтой терапи',
     price: 29000,
     max: 8,
+    fulfil: 'email',
+    after: 'Уулзалтын мэдээллийг имэйлээр илгээнэ.',
     // Уулзалтын хуудасны #m-date сонголттой ижил (lib/meeting-dates.ts)
     get variants() { return meetingDates().map((d) => d.label); }
   },
@@ -59,7 +71,9 @@ const FALLBACK: Catalog = {
     short: 'Ганцаарчилсан зөвлөгөө',
     price: 150000,
     max: 10,
-    note: CONSULT_NOTE
+    note: CONSULT_NOTE,
+    fulfil: 'email',
+    after: CONSULT_AFTER
   },
   'consult-couple': {
     name: 'Гэр бүл (хосын) зөвлөгөө',
@@ -67,7 +81,9 @@ const FALLBACK: Catalog = {
     short: 'Хосын зөвлөгөө',
     price: 250000,
     max: 10,
-    note: CONSULT_NOTE
+    note: CONSULT_NOTE,
+    fulfil: 'email',
+    after: CONSULT_AFTER
   },
   'consult-teen': {
     name: 'Өсвөр насныханд зориулсан зөвлөгөө (14–17 нас)',
@@ -75,7 +91,9 @@ const FALLBACK: Catalog = {
     short: 'Өсвөр насны зөвлөгөө',
     price: 150000,
     max: 10,
-    note: CONSULT_NOTE
+    note: CONSULT_NOTE,
+    fulfil: 'email',
+    after: CONSULT_AFTER
   }
 };
 

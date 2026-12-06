@@ -15,7 +15,7 @@ type Row = {
   order_no: string;
   status: 'pending' | 'paid' | 'cancelled' | 'expired';
   amount: number;
-  items: { name?: string; variant?: string; qty?: number }[];
+  items: { id?: string; name?: string; variant?: string; qty?: number }[];
   byl_checkout_id: number | null;
 };
 
@@ -64,6 +64,8 @@ export async function GET(request: Request) {
     status,
     amount: row.amount,
     items: (Array.isArray(row.items) ? row.items : []).map((i) => ({
+      // Каталогийн id: амжилттай хуудас «дараа нь юу болох»-ыг үүгээр харуулна
+      id: String(i.id ?? ''),
       name: String(i.name ?? ''),
       variant: String(i.variant ?? ''),
       qty: Number(i.qty) || 1

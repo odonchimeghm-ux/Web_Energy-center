@@ -16,6 +16,16 @@ function returnPath(value: unknown) {
   return typeof value === 'string' && value.length <= 200 && /^\/(?![/\\])[^\s\\]*$/.test(value) ? value : '/';
 }
 
+/** Цуцлахад буцах хаягт ?tolbor=tsutsalsan нэмнэ (#hash-ийн өмнө). Сагс (CartDrawer, cart.js)
+ *  үүнийг хараад сагсыг нээж «Төлбөр цуцлагдлаа, сагс хадгалагдсан» гэж мэдэгдэнэ. */
+function withCancelFlag(path: string) {
+  const [beforeHash, ...hashParts] = path.split('#');
+  const [pathname, query = ''] = beforeHash.split('?');
+  const params = new URLSearchParams(query);
+  params.set('tolbor', 'tsutsalsan');
+  return pathname + '?' + params.toString() + (hashParts.length ? '#' + hashParts.join('#') : '');
+}
+
 /** Сайтын хаяг: SITE_URL (заавал биш) эсвэл хүсэлт ирсэн хост */
 function siteOrigin(request: Request) {
   const fixed = String(process.env.SITE_URL || '').trim().replace(/\/+$/, '');
@@ -46,7 +56,8 @@ export async function POST(request: Request) {
       amount: order.amount,
       customer_name: order.customer.name,
       customer_phone: order.customer.phone,
-      customer_email: order.customer.email
+      customer_email: order.customer.email,
+      delivery_address: order.customer.address
     });
   } catch (err) {
     console.error('checkout db', err instanceof Error ? err.message : err);
@@ -60,7 +71,7 @@ export async function POST(request: Request) {
       orderNo,
       customerEmail: order.customer.email || undefined,
       successUrl: origin + '/tolbor/amjilttai?order=' + orderNo,
-      cancelUrl: origin + back
+      cancelUrl: origin + withCancelFlag(back)
     });
 
     // checkout ID-г хадгална. Амжилтгүй байсан ч webhook захиалгын дугаараар олно.
