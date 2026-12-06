@@ -150,6 +150,11 @@
   .s-inside-photo {
     background: #fff radial-gradient(circle, #e1e7d9 1px, transparent 1.3px) 0 0 / 14px 14px;
   }
+  /* Хүрээний гэрэл (SpotCard): дээд хэсэг нь цагаан зурагтай тул туяаг зургийн
+     доор биш дээр нь «multiply»-гаар холино — цагаан дэвсгэр бүдэг ногоовтор болно. */
+  .s-inside-card { --spot-ring: #4d6a45; --spot-tint: #e2ebd8; }
+  .s-inside-card .spot-card-glow { z-index: 2; mix-blend-mode: multiply; }
+
   /* Hover-т дээш гулсдаг тул transform-ийг энд (Tailwind-ийн translate биш) */
   .s-inside-photo img { transform: translateX(-50%); }
 

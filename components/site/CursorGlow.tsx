@@ -1,7 +1,7 @@
 'use client';
 
 // Хулганы заагчийг дагах гэрэлтэлт (хуучин site.js §5). Зөвхөн хулганатай төхөөрөмж дээр.
-// Холбоос, товч дээр гэрэл томорч тодорно.
+// Холбоос, товч дээр гэрэл томорч тодорно. Хүрээний гэрэлтэй карт (.spot-card) дээр унтарна.
 import { useEffect, useRef } from 'react';
 import { motionOK } from '@/lib/motion';
 
@@ -28,6 +28,8 @@ export default function CursorGlow() {
       if (!glow.classList.contains('is-on')) { gx = tx; gy = ty; glow.classList.add('is-on'); }
       const target = e.target as Element | null;
       glow.classList.toggle('is-active', !!target?.closest?.('a, button, summary, input, select, label'));
+      // Хүрээний гэрэлтэй карт (SpotCard) дээр том гэрэл унтарна — хоёр гэрэл давхцахгүй
+      glow.classList.toggle('is-muted', !!target?.closest?.('.spot-card'));
       if (!raf) raf = requestAnimationFrame(move);
     };
     const hide = () => glow.classList.remove('is-on');

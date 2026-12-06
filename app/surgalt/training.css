@@ -386,6 +386,9 @@
     .reveal-on .t-uses .t-use:nth-child(3) { --d: .24s; }
     .reveal-on .is-visible .t-uses .t-use { opacity: 1; translate: none; }
   }
+  /* Хүрээний гэрэл (SpotCard, хэв маяг нь globals.css): картын өөрийн өнгөөр */
+  .t-use { --spot-ring: var(--card-accent); --spot-tint: var(--card-deep); }
+
   @media (max-width: 900px) {
     .t-uses { grid-template-columns: 1fr; }
     .t-uses::before { display: none; }

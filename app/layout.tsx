@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter, Lora, Manrope } from 'next/font/google';
-import CursorGlow from '@/components/site/CursorGlow';
 import { CartProvider } from '@/components/cart/CartProvider';
 import CartDrawer from '@/components/cart/CartDrawer';
 import { getCatalogData } from '@/lib/products';
@@ -53,7 +52,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body id="top">
         <CartProvider data={catalogData}>
           {children}
-          <CursorGlow />
           <CartDrawer />
         </CartProvider>
       </body>

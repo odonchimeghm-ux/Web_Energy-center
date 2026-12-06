@@ -346,9 +346,39 @@
     transition: transform 350ms var(--ease-spring), opacity 350ms var(--ease-spring);
   }
   .cursor-glow.is-on { opacity: 1; }
+  .cursor-glow.is-on.is-muted { opacity: 0; }
   .cursor-glow.is-active::before { opacity: 1; transform: scale(1.18); }
   @media (hover: none), (pointer: coarse) {
     .cursor-glow { display: none; }
+  }
+
+  /* Хүрээний гэрэл (components/site/SpotCard.tsx) ------------------ */
+  /* Хулганы ойролцоох хүрээ тодорч, дотор нь бүдэг туяа үүснэ.
+     Өнгийг картад --spot-ring (хүрээ), --spot-tint (туяа)-аар өгч болно. */
+  .spot-card { position: relative; isolation: isolate; --spot-x: 50%; --spot-y: 50%; --spot-o: 0; }
+  .spot-card-glow,
+  .spot-card-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: var(--spot-o);
+    transition: opacity .35s ease;
+  }
+  .spot-card-glow {
+    z-index: -1;
+    background: radial-gradient(300px circle at var(--spot-x) var(--spot-y), var(--spot-tint, #e8eedf), transparent 70%);
+  }
+  .spot-card-ring {
+    z-index: 3;
+    padding: 1.5px;
+    background: radial-gradient(220px circle at var(--spot-x) var(--spot-y), var(--spot-ring, #4d6a45), transparent 65%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+  @media (hover: none), (pointer: coarse) {
+    .spot-card-glow, .spot-card-ring { display: none; }
   }
 
   /* Хөдөлгөөн багасгах тохиргоо: шууд харуулна --------------------- */
@@ -358,7 +388,9 @@
     .menu-toggle-bars::before,
     .menu-toggle-bars::after,
     .cursor-glow,
-    .cursor-glow::before { transition: none !important; }
+    .cursor-glow::before,
+    .spot-card-glow,
+    .spot-card-ring { transition: none !important; }
     .btn:hover img,
     .btn:focus-visible img { transform: none; }
   }

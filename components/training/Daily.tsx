@@ -1,6 +1,7 @@
 // Өдөр тутмын хэрэглээ: 3 карт (ажил, гэр бүл, өөртөө). Хээ, тасралтай шугам нь training.css-д.
 import Reveal from '@/components/site/Reveal';
 import SplitHeading from '@/components/site/SplitHeading';
+import SpotCard from '@/components/site/SpotCard';
 import { T_ACCENT, T_EYEBROW_LIGHT, T_H2 } from './type';
 
 const USES = [
@@ -38,12 +39,12 @@ export default function Daily() {
       {/* Икон (гол цэг) → гарчиг → гол үр дүн (pill) → тайлбар */}
       <div className="t-uses">
         {USES.map((u) => (
-          <article key={u.key} className={`t-use t-use-${u.key}`}>
+          <SpotCard key={u.key} className={`t-use t-use-${u.key}`}>
             <span className="t-use-icon"><img src={`/assets/training/icon-${u.key}.svg`} alt="" width={72} height={72} /></span>
             <h3 className="pt-7 text-[26px] font-semibold leading-[1.35] tracking-[-.04em] text-[#193e33] max-sm:pt-[22px] max-sm:text-[24px]">{u.title}</h3>
             <p className="t-use-tag">{u.tag}</p>
             <p className="relative max-w-[300px] pt-4 text-[15px] leading-[27px] text-[#607365]">{u.text}</p>
-          </article>
+          </SpotCard>
         ))}
       </div>
     </Reveal>

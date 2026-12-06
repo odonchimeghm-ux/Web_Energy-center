@@ -3,6 +3,7 @@
 import Contour from '@/components/site/Contour';
 import Reveal from '@/components/site/Reveal';
 import SplitHeading from '@/components/site/SplitHeading';
+import SpotCard from '@/components/site/SpotCard';
 import Gallery from './Gallery';
 import ZoomIcon from './ZoomIcon';
 import { S_ACCENT, S_EM, S_EYEBROW, S_SPEC, S_SPECS, S_TITLE, S_ZOOM_MARK } from './type';
@@ -71,7 +72,7 @@ function Inside() {
 
       <div className="mt-9 grid grid-cols-2 gap-6 max-md:grid-cols-1">
         {PAGES.map((p) => (
-          <article key={p.id} className="s-inside-card overflow-hidden rounded-[14px] border border-[#d7e0cf] bg-[#f0eee5]">
+          <SpotCard key={p.id} className="s-inside-card overflow-hidden rounded-[14px] border border-[#d7e0cf] bg-[#f0eee5]">
             {/* Зураг өөрөө томруулах товч, буланд жижиг тэмдэг */}
             <button
               className="s-inside-photo group relative block h-[325px] w-full cursor-zoom-in overflow-hidden border-0 p-0 max-sm:h-[260px]"
@@ -98,7 +99,7 @@ function Inside() {
               <h3 className={`${S_TITLE} text-[21px] leading-[31.5px]`}>{p.title}</h3>
               <p className="mt-1 text-[13px] leading-[24.05px] text-[#778570]">{p.text}</p>
             </div>
-          </article>
+          </SpotCard>
         ))}
       </div>
     </Reveal>
