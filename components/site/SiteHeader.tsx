@@ -2,7 +2,7 @@
 // ≥1101px: нэг мөрөнд. <1101px (JS-тэй): бүтэн дэлгэцийн цэс (MenuToggle).
 // "js:" = html.js, "menu-open:" = html.menu-open (globals.css @custom-variant).
 import MenuToggle from './MenuToggle';
-import Button from './Button';
+import CalButton from './CalButton';
 import CartToggle from '@/components/cart/CartToggle';
 
 export const NAV = [
@@ -83,12 +83,12 @@ export default function SiteHeader({ current, variant = 'home', solid }: Props) 
             ))}
           </nav>
 
-          <Button
-            href="tel:88116562"
+          <CalButton
+            event="consult"
             className="btn-header min-h-[42px] px-[15px] py-2 font-[630] xl:max-2xl:whitespace-nowrap max-xl:ml-auto max-sm:order-2 max-sm:w-full max-xl:js:min-h-[54px] max-xl:js:w-full max-xl:js:justify-between max-xl:js:px-5 max-xl:js:py-[14px] max-xl:js:text-[15px]"
           >
             Зөвлөгөөний цаг товлох
-          </Button>
+          </CalButton>
         </div>
       </div>
     </header>

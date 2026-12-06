@@ -1,4 +1,5 @@
-import Button, { TextLink } from '@/components/site/Button';
+import { TextLink } from '@/components/site/Button';
+import CalButton from '@/components/site/CalButton';
 import Contour from '@/components/site/Contour';
 import Eyebrow from '@/components/site/Eyebrow';
 import SplitHeading from '@/components/site/SplitHeading';
@@ -24,9 +25,9 @@ export default function Hero() {
           </div>
 
           <div className="flex flex-wrap items-center gap-x-6 gap-y-[14px] pt-8">
-            <Button href="tel:88116562" className="min-h-[50px] px-[22px] py-3 text-[15px] max-sm:w-full max-sm:justify-between">
+            <CalButton event="consult" className="min-h-[50px] px-[22px] py-3 text-[15px] max-sm:w-full max-sm:justify-between">
               Зөвлөгөөний цаг товлох
-            </Button>
+            </CalButton>
             <TextLink href="#free-call">Эхлээд 30 минутын үнэгүй ярилцлага</TextLink>
           </div>
 

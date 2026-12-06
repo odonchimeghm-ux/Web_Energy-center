@@ -1,5 +1,4 @@
-import Button from '@/components/site/Button';
-import CalButton from './CalButton';
+import CalButton from '@/components/site/CalButton';
 import Contour from '@/components/site/Contour';
 import Reveal from '@/components/site/Reveal';
 import SplitHeading from '@/components/site/SplitHeading';
@@ -16,9 +15,9 @@ export default function Cta() {
         <div className="relative">
           <SplitHeading id="cta-title" className="text-[length:clamp(30px,3.6vw,43px)] leading-[1.08] font-bold tracking-[-0.035em] text-white">Зөвлөгөөний цаг товлох</SplitHeading>
           <p className="max-w-[65ch] pt-4 pb-7 text-[16px] leading-[26.4px]">Ганцаарчилсан, хосын болон өсвөр насныхны зөвлөгөөнөөс өөрт тохирох төрлөө сонгоорой. Уулзалт 60–90 минут үргэлжлэх бөгөөд онлайнаар эсвэл биечлэн уулзах боломжтой.</p>
-          <Button href="tel:88116562" variant="light" className="min-h-[54px] px-6 py-[14px] text-[15px] font-bold max-md:w-full max-md:justify-between">
+          <CalButton event="consult" variant="light" className="min-h-[54px] px-6 py-[14px] text-[15px] font-bold max-md:w-full max-md:justify-between">
             Зөвлөгөөний цаг товлох
-          </Button>
+          </CalButton>
         </div>
 
         {/* Хоёрдогч: 30 минутын үнэгүй танилцах уулзалт */}
@@ -26,7 +25,7 @@ export default function Cta() {
           <h3 className="text-[18px] leading-[1.35] font-bold text-white">Эхлээд зөвлөгөөний явцтай танилцахыг хүсвэл</h3>
           <p className="pt-2.5 pb-5 text-[14px] leading-[25.2px] [&_strong]:text-white">«Таныг сонсъё» бол <strong>30 минутын үнэ төлбөргүй</strong> ганцаарчилсан онлайн уулзалт. Танд юу хэрэгтэй байгааг товч ярилцаж, зөвлөгөө хэрхэн явагддаг талаар асуултад тань хариулна. Цаашид зөвлөгөө авах эсэхийг та өөрөө шийднэ.</p>
           {/* Дарахад cal.com-ын цаг захиалгын цонх нээгдэнэ */}
-          <CalButton className="min-h-12 px-[18px] py-3 text-left font-semibold max-md:w-full max-md:justify-between">
+          <CalButton event="free" variant="outline" className="min-h-12 px-[18px] py-3 text-left font-semibold max-md:w-full max-md:justify-between">
             «Таныг сонсъё» уулзалтын цаг товлох
           </CalButton>
         </div>
