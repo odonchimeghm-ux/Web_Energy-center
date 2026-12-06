@@ -224,7 +224,7 @@ export const STRUCTURE = [
   { file: 'site/SiteFooter.tsx', desc: 'Бараан ногоон том хавтан footer, ард нь контур шугам.' },
   { file: 'site/Stack.tsx · StackController.tsx', desc: '≥1024px дээр хэсгүүд наалдаж, дараагийн хэсэг нь дээгүүр нь хавтан болж гулсана.' },
   { file: 'cart/CartDrawer.tsx', desc: 'Сагсны цонх баруун талаас гарна: сагс → Byl-ийн төлбөрийн хуудас (амжилттай бол /tolbor/amjilttai) / утсаар захиалах.' },
-  { file: 'site/CursorGlow.tsx', desc: 'Хулганы заагчийг дагах гэрэлтэлт. Зөвхөн хулганатай төхөөрөмж дээр.' },
+  { file: 'site/SpotCard.tsx', desc: 'Хүрээний гэрэл: хулганы ойролцоох картын хүрээ тодорч, дотор нь бүдэг туяа үүснэ. Зөвхөн хулганатай төхөөрөмж дээр.' },
   { file: 'shop/Lightbox.tsx', desc: 'Зургийг <dialog> дотор томоор харуулна. Зургийн гадна дарахад хаагдана.' }
 ];
 
@@ -327,12 +327,12 @@ export const MOTIONS: Motion[] = [
     reduced: 'Хөдлөхгүй', href: '/uulzalt#library'
   },
   {
-    name: 'Заагчийн гэрэлтэлт', slug: 'cursor-glow', kind: 'Hover', scale: 'micro',
-    desc: 'Хулганы заагчийг зөөлөн гэрэл дагана; холбоос, товч дээр томорч тодорно.',
-    trigger: 'Хулгана хөдлөх', pages: ALL,
-    where: ['components/site/CursorGlow.tsx', 'app/globals.css (.cursor-glow)'],
-    config: '440px, accent radial; дагах коэффициент .2; товч дээр scale(1.18) · 350ms --ease-spring',
-    reduced: 'Заагчийг шууд дагана; томрохдоо transition-гүй'
+    name: 'Хүрээний гэрэл', slug: 'spot-card', kind: 'Hover', scale: 'micro',
+    desc: 'Карт дээр хулганы ойролцоох хүрээ картын өнгөөр тодорч, дотор нь бүдэг туяа үүснэ.',
+    trigger: 'Hover (хулганатай төхөөрөмж)', pages: ['Сургалт', 'Дэлгүүр'],
+    where: ['components/site/SpotCard.tsx', 'app/globals.css (.spot-card)', 'app/surgalt/training.css · app/delguur/shop.css (--spot-ring, --spot-tint)'],
+    config: 'Хүрээ 1.5px, 220px radial; туяа 300px radial; opacity .35s ease',
+    reduced: 'Тодрохдоо transition-гүй', href: '/delguur#journal'
   },
   {
     name: 'Mobile цэс', slug: 'menu', kind: 'Шилжилт', scale: 'macro',

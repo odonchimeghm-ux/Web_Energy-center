@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import SiteHeader from '@/components/site/SiteHeader';
 import SiteFooter from '@/components/site/SiteFooter';
 import Contour from '@/components/site/Contour';
-import CursorGlow from '@/components/site/CursorGlow';
 import { StackController, StackCover, StackLayer, StackRest } from '@/components/site/Stack';
 import Hero from '@/components/training/Hero';
 import Intro from '@/components/training/Intro';
@@ -50,8 +49,6 @@ export default function TrainingPage() {
 
       <SiteFooter variant="page" />
       <StackController />
-      {/* Хулганы заагчийг дагах гэрэлтэлт — зөвхөн энэ хуудсанд */}
-      <CursorGlow />
     </div>
   );
 }

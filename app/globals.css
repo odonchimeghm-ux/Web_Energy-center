@@ -317,41 +317,6 @@
   .reveal-on .count-bars > :nth-child(2) .bar-fill { transition-delay: 120ms; }
   .reveal-on .count-bars.is-counted .bar-fill { clip-path: inset(0); }
 
-  /* Хулганы заагчийг дагах гэрэлтэлт ------------------------------- */
-  .cursor-glow {
-    position: fixed;
-    top: -220px;
-    left: -220px;
-    z-index: 40;
-    width: 440px;
-    height: 440px;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 300ms var(--ease-spring);
-    will-change: transform;
-  }
-  .cursor-glow::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background: radial-gradient(circle closest-side,
-      rgb(143 174 139 / .46) 0%,
-      rgb(143 174 139 / .4) 35%,
-      rgb(143 174 139 / .3) 60%,
-      rgb(143 174 139 / .16) 82%,
-      rgb(143 174 139 / .05) 94%,
-      rgb(143 174 139 / 0) 100%);
-    opacity: .85;
-    transition: transform 350ms var(--ease-spring), opacity 350ms var(--ease-spring);
-  }
-  .cursor-glow.is-on { opacity: 1; }
-  .cursor-glow.is-on.is-muted { opacity: 0; }
-  .cursor-glow.is-active::before { opacity: 1; transform: scale(1.18); }
-  @media (hover: none), (pointer: coarse) {
-    .cursor-glow { display: none; }
-  }
-
   /* Хүрээний гэрэл (components/site/SpotCard.tsx) ------------------ */
   /* Хулганы ойролцоох хүрээ тодорч, дотор нь бүдэг туяа үүснэ.
      Өнгийг картад --spot-ring (хүрээ), --spot-tint (туяа)-аар өгч болно. */
@@ -387,8 +352,6 @@
     .btn img,
     .menu-toggle-bars::before,
     .menu-toggle-bars::after,
-    .cursor-glow,
-    .cursor-glow::before,
     .spot-card-glow,
     .spot-card-ring { transition: none !important; }
     .btn:hover img,
