@@ -1,6 +1,6 @@
 // Сагсны захиалгыг шалгаж, үнийг каталогоос дахин тооцно (хөтөчөөс ирсэн үнэд итгэхгүй).
 import 'server-only';
-import { productIn, type Catalog } from './catalog';
+import { maxQty, productIn, variantOk, type Catalog } from './catalog';
 import { ADDRESS_MAX, EMAIL_MAX, FIELD_ORDER, NAME_MAX, PHONE_MAX, customerErrors, needsOf, type Customer } from './customer';
 
 export type OrderLine = { id: string; name: string; short: string; variant: string; qty: number; price: number };
@@ -28,14 +28,14 @@ export function buildOrder(body: unknown, catalog: Catalog): Order | { error: st
     const product = productIn(catalog, item.id);
     if (!product) return { error: 'Тодорхойгүй бүтээгдэхүүн байна.' };
 
-    const qty = Number(item.qty);
-    if (!Number.isInteger(qty) || qty < 1 || qty > product.max) return { error: 'Тоо ширхэг буруу байна.' };
-
-    let variant = '';
-    if (product.variants) {
-      if (typeof item.variant !== 'string' || !product.variants.includes(item.variant)) return { error: 'Уулзалтын огноо буруу байна.' };
-      variant = item.variant;
+    // Сонголт: бүлгийн уулзалтын огноо эсвэл зөвлөгөөний захиалсан цаг (lib/catalog.ts variantOk)
+    if (!variantOk(product, item.variant)) {
+      return { error: product.booking ? 'Захиалсан цаг буруу байна.' : 'Уулзалтын огноо буруу байна.' };
     }
+    const variant = (product.variants || product.booking) && typeof item.variant === 'string' ? item.variant : '';
+
+    const qty = Number(item.qty);
+    if (!Number.isInteger(qty) || qty < 1 || qty > maxQty(product, variant)) return { error: 'Тоо ширхэг буруу байна.' };
 
     amount += product.price * qty;
     lines.push({ id: item.id as string, name: product.name, short: product.short, variant, qty, price: product.price });

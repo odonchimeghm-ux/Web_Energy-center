@@ -4,15 +4,18 @@
 // Cal.com-ын «element-click» embed код. Скрипт зөвхөн ийм товчтой хуудсанд ачаалагдана.
 // Скрипт ачаалагдаагүй (JS унтраалттай, сүлжээ муу) үед товч cal.com хуудсыг шинэ цонхонд нээнэ.
 // Хуучин хуудсууд (public/*.html) ижил ажлыг public/cal.js-ээр хийнэ.
+// Зөвлөгөөний цаг захиалагдмагц Cal-ийн цонх хаагдаж, сагсны цонхоор төлбөр (Byl) рүү шилжинэ
+// (lib/consult-booking.ts, components/cart/CartDrawer.tsx).
 import { useEffect, type ComponentProps } from 'react';
 import Button from './Button';
+import { savePending } from '@/lib/consult-booking';
 
 /** Cal.com дээрх уулзалтын төрлүүд (link = cal.com/<link>, namespace = embed-ийн нэр) */
 export const CAL_EVENTS = {
   // «Таныг сонсъё» — 30 минутын үнэ төлбөргүй танилцах уулзалт
-  free: { link: 'odnoo-b-jmistw/30min', namespace: '30min' },
-  // Зөвлөгөөний цаг товлох
-  consult: { link: 'odnoo-b-jmistw/зөвлөгөөнии-цаг-товлох', namespace: 'зөвлөгөөнии-цаг-товлох' }
+  free: { link: 'odnoo-b-jmistw/30min', namespace: '30min', pay: false },
+  // Зөвлөгөөний цаг товлох — захиалсны дараа төлбөр төлнө
+  consult: { link: 'odnoo-b-jmistw/зөвлөгөөнии-цаг-товлох', namespace: 'зөвлөгөөнии-цаг-товлох', pay: true }
 } as const;
 
 type CalEvent = keyof typeof CAL_EVENTS;
@@ -30,8 +33,16 @@ function loadCal() {
   /* eslint-enable */
 }
 
+/** Аль товчоор Cal-ийн цонхыг нээсэн: үйлчилгээний карт бол зөвлөгөөний төрөл, бусад нь null */
+let openedFor: string | null = null;
+
+/** Cal-ийн нээлттэй цонхыг хаана (Cal-ийн closeModal команд) */
+function closeCalModal(namespace: string) {
+  try { window.Cal?.ns[namespace]('closeModal'); } catch { /* цонх аль хэдийн хаагдсан */ }
+}
+
 /** Тухайн уулзалтын embed-ийг нэг л удаа эхлүүлнэ (хэд хэдэн товч, хуудас шилжилтэд давхардахгүй) */
-function initCal(namespace: string) {
+function initCal(namespace: string, pay: boolean) {
   if (window.Cal?.ns?.[namespace]) return;
   loadCal();
   const Cal = window.Cal!;
@@ -39,16 +50,31 @@ function initCal(namespace: string) {
   Cal.config = Cal.config || {};
   Cal.config.forwardQueryParams = true;
   Cal.ns[namespace]('ui', { hideEventTypeDetails: false, layout: 'month_view' });
+  if (!pay) return;
+  // Цаг захиалагдлаа → Cal-ийн цонхыг хааж, сагсны цонхоор төлбөр рүү
+  Cal.ns[namespace]('on', {
+    action: 'bookingSuccessfulV2',
+    callback: (e: CustomEvent<{ data?: { startTime?: string } }>) => {
+      const start = e.detail?.data?.startTime;
+      if (!start) return;
+      closeCalModal(namespace);
+      savePending({ start, product: openedFor });
+    }
+  });
 }
 
 // embed.js ачаалагдмагц Cal.version гарч ирнэ: тэгвэл popup нээгдэх тул шинэ цонх хэрэггүй
 const calReady = () => !!window.Cal?.version;
 
-type Props = Omit<ComponentProps<typeof Button>, 'href'> & { event: CalEvent };
+type Props = Omit<ComponentProps<typeof Button>, 'href'> & {
+  event: CalEvent;
+  /** Үйлчилгээний картын товч: аль зөвлөгөө болохыг мэдэж байгаа (lib/catalog.ts id). Үгүй бол сагсанд сонгуулна. */
+  product?: string;
+};
 
-export default function CalButton({ event, onClick, ...rest }: Props) {
-  const { link, namespace } = CAL_EVENTS[event];
-  useEffect(() => initCal(namespace), [namespace]);
+export default function CalButton({ event, product, onClick, ...rest }: Props) {
+  const { link, namespace, pay } = CAL_EVENTS[event];
+  useEffect(() => initCal(namespace, pay), [namespace, pay]);
 
   return (
     <Button
@@ -58,7 +84,11 @@ export default function CalButton({ event, onClick, ...rest }: Props) {
       data-cal-link={link}
       data-cal-namespace={namespace}
       data-cal-config={CAL_CONFIG}
-      onClick={(e) => { if (calReady()) e.preventDefault(); onClick?.(e); }}
+      onClick={(e) => {
+        openedFor = product ?? null;
+        if (calReady()) e.preventDefault();
+        onClick?.(e);
+      }}
       {...rest}
     />
   );

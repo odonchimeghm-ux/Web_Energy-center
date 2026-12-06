@@ -4,7 +4,7 @@
 // Түлхүүр, хэлбэр нь хараахан шилжүүлээгүй хуудсуудын public/cart.js-тэй ижил тул сагс хоёр талд
 // хадгалагдана. JS ажиллахгүй үед сагсны товчнууд нуугдмал хэвээр (ready === false).
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { buildCatalog, productIn, type Catalog, type CatalogData, type Product } from '@/lib/catalog';
+import { buildCatalog, maxQty, productIn, variantOk, type Catalog, type CatalogData, type Product } from '@/lib/catalog';
 
 export type CartLine = { id: string; variant: string; qty: number };
 
@@ -16,7 +16,7 @@ function load(catalog: Catalog): CartLine[] {
     if (!Array.isArray(data)) return [];
     return data.filter((l) => {
       const p = productIn(catalog, l?.id);
-      return p && Number.isInteger(l.qty) && l.qty > 0 && (!p.variants || p.variants.includes(l.variant));
+      return p && Number.isInteger(l.qty) && l.qty > 0 && l.qty <= maxQty(p, l.variant || '') && variantOk(p, l.variant);
     });
   } catch {
     return [];
@@ -86,7 +86,7 @@ export function CartProvider({ data, children }: { data: CatalogData; children: 
     update((cur) => {
       const i = cur.findIndex((l) => l.id === id && (l.variant || '') === variant);
       if (i === -1) return [...cur, { id, variant, qty: 1 }];
-      return cur.map((l, k) => (k === i ? { ...l, qty: Math.min(product.max, l.qty + 1) } : l));
+      return cur.map((l, k) => (k === i ? { ...l, qty: Math.min(maxQty(product, variant), l.qty + 1) } : l));
     });
     setBump((n) => n + 1);
   }, [update, getProduct]);
@@ -96,7 +96,7 @@ export function CartProvider({ data, children }: { data: CatalogData; children: 
       const product = getProduct(cur[index]?.id);
       if (!product) return cur;
       if (qty < 1) return cur.filter((_, k) => k !== index);
-      return cur.map((l, k) => (k === index ? { ...l, qty: Math.min(product.max, qty) } : l));
+      return cur.map((l, k) => (k === index ? { ...l, qty: Math.min(maxQty(product, l.variant), qty) } : l));
     });
   }, [update, getProduct]);
 

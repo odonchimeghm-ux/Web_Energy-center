@@ -86,7 +86,7 @@ export default async function Services() {
                 <strong className="block font-serif text-[28px] leading-[1.4] font-normal text-green">{money(catalog[s.cartId].price)}</strong>
                 <small className="block text-[12px] leading-[21.6px] text-muted">{withBreaks([catalog[s.cartId].meta, ...s.priceNote.map((n) => n.replace('{individual}', individual))])}</small>
               </div>
-              <CalButton event="consult" className="mt-3 min-h-12 w-full justify-between px-4 py-3">Зөвлөгөөний цаг товлох</CalButton>
+              <CalButton event="consult" product={s.cartId} className="mt-3 min-h-12 w-full justify-between px-4 py-3">Зөвлөгөөний цаг товлох</CalButton>
               <AddToCart id={s.cartId} className="mt-2 w-full">Сагсанд нэмэх</AddToCart>
             </div>
           </article>

@@ -66,17 +66,20 @@
   function count() { return items.reduce(function (s, l) { return s + l.qty; }, 0); }
   function total() { return items.reduce(function (s, l) { return s + CATALOG[l.id].price * l.qty; }, 0); }
 
+  // Cal.com-оор захиалсан цагтай зөвлөгөө нэг мөрөнд 1 (lib/catalog.ts maxQty)
+  function maxOf(product, variant) { return product.booking && variant ? 1 : product.max; }
+
   function add(id, variant) {
     var product = CATALOG[id];
     var i = find(id, variant);
     if (i === -1) items.push({ id: id, variant: variant || '', qty: 1 });
-    else items[i].qty = Math.min(product.max, items[i].qty + 1);
+    else items[i].qty = Math.min(maxOf(product, variant), items[i].qty + 1);
     save();
   }
   function setQty(index, qty) {
     var product = CATALOG[items[index].id];
     if (qty < 1) items.splice(index, 1);
-    else items[index].qty = Math.min(product.max, qty);
+    else items[index].qty = Math.min(maxOf(product, items[index].variant), qty);
     save();
   }
 
@@ -233,7 +236,7 @@
       value.setAttribute('aria-label', 'Тоо ширхэг ' + line.qty);
       var plus = el('button', 'cart-qty-btn', '+');
       plus.type = 'button';
-      plus.disabled = line.qty >= p.max;
+      plus.disabled = line.qty >= maxOf(p, line.variant);
       plus.setAttribute('aria-label', p.short + ': тоог нэмэх');
       plus.addEventListener('click', function () { setQty(index, line.qty + 1); });
       qty.appendChild(minus); qty.appendChild(value); qty.appendChild(plus);

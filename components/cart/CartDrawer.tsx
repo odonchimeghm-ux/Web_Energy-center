@@ -4,13 +4,16 @@
 // Төлбөр: /api/checkout (Byl checkout) → хөтөч byl.mn руу шилжинэ → төлсний дараа
 // /tolbor/amjilttai хуудас руу буцна, цуцалбал энэ хуудас руу ?tolbor=tsutsalsan-тай буцаж
 // сагс автоматаар нээгдэн «Төлбөр цуцлагдлаа» гэж мэдэгдэнэ (сагс, мэдээлэл хадгалагдсан).
+// Cal.com дээр зөвлөгөөний цаг захиалсны дараа сагс өөрөө нээгдэж «Уулзалтын цаг захиалагдлаа» гэж
+// мэдэгдэнэ: зөвлөгөө цагтайгаа сагсанд орно, төрөл нь тодорхойгүй бол энд сонгуулна (lib/consult-booking.ts).
 // Byl тохируулагдаагүй эсвэл сервер ажиллахгүй үед утас, имэйлээр захиалах сонголт гарна.
 //
 // Дон Норманы зарчмаар: алхмын зам (metaphor, signifier), талбар бүрийн доорх алдаа (feedback),
 // сагсны агуулгаас хамаарах заавал талбар ба утасны тоон хязгаар (constraints), дүнтэй,
 // гадагш сумтай төлөх товч (affordance, signifier), ачааллын дугуй (feedback).
 import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react';
-import { money } from '@/lib/catalog';
+import { bookingLabel, maxQty, money } from '@/lib/catalog';
+import { BOOKING_EVENT, CONSULT_IDS, clearPending, markSeen, readPending } from '@/lib/consult-booking';
 import {
   ADDRESS_MAX, EMAIL_MAX, FIELD_ORDER, NAME_MAX, PHONE_MAX,
   customerErrors, type Customer, type CustomerField, type Needs
@@ -52,7 +55,7 @@ function readSaved(): Customer {
 }
 
 export default function CartDrawer() {
-  const { ready, items, count, total, setQty, isOpen, open, close, announce, getProduct } = useCart();
+  const { ready, items, count, total, add, setQty, isOpen, open, close, announce, getProduct } = useCart();
   const dialog = useRef<HTMLDialogElement>(null);
   const form = useRef<HTMLFormElement>(null);
   const [view, setView] = useState<View>('cart');
@@ -63,6 +66,11 @@ export default function CartDrawer() {
   const [busy, setBusy] = useState(false);
   const [cancelled, setCancelled] = useState(false);
   const [offlineTitle, setOfflineTitle] = useState('');
+  /** Cal-аар захиалсан цаг: мэдэгдэл (booked), төрлөө сонгоогүй бол сонголт (choose) */
+  const [booked, setBooked] = useState<string | null>(null);
+  const [choose, setChoose] = useState<string | null>(null);
+  const cart = useRef({ add, open });
+  cart.current = { add, open };
 
   // Сагсны агуулгаас хамаарах шаардлага: ном → хүргэлтийн хаяг, бусад → имэйл заавал
   const needs: Needs = {
@@ -89,6 +97,7 @@ export default function CartDrawer() {
   const onClose = () => {
     document.documentElement.classList.remove('cart-open');
     setCancelled(false);
+    setBooked(null);
     close();
   };
 
@@ -105,6 +114,44 @@ export default function CartDrawer() {
     setCancelled(true);
     open();
   }, [ready, open]);
+
+  // Cal.com дээр зөвлөгөөний цаг захиалагдлаа (энэ хуудсанд эсвэл хуучин хуудаснаас шилжиж ирэв)
+  useEffect(() => {
+    if (!ready) return;
+    const take = (fromEvent: boolean) => {
+      const p = readPending();
+      const label = p && bookingLabel(p.start);
+      if (!p || !label) { clearPending(); setChoose(null); return; }
+      const product = p.product && (CONSULT_IDS as readonly string[]).includes(p.product) ? p.product : null;
+      if (product) {
+        cart.current.add(product, label);
+        clearPending();
+        setChoose(null);
+      } else {
+        setChoose(label);
+        markSeen(p);
+      }
+      // Шинэ захиалга бол сагсыг нээж мэдэгдэнэ; өмнө харуулсан сонголт бол зөвхөн сагсанд үлдэнэ
+      if (fromEvent || !p.seen) {
+        setBooked(label);
+        setCancelled(false);
+        cart.current.open();
+      }
+    };
+    take(false);
+    const onBooked = () => take(true);
+    window.addEventListener(BOOKING_EVENT, onBooked);
+    return () => window.removeEventListener(BOOKING_EVENT, onBooked);
+  }, [ready]);
+
+  /** Төрлөө сонгосон: зөвлөгөөг захиалсан цагтай нь сагсанд нэмнэ */
+  const pickConsult = (id: string) => {
+    if (!choose) return;
+    add(id, choose);
+    clearPending();
+    setChoose(null);
+    announce((getProduct(id)?.short ?? 'Зөвлөгөө') + ' сагсанд нэмэгдлээ.');
+  };
 
   // Byl-ийн хуудаснаас «Буцах»-аар ирэхэд хөтөч хуудсыг санахаас сэргээж болно (bfcache):
   // тэр үед товч «нээгдэж байна…» төлөвтөө гацахгүй.
@@ -226,6 +273,44 @@ export default function CartDrawer() {
             </div>
           )}
 
+          {booked && (
+            <div className="mb-2 flex gap-3 rounded-[10px] border border-[#cfdcc8] bg-[#eef4ea] px-4 py-3 text-[14px] leading-[1.55] text-[#2f4a37]" role="status">
+              <span className="pt-[1px] text-[16px] text-green" aria-hidden="true">✓</span>
+              <p>
+                <strong className="block text-ink">Уулзалтын цаг захиалагдлаа.</strong>
+                Та төлбөрөө баталгаажуулснаар уулзалтын цаг баталгаажина.
+                <span className="block pt-1 font-semibold text-ink">{booked}</span>
+              </p>
+            </div>
+          )}
+
+          {choose && (
+            <fieldset className="mt-3 mb-2 grid gap-2">
+              <legend className="pb-2 text-[13px] font-bold tracking-[.02em] text-ink">
+                Зөвлөгөөний төрлөө сонгоно уу
+                {!booked && <span className="block pt-[2px] text-[12px] font-normal tracking-normal text-muted">{choose}</span>}
+              </legend>
+              {CONSULT_IDS.map((id) => {
+                const p = getProduct(id);
+                if (!p) return null;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    className="grid cursor-pointer grid-cols-[1fr_auto] items-center gap-3 rounded-[10px] border border-line bg-[#fffef9] px-4 py-3 text-left hover:border-green focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green"
+                    onClick={() => pickConsult(id)}
+                  >
+                    <span>
+                      <span className="block text-[15px] font-[650] leading-[1.4] text-ink">{p.name}</span>
+                      <span className="block pt-[2px] text-[13px] leading-[1.5] text-muted">{p.meta}</span>
+                    </span>
+                    <span className="text-[15px] font-bold whitespace-nowrap text-ink tabular-nums">{money(p.price)}</span>
+                  </button>
+                );
+              })}
+            </fieldset>
+          )}
+
           <ul>
             {items.map((line, index) => {
               const p = getProduct(line.id)!;
@@ -241,7 +326,7 @@ export default function CartDrawer() {
                     <div className="inline-flex items-center rounded-full border border-line">
                       <QtyButton label={p.short + ': тоог хасах'} onClick={() => setQty(index, line.qty - 1)}>−</QtyButton>
                       <span className="min-w-[22px] text-center text-[14px] font-[650] text-ink tabular-nums" aria-label={'Тоо ширхэг ' + line.qty}>{line.qty}</span>
-                      <QtyButton label={p.short + ': тоог нэмэх'} disabled={line.qty >= p.max} onClick={() => setQty(index, line.qty + 1)}>+</QtyButton>
+                      <QtyButton label={p.short + ': тоог нэмэх'} disabled={line.qty >= maxQty(p, line.variant)} onClick={() => setQty(index, line.qty + 1)}>+</QtyButton>
                     </div>
                     <button
                       className="cursor-pointer border-0 bg-none p-0 text-[12px] text-muted underline underline-offset-3 hover:text-ink"
@@ -257,7 +342,7 @@ export default function CartDrawer() {
             })}
           </ul>
 
-          <div className="py-10 text-[15px] text-body" hidden={count > 0}>
+          <div className="py-10 text-[15px] text-body" hidden={count > 0 || !!choose}>
             <p>Сагс хоосон байна.</p>
             <p className="flex flex-wrap gap-2 pt-4 [&_a]:rounded-full [&_a]:border [&_a]:border-line [&_a]:px-[14px] [&_a]:py-[7px] [&_a]:text-[13px] [&_a]:font-semibold [&_a]:text-green [&_a:hover]:border-green">
               <a href="/delguur">Дэлгүүр</a>
