@@ -6,7 +6,7 @@
 //
 // Дон Норманы «үр дүнг хүлээн авах» алхмууд: алхмын зам бүгд ✓ (харьцуулах), шалгах үеийн
 // эргэлддэг дугуй (мэдрэх), баримт хэлбэрийн захиалга + хуулах товч (metaphor, feedback),
-// бараа бүрээр «Дараа нь юу болох вэ» (тайлбарлах).
+// бараа бүрээр «Имэйлээ шалгаарай» / «Дараа нь юу болох вэ» (тайлбарлах).
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { money } from '@/lib/catalog';
 import type { OrderStatus } from '@/app/api/order-status/route';
@@ -143,11 +143,11 @@ export default function OrderResult({ orderNo }: { orderNo: string }) {
 
       {success && afters.length > 0 && (
         <section className="rounded-[12px] bg-[rgb(143_174_139/.16)] px-5 py-4" aria-labelledby="after-title">
-          <h2 className="text-[15px] font-bold text-ink" id="after-title">Дараа нь юу болох вэ?</h2>
+          <h2 className="text-[15px] font-bold text-ink" id="after-title">{byEmail ? 'Имэйлээ шалгаарай:' : 'Дараа нь юу болох вэ?'}</h2>
           <ol className="mt-2 grid gap-2 text-[15px] leading-[1.55]">
             {afters.map((text) => <Step key={text}>{text}</Step>)}
-            {byEmail && <Step>Имэйлээ шалгаарай. Ирэхгүй бол «Spam» хавтсыг ч харна уу.</Step>}
-            <Step>Асуух зүйл гарвал <a className="font-semibold text-green underline underline-offset-3" href={'tel:+976' + PHONE}>{PHONE}</a> руу залгаарай.</Step>
+            {byEmail && <Step>Имэйлээ шалгаарай. Харагдахгүй байвал «Спам» хавтсыг шалгана уу.</Step>}
+            <Step>Асуух зүйл байвал <a className="font-semibold text-green underline underline-offset-3" href={'tel:+976' + PHONE}>8811 6562</a> дугаараар холбогдоорой.</Step>
           </ol>
         </section>
       )}
@@ -156,7 +156,7 @@ export default function OrderResult({ orderNo }: { orderNo: string }) {
         {(state === 'slow' || state === 'error') && <button className={BTN} type="button" onClick={restart}>Дахин шалгах</button>}
         {(state === 'cancelled' || state === 'expired') && <button className={BTN} type="button" onClick={open}>Сагсаа нээх</button>}
         {view.call && <a className={BTN_OUTLINE} href={'tel:+976' + PHONE}>{PHONE} руу залгах</a>}
-        <a className={success ? BTN : BTN_OUTLINE} href="/">Нүүр хуудас руу</a>
+        <a className={success ? BTN : BTN_OUTLINE} href="/">Нүүр хуудас руу буцах</a>
       </div>
     </div>
   );
