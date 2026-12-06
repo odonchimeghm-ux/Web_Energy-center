@@ -2,6 +2,7 @@
 import Reveal from '@/components/site/Reveal';
 import AddToCart from '@/components/cart/AddToCart';
 import SplitHeading from '@/components/site/SplitHeading';
+import { SpotLight } from '@/components/site/SpotCard';
 import { getCatalog } from '@/lib/products';
 import { S_ACCENT, S_EM, S_EYEBROW, S_SPEC, S_SPECS, S_TITLE } from './type';
 
@@ -12,7 +13,7 @@ export async function Book() {
   return (
     <Reveal
       id="book"
-      className="s-book wrap-1160 reveal-ease mt-[46px] grid scroll-mt-6 grid-cols-[580px_1fr] gap-x-[45px] overflow-hidden rounded-[22px] bg-white pr-[45px] max-[1180.98px]:grid-cols-[1fr_1fr] max-md:grid-cols-1 max-md:px-7 max-sm:px-5"
+      className="s-book spot-card wrap-1160 reveal-ease mt-[46px] grid scroll-mt-6 grid-cols-[580px_1fr] gap-x-[45px] overflow-hidden rounded-[22px] bg-white pr-[45px] max-[1180.98px]:grid-cols-[1fr_1fr] max-md:grid-cols-1 max-md:px-7 max-sm:px-5"
       aria-labelledby="s-book-title"
     >
       <figure className="m-0 flex flex-col items-center justify-center gap-4 py-14 max-md:pt-9 max-md:pb-7">
@@ -63,6 +64,8 @@ export async function Book() {
           </div>
         </div>
       </div>
+      {/* Хүрээний гэрэл (хулгана дагана) */}
+      <SpotLight />
     </Reveal>
   );
 }

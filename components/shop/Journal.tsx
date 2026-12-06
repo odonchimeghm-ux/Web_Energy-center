@@ -3,7 +3,7 @@
 import Contour from '@/components/site/Contour';
 import Reveal from '@/components/site/Reveal';
 import SplitHeading from '@/components/site/SplitHeading';
-import SpotCard from '@/components/site/SpotCard';
+import SpotCard, { SpotLight } from '@/components/site/SpotCard';
 import Gallery from './Gallery';
 import ZoomIcon from './ZoomIcon';
 import { S_ACCENT, S_EM, S_EYEBROW, S_SPEC, S_SPECS, S_TITLE, S_ZOOM_MARK } from './type';
@@ -39,7 +39,7 @@ const PAGES = [
 function Offer() {
   return (
     // Бэлгийн шошго, нөхцөл, товч, тайлбар нэг картад
-    <div className="s-offer relative mt-10 rounded-[14px] border border-[#e3dcc4] bg-[#fffcf3] px-6 pt-[34px] pb-[18px]">
+    <div className="s-offer spot-card relative mt-10 rounded-[14px] border border-[#e3dcc4] bg-[#fffcf3] px-6 pt-[34px] pb-[18px]">
       <p className="absolute -top-[18px] left-5 inline-flex min-h-9 items-center gap-[10px] rounded-full border border-[#dacda8] bg-[#fff9e8] px-4 text-[12px] font-semibold leading-[22.2px] tracking-[.04em] text-[#8a7440]">
         <img className="s-gift-icon h-[21px] w-[21px] flex-none" src="/assets/shop/icon-gift.svg" alt="" width={21} height={21} />
         ТАНД ӨГӨХ БЭЛЭГ
@@ -52,6 +52,7 @@ function Offer() {
       </div>
       <a className="s-btn mt-5 flex w-full" href="tel:88116562">Бэлгээ авах</a>
       <p className="mt-3 text-center text-[12px] leading-[21.6px] text-[#5e6f60]">Дэвтрээ хэрхэн авахыг бидэнтэй холбогдон тодруулаарай.</p>
+      <SpotLight />
     </div>
   );
 }

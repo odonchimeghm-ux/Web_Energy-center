@@ -153,6 +153,9 @@
   /* Хүрээний гэрэл (SpotCard): дээд хэсэг нь цагаан зурагтай тул туяаг зургийн
      доор биш дээр нь «multiply»-гаар холино — цагаан дэвсгэр бүдэг ногоовтор болно. */
   .s-inside-card { --spot-ring: #4d6a45; --spot-tint: #e2ebd8; }
+  /* Ном: цагаан карт, ногоон хүрээ. Бэлэг: цөцгий карт тул алтлаг хүрээ, туяа */
+  .s-book { --spot-ring: #4d6a45; --spot-tint: #edf2e7; }
+  .s-offer { --spot-ring: #a08850; --spot-tint: #f7eed3; }
   .s-inside-card .spot-card-glow { z-index: 2; mix-blend-mode: multiply; }
 
   /* Hover-т дээш гулсдаг тул transform-ийг энд (Tailwind-ийн translate биш) */
