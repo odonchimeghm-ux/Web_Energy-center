@@ -1,4 +1,5 @@
 import Button from '@/components/site/Button';
+import CalButton from './CalButton';
 import Contour from '@/components/site/Contour';
 import Reveal from '@/components/site/Reveal';
 import SplitHeading from '@/components/site/SplitHeading';
@@ -24,9 +25,10 @@ export default function Cta() {
         <div className="relative border-l border-[#718874] pl-10 max-md:border-t max-md:border-l-0 max-md:pt-7 max-md:pl-0" id="free-call">
           <h3 className="text-[18px] leading-[1.35] font-bold text-white">Эхлээд зөвлөгөөний явцтай танилцахыг хүсвэл</h3>
           <p className="pt-2.5 pb-5 text-[14px] leading-[25.2px] [&_strong]:text-white">«Таныг сонсъё» бол <strong>30 минутын үнэ төлбөргүй</strong> ганцаарчилсан онлайн уулзалт. Танд юу хэрэгтэй байгааг товч ярилцаж, зөвлөгөө хэрхэн явагддаг талаар асуултад тань хариулна. Цаашид зөвлөгөө авах эсэхийг та өөрөө шийднэ.</p>
-          <Button href="#" variant="outline" className="min-h-12 px-[18px] py-3 text-left font-semibold max-md:w-full max-md:justify-between">
+          {/* Дарахад cal.com-ын цаг захиалгын цонх нээгдэнэ */}
+          <CalButton className="min-h-12 px-[18px] py-3 text-left font-semibold max-md:w-full max-md:justify-between">
             «Таныг сонсъё» уулзалтын цаг товлох
-          </Button>
+          </CalButton>
         </div>
       </Reveal>
     </div>

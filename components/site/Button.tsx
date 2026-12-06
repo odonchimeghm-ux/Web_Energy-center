@@ -1,7 +1,7 @@
 // Огтолсон булантай товч (CSS нь globals.css .btn). Сум нь hover үед 4px баруун тийш.
-import type { ReactNode } from 'react';
+import type { AnchorHTMLAttributes, ReactNode } from 'react';
 
-type Props = {
+type Props = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href' | 'className' | 'children'> & {
   href: string;
   variant?: 'primary' | 'light' | 'outline';
   /** Сумны өнгө: цайвар дэвсгэр дээр "dark", бараан дээр "light" */
@@ -10,10 +10,11 @@ type Props = {
   children: ReactNode;
 };
 
-export default function Button({ href, variant = 'primary', arrow, className, children }: Props) {
+/** Бусад шинж (target, data-* г.м.) <a>-д шууд дамжина */
+export default function Button({ href, variant = 'primary', arrow, className, children, ...rest }: Props) {
   const icon = arrow ?? (variant === 'light' ? 'dark' : 'light');
   return (
-    <a className={`btn btn-${variant} ${className ?? ''}`} href={href}>
+    <a className={`btn btn-${variant} ${className ?? ''}`} href={href} {...rest}>
       {children}
       <img src={`/assets/icons/arrow-${icon}.svg`} alt="" width={14} height={14} />
     </a>
