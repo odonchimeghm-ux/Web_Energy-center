@@ -49,8 +49,9 @@ export async function POST(request: Request) {
   const back = returnPath((body as { return_path?: unknown } | undefined)?.return_path);
 
   // 1. Захиалгыг төлбөрөөс өмнө хадгална (төлөөгүй ч хэн юу захиалах гэснийг админ харна)
+  let shortNo: number | null = null;
   try {
-    await insertRow('shop_orders', {
+    const row = await insertRow<{ short_no?: unknown }>('shop_orders', {
       order_no: orderNo,
       items: order.lines.map((l) => ({ id: l.id, name: l.name, variant: l.variant, qty: l.qty, price: l.price })),
       amount: order.amount,
@@ -59,6 +60,7 @@ export async function POST(request: Request) {
       customer_email: order.customer.email,
       delivery_address: order.customer.address
     });
+    shortNo = Number.isInteger(row.short_no) ? (row.short_no as number) : null;
   } catch (err) {
     console.error('checkout db', err instanceof Error ? err.message : err);
     return json({ error: 'payment_unavailable' }, 502);
@@ -67,7 +69,13 @@ export async function POST(request: Request) {
   // 2. Byl checkout
   try {
     const checkout = await byl.createCheckout({
-      items: order.lines.map((l) => ({ name: lineTitle(l), unitAmount: l.price, quantity: l.qty, ref: l.id })),
+      // Byl-ийн хуудсанд тусдаа тайлбарын талбар байхгүй тул богино дугаарыг эхний барааны нэрийн өмнө харуулна
+      items: order.lines.map((l, i) => ({
+        name: (i === 0 && shortNo != null ? `№ ${shortNo} · ` : '') + lineTitle(l),
+        unitAmount: l.price,
+        quantity: l.qty,
+        ref: l.id
+      })),
       orderNo,
       customerEmail: order.customer.email || undefined,
       successUrl: origin + '/tolbor/amjilttai?order=' + orderNo,
