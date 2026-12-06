@@ -1,8 +1,10 @@
 // Сагс: бүх хуудсанд ажиллана. Агуулга нь localStorage-д хадгалагдаж, хуудас хооронд дамжина.
 // Төлбөр: /api/checkout (Byl checkout) → хөтөч byl.mn руу шилжинэ → төлсний дараа
-// /tolbor/amjilttai руу буцна, цуцалбал энэ хуудас руу (сагс хадгалагдсан хэвээр).
+// /tolbor/amjilttai руу буцна, цуцалбал энэ хуудас руу ?tolbor=tsutsalsan-тай буцаж сагс
+// автоматаар нээгдэн «Төлбөр цуцлагдлаа» гэж мэдэгдэнэ (сагс, мэдээлэл хадгалагдсан).
 // Byl тохируулагдаагүй эсвэл сервер байхгүй үед утас, имэйлээр захиалах сонголт гарна.
-// components/cart/CartDrawer.tsx-тэй ижил ажиллана.
+// components/cart/CartDrawer.tsx-тэй ижил ажиллана (алхмын зам, талбар бүрийн алдаа,
+// дүнтэй төлөх товч, цуцалсны мэдэгдэл — Дон Норманы зарчмаар).
 // JS ажиллахгүй үед сагсны товчнууд нуугдмал хэвээр, хуучин "утсаар захиалах" холбоосууд ажиллана.
 (function () {
   'use strict';
@@ -11,10 +13,20 @@
   if (!CATALOG || !window.HTMLDialogElement) return;
 
   var STORAGE_KEY = 'energy-cart-v1';
+  // Цуцлаад буцаж ирэхэд дахин бичүүлэхгүйн тулд (CartDrawer.tsx-тэй ижил түлхүүр)
+  var CUSTOMER_KEY = 'energy-cart-customer';
+  var CANCEL_PARAM = 'tolbor';
   var PHONE = '88116562';
   var EMAIL = 'Motakenergy@gmail.com';
-  var SUBMIT_LABEL = 'Төлбөр төлөх';
+  var FIELDS = ['name', 'phone', 'email', 'address'];
+  var STEPS = ['Сагс', 'Мэдээлэл', 'Төлбөр', 'Баталгаа'];
   var root = document.documentElement;
+
+  var ICON_CHECK = '<svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 7.5 5.5 10.5 11.5 3.5"/></svg>';
+  var ICON_ALERT = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.8v3.6M8 11.1v.1"/></svg>';
+  var ICON_OUT = '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg>';
+  var ICON_LOCK = '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>';
+  var SPINNER = '<svg class="cart-spinner" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity=".25" stroke-width="3"/><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
 
   function money(n) { return n.toLocaleString('en-US') + '₮'; }
   function el(tag, cls, text) {
@@ -79,6 +91,16 @@
   function announce(text) { live.textContent = ''; setTimeout(function () { live.textContent = text; }, 50); }
 
   /* ---------- Сагсны цонх ---------- */
+  // Талбар: шошго, оролт, алдаа (оролтын доор), тайлбар
+  function field(name, label, input, hint) {
+    return '<div class="cart-field" data-field="' + name + '">' +
+      '<label for="cart-' + name + '" data-label>' + label + '</label>' + input +
+      '<p class="cart-field-error" id="cart-' + name + '-error" hidden></p>' +
+      '<p class="cart-hint" id="cart-' + name + '-hint" data-hint>' + (hint || '') + '</p>' +
+    '</div>';
+  }
+  var REQ = ' <span aria-hidden="true">*</span>';
+
   var dialog = el('dialog', 'cart-drawer');
   dialog.id = 'cart-drawer';
   dialog.setAttribute('aria-labelledby', 'cart-title');
@@ -92,31 +114,41 @@
 
     '<div class="cart-view" data-view="cart">' +
       '<div class="cart-body">' +
+        '<ol class="cart-steps" aria-label="Захиалгын алхам">' +
+          STEPS.map(function (label) {
+            return '<li><span class="cart-step-dot" aria-hidden="true"></span><span class="cart-step-label">' + label + '<span class="sr-only"></span></span></li>';
+          }).join('') +
+        '</ol>' +
+        '<div class="cart-notice" role="status" hidden>' +
+          '<span aria-hidden="true">↩</span>' +
+          '<p><strong>Төлбөр цуцлагдлаа.</strong><span data-notice-text></span></p>' +
+        '</div>' +
         '<ul class="cart-items"></ul>' +
         '<div class="cart-empty">' +
           '<p>Сагс хоосон байна.</p>' +
           '<p class="cart-empty-links"><a href="delguur.html">Дэлгүүр</a><a href="surgalt.html">Сургалт</a><a href="uulzalt.html">Номтой терапи</a><a href="index.html#services">Зөвлөгөө</a></p>' +
         '</div>' +
         '<form class="cart-form" id="cart-form" novalidate>' +
-          '<p class="cart-form-title">Захиалагчийн мэдээлэл</p>' +
-          '<label class="cart-field"><span>Таны нэр <span aria-hidden="true">*</span></span>' +
-            '<input name="name" type="text" autocomplete="name" required></label>' +
-          '<label class="cart-field"><span>Утасны дугаар <span aria-hidden="true">*</span></span>' +
-            '<input name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="16" required>' +
-            '<small class="cart-hint">8 оронтой дугаар</small></label>' +
-          '<label class="cart-field"><span data-email-label>Имэйл (заавал биш)</span>' +
-            '<input name="email" type="email" autocomplete="email" maxlength="80">' +
-            '<small class="cart-hint" data-email-hint></small></label>' +
-          '<label class="cart-field" data-address-field hidden><span>Хүргэлтийн хаяг <span aria-hidden="true">*</span></span>' +
-            '<textarea name="address" rows="3" autocomplete="street-address" maxlength="300"></textarea>' +
-            '<small class="cart-hint">Дүүрэг, хороо, байр, орц, тоот. Номыг энэ хаягаар хүргэнэ.</small></label>' +
+          '<div><p class="cart-form-title">Захиалагчийн мэдээлэл</p>' +
+            '<p class="cart-hint"><span aria-hidden="true">*</span> тэмдэгтэй талбарыг заавал бөглөнө.</p></div>' +
+          field('name', 'Таны нэр' + REQ,
+            '<input id="cart-name" name="name" type="text" autocomplete="name" maxlength="60" required>') +
+          field('phone', 'Утасны дугаар' + REQ,
+            '<input id="cart-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="16" required>',
+            '8 оронтой дугаар') +
+          field('email', 'Имэйл (заавал биш)',
+            '<input id="cart-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="80">') +
+          field('address', 'Хүргэлтийн хаяг' + REQ,
+            '<textarea id="cart-address" name="address" rows="3" autocomplete="street-address" maxlength="300"></textarea>',
+            'Дүүрэг, хороо, байр, орц, тоот. Номыг энэ хаягаар хүргэнэ.') +
           '<p class="cart-error" role="alert" hidden></p>' +
         '</form>' +
       '</div>' +
       '<div class="cart-foot">' +
         '<p class="cart-total"><span>Нийт дүн</span><strong data-cart-total>0₮</strong></p>' +
-        '<button class="cart-btn" type="submit" form="cart-form" data-cart-submit>' + SUBMIT_LABEL + '</button>' +
-        '<p class="cart-fine">Byl-ийн аюулгүй төлбөрийн хуудас руу шилжиж, QPay-ээр төлнө.</p>' +
+        '<button class="cart-btn" type="submit" form="cart-form" data-cart-submit aria-describedby="cart-pay-note"></button>' +
+        '<p class="cart-fine cart-pay-note" id="cart-pay-note">' + ICON_LOCK +
+          '<span>Byl-ийн аюулгүй төлбөрийн хуудас нээгдэнэ. QPay-ээр төлсний дараа энэ сайт руу автоматаар буцна.</span></p>' +
       '</div>' +
     '</div>' +
 
@@ -140,10 +172,37 @@
   var form = $('.cart-form');
   var errorBox = $('.cart-error');
   var submitBtn = $('[data-cart-submit]');
+  var steps = $('.cart-steps');
+  var notice = $('.cart-notice');
   var views = dialog.querySelectorAll('.cart-view');
+
+  var busy = false;
+  var cancelled = false;
+  var tried = false; // илгээх оролдлого хийсэн эсэх (үүнээс хойш алдааг шууд харуулна)
+  var touched = {}; // бөглөөд гарсан талбарууд
 
   function showView(name) {
     views.forEach(function (v) { v.hidden = v.dataset.view !== name; });
+  }
+
+  /* Алхмын зам: current — одоогийн алхам (0–3), warn — асуудалтай (цуцалсан) */
+  function renderSteps(current, warn) {
+    steps.querySelectorAll('li').forEach(function (li, i) {
+      var done = i < current;
+      var active = i === current;
+      li.className = (done ? 'is-done' : active ? (warn ? 'is-active is-warn' : 'is-active') : '') + (i > 0 && i <= current ? ' is-reached' : '');
+      if (active) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+      li.querySelector('.cart-step-dot').innerHTML = done ? ICON_CHECK : active && warn ? '!' : String(i + 1);
+      li.querySelector('.sr-only').textContent = done ? ' — дууссан' : active ? ' — одоогийн алхам' : '';
+    });
+  }
+
+  function renderSubmit() {
+    submitBtn.disabled = busy;
+    submitBtn.innerHTML = busy
+      ? SPINNER + 'Төлбөрийн хуудас нээгдэж байна…'
+      : '<span class="cart-btn-amount">' + money(total()) + ' төлөх</span>' + ICON_OUT;
+    renderSteps(busy ? 2 : 1, cancelled);
   }
 
   function render() {
@@ -192,15 +251,22 @@
 
     empty.hidden = n > 0;
     form.hidden = n === 0;
+    steps.hidden = n === 0;
     $('.cart-foot').hidden = n === 0;
     $('[data-cart-total]').textContent = money(total());
 
+    // Сагсны агуулгаас хамаарах талбарууд
     var need = needs();
-    $('[data-address-field]').hidden = !need.address;
-    $('[data-email-label]').innerHTML = need.email ? 'Имэйл <span aria-hidden="true">*</span>' : 'Имэйл (заавал биш)';
-    $('[data-email-hint]').textContent = need.email
+    $('[data-field="address"]').hidden = !need.address;
+    $('[data-field="email"] [data-label]').innerHTML = need.email ? 'Имэйл' + REQ : 'Имэйл (заавал биш)';
+    $('[data-field="email"] [data-hint]').textContent = need.email
       ? 'Сургалт, уулзалт, зөвлөгөөний мэдээлэл, линкийг энэ хаягаар илгээнэ.'
       : 'Бичвэл төлбөрийн баримт имэйлээр ирнэ.';
+    $('[data-notice-text]').textContent = n > 0
+      ? 'Сагс, мэдээлэл тань хадгалагдсан тул доорх товчоор дахин төлж болно.'
+      : 'Сагс хоосон байна.';
+    renderSubmit();
+    renderErrors();
   }
 
   function open() {
@@ -213,12 +279,19 @@
   function close() { if (dialog.open) dialog.close(); }
   dialog.addEventListener('close', function () {
     root.classList.remove('cart-open');
+    setCancelled(false);
   });
   dialog.addEventListener('click', function (e) {
     if (e.target === dialog) close(); // ар талын бүрхүүл дээр дарахад
   });
   dialog.querySelectorAll('.cart-close, [data-close]').forEach(function (b) { b.addEventListener('click', close); });
   dialog.querySelectorAll('[data-back]').forEach(function (b) { b.addEventListener('click', function () { showView('cart'); }); });
+
+  function setCancelled(value) {
+    cancelled = value;
+    notice.hidden = !value;
+    renderSteps(busy ? 2 : 1, cancelled);
+  }
 
   /* ---------- Header-ийн сагсны товч ---------- */
   document.querySelectorAll('.cart-toggle').forEach(function (btn) {
@@ -263,38 +336,74 @@
     announce(CATALOG[id].short + ' сагсанд нэмэгдлээ. Сагсанд ' + count() + ' бараа байна.');
   });
 
-  /* ---------- Захиалга ба төлбөр ---------- */
-  var customer = null;
+  /* ---------- Захиалагчийн мэдээлэл ---------- */
+  function values() {
+    var data = new FormData(form);
+    var c = {};
+    FIELDS.forEach(function (f) { c[f] = String(data.get(f) || '').trim(); });
+    if (!needs().address) c.address = '';
+    return c;
+  }
 
-  function showError(text) {
+  // Талбар бүрийн алдаа — lib/customer.ts-ийн customerErrors-той ижил бичиг
+  function errorsOf(c) {
+    var need = needs();
+    var e = {};
+    if (!c.name) e.name = 'Нэрээ бичнэ үү.';
+    if (!c.phone) e.phone = 'Утасны дугаараа бичнэ үү.';
+    else if (!/^\+?[\d\s-]{8,16}$/.test(c.phone)) e.phone = 'Утасны дугаар 8 оронтой тоо байна.';
+    if (!c.email) {
+      if (need.email) e.email = 'Имэйлээ бичнэ үү — мэдээллийг энэ хаягаар илгээнэ.';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email)) e.email = 'Имэйл хаягаа зөв бичнэ үү (жишээ нь name@gmail.com).';
+    if (need.address) {
+      if (!c.address) e.address = 'Хүргэлтийн хаягаа бичнэ үү.';
+      else if (c.address.length < 8) e.address = 'Хаягаа дэлгэрэнгүй бичнэ үү: дүүрэг, хороо, байр, тоот.';
+    }
+    return e;
+  }
+
+  // Алдааг илгээх оролдлогын дараа, эсвэл бөглөөд гарсан талбарт л харуулна (хоосон талбарт эрт загнахгүй)
+  function renderErrors() {
+    var c = values();
+    var e = errorsOf(c);
+    FIELDS.forEach(function (f) {
+      var show = (tried || (touched[f] && c[f] !== '')) ? e[f] : '';
+      var input = form.elements[f];
+      var box = $('#cart-' + f + '-error');
+      box.innerHTML = show ? ICON_ALERT + '<span></span>' : '';
+      if (show) box.querySelector('span').textContent = show;
+      box.hidden = !show;
+      if (show) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
+      input.setAttribute('aria-describedby', (show ? 'cart-' + f + '-error ' : '') + 'cart-' + f + '-hint');
+    });
+    return e;
+  }
+
+  function showServerError(text) {
     errorBox.textContent = text;
     errorBox.hidden = !text;
   }
 
-  function readCustomer() {
-    var data = new FormData(form);
-    var need = needs();
-    var c = {
-      name: String(data.get('name') || '').trim(),
-      phone: String(data.get('phone') || '').trim(),
-      email: String(data.get('email') || '').trim(),
-      address: need.address ? String(data.get('address') || '').trim() : ''
-    };
-    // Алдааны бичиг lib/customer.ts-ийн customerErrors-той ижил
-    if (!c.name) return { error: 'Нэрээ бичнэ үү.', field: 'name' };
-    if (!c.phone) return { error: 'Утасны дугаараа бичнэ үү.', field: 'phone' };
-    if (!/^\+?[\d\s-]{8,16}$/.test(c.phone)) return { error: 'Утасны дугаар 8 оронтой тоо байна.', field: 'phone' };
-    if (!c.email) {
-      if (need.email) return { error: 'Имэйлээ бичнэ үү — мэдээллийг энэ хаягаар илгээнэ.', field: 'email' };
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email)) {
-      return { error: 'Имэйл хаягаа зөв бичнэ үү (жишээ нь name@gmail.com).', field: 'email' };
+  // Утас: зөвхөн тоо, +, зай, зураас бичигдэнэ (хязгаарлалт)
+  form.elements.phone.addEventListener('input', function () {
+    var v = this.value.replace(/[^\d+\s-]/g, '');
+    if (v !== this.value) this.value = v;
+  });
+  form.addEventListener('input', function () { showServerError(''); renderErrors(); });
+  FIELDS.forEach(function (f) {
+    form.elements[f].addEventListener('blur', function () { touched[f] = true; renderErrors(); });
+  });
+
+  // Өмнө бөглөсөн мэдээлэл (цуцлаад буцаж ирсэн г.м.)
+  try {
+    var saved = JSON.parse(sessionStorage.getItem(CUSTOMER_KEY) || 'null');
+    if (saved && typeof saved === 'object') {
+      FIELDS.forEach(function (f) { if (typeof saved[f] === 'string') form.elements[f].value = saved[f]; });
     }
-    if (need.address) {
-      if (!c.address) return { error: 'Хүргэлтийн хаягаа бичнэ үү.', field: 'address' };
-      if (c.address.length < 8) return { error: 'Хаягаа дэлгэрэнгүй бичнэ үү: дүүрэг, хороо, байр, тоот.', field: 'address' };
-    }
-    return c;
-  }
+  } catch (e) { /* хувийн горим */ }
+
+  /* ---------- Захиалга ба төлбөр ---------- */
+  var customer = null;
 
   function showOffline(title) {
     $('[data-offline-title]').textContent = title;
@@ -315,24 +424,27 @@
     showView('offline');
   }
 
-  // Утас: зөвхөн тоо, +, зай, зураас бичигдэнэ
-  form.elements.phone.addEventListener('input', function () {
-    var v = this.value.replace(/[^\d+\s-]/g, '');
-    if (v !== this.value) this.value = v;
-  });
+  function setBusy(value) {
+    busy = value;
+    renderSubmit();
+  }
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-    var c = readCustomer();
-    if (c.error) {
-      showError(c.error);
-      form.elements[c.field].focus();
+    tried = true;
+    setCancelled(false);
+    var errs = renderErrors();
+    var bad = FIELDS.filter(function (f) { return errs[f]; });
+    if (bad.length) {
+      announce(bad.length === 1 ? errs[bad[0]] : bad.length + ' талбарыг засна уу. ' + errs[bad[0]]);
+      form.elements[bad[0]].focus();
       return;
     }
-    showError('');
-    customer = c;
-    submitBtn.disabled = true;
-    submitBtn.textContent = 'Төлбөрийн хуудас руу шилжиж байна…';
+    customer = values();
+    try { sessionStorage.setItem(CUSTOMER_KEY, JSON.stringify(customer)); } catch (err) { /* хувийн горим */ }
+    showServerError('');
+    setBusy(true);
+    announce('Byl-ийн төлбөрийн хуудас нээгдэж байна.');
 
     fetch('/api/checkout', {
       method: 'POST',
@@ -346,26 +458,30 @@
     }).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (data) { return { status: res.status, data: data }; });
     }).then(function (r) {
-      // Byl-ийн төлбөрийн хуудас руу (товч «шилжиж байна…» төлөвтэй үлдэнэ)
+      // Byl-ийн төлбөрийн хуудас руу (товч «нээгдэж байна…» төлөвтэй үлдэнэ)
       if (r.status === 200 && typeof r.data.url === 'string') return location.assign(r.data.url);
-      resetSubmit();
-      if (r.status === 400 && r.data.message) return showError(r.data.message);
+      setBusy(false);
+      if (r.status === 400 && r.data.message) return showServerError(r.data.message);
       showOffline(r.status === 502 ? 'Төлбөрийн систем түр ажиллахгүй байна.' : 'Онлайн төлбөр одоогоор идэвхгүй байна.');
     }).catch(function () {
-      resetSubmit();
+      setBusy(false);
       showOffline('Онлайн төлбөр одоогоор идэвхгүй байна.');
     });
   });
 
-  function resetSubmit() {
-    submitBtn.disabled = false;
-    submitBtn.textContent = SUBMIT_LABEL;
-  }
-
   // Byl-ийн хуудаснаас «Буцах»-аар ирэхэд хөтөч хуудсыг санахаас сэргээж болно (bfcache)
   window.addEventListener('pageshow', function (e) {
-    if (e.persisted) resetSubmit();
+    if (e.persisted) setBusy(false);
   });
 
   render();
+
+  // Byl-ийн хуудаснаас «цуцлах»-аар буцаж ирэв: мэдэгдээд сагсыг нээнэ, хаягаас тэмдгийг арилгана
+  var url = new URL(location.href);
+  if (url.searchParams.get(CANCEL_PARAM) === 'tsutsalsan') {
+    url.searchParams.delete(CANCEL_PARAM);
+    history.replaceState(history.state, '', url.pathname + url.search + url.hash);
+    setCancelled(true);
+    open();
+  }
 })();
