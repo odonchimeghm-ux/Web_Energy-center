@@ -19,7 +19,7 @@
   var PHONE = '88116562';
   var EMAIL = 'Motakenergy@gmail.com';
   var FIELDS = ['name', 'phone', 'email', 'address'];
-  var STEPS = ['Сагс', 'Мэдээлэл', 'Төлбөр', 'Баталгаа'];
+  var STEPS = ['Сагс', 'Мэдээлэл', 'Төлбөр', 'Баталгаажилт'];
   var root = document.documentElement;
 
   var ICON_CHECK = '<svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 7.5 5.5 10.5 11.5 3.5"/></svg>';
