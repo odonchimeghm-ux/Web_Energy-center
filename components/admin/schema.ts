@@ -179,12 +179,13 @@ export const TABLES: Table[] = [
     note: 'Сагсаар Byl-ээр төлсөн захиалга. Шинэ мөрийг сервер үүсгэж, төлөгдөхөд Byl-ийн webhook «Төлөгдсөн» болгоно. Энд төлөв, захиалагчийн мэдээллийг засна.',
     pk: ['id'],
     order: [{ col: 'created_at', asc: false }],
-    list: ['order_no', 'customer_name', 'amount', 'status', 'created_at'],
+    list: ['short_no', 'customer_name', 'amount', 'status', 'created_at'],
     canInsert: false,
     canDelete: true,
     cols: [
       { name: 'id', label: 'ID', type: 'text', auto: true },
-      { name: 'order_no', label: 'Захиалгын дугаар', type: 'text', readonly: true, hint: 'Byl-д client_reference_id болж очдог.' },
+      { name: 'short_no', label: 'Захиалгын дугаар (№)', type: 'int', readonly: true, hint: 'Хэрэглэгчид харагддаг богино дугаар.' },
+      { name: 'order_no', label: 'Дотоод дугаар', type: 'text', readonly: true, hint: 'Төлбөрийн хуудасны хаяг, Byl-ийн client_reference_id. Хэрэглэгчид харагдахгүй.' },
       {
         name: 'status', label: 'Төлөв', type: 'enum',
         options: [

@@ -13,6 +13,8 @@ export type OrderStatus = 'paid' | 'verifying' | 'pending' | 'cancelled' | 'expi
 
 type Row = {
   order_no: string;
+  /** Хэрэглэгчид харагдах богино дугаар (№ 1001 …) */
+  short_no: number;
   status: 'pending' | 'paid' | 'cancelled' | 'expired';
   amount: number;
   items: { id?: string; name?: string; variant?: string; qty?: number }[];
@@ -28,7 +30,7 @@ export async function GET(request: Request) {
   let row: Row | undefined;
   try {
     [row] = await selectRows<Row>(
-      'shop_orders?select=order_no,status,amount,items,byl_checkout_id&order_no=eq.' + orderNo + '&limit=1'
+      'shop_orders?select=order_no,short_no,status,amount,items,byl_checkout_id&order_no=eq.' + orderNo + '&limit=1'
     );
   } catch (err) {
     console.error('order-status db', err instanceof Error ? err.message : err);
@@ -62,6 +64,7 @@ export async function GET(request: Request) {
 
   return json({
     status,
+    short_no: row.short_no,
     amount: row.amount,
     items: (Array.isArray(row.items) ? row.items : []).map((i) => ({
       // Каталогийн id: амжилттай хуудас «дараа нь юу болох»-ыг үүгээр харуулна

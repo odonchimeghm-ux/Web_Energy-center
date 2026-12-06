@@ -11,6 +11,7 @@ type Item = { id?: string; name?: string; variant?: string; qty?: number; price?
 type Promo = { code?: string; discount_amount?: string | number };
 type Order = {
   order_no: string;
+  short_no: number;
   items: Item[];
   amount: number;
   amount_paid: number | string | null;
@@ -60,13 +61,16 @@ export default function Orders() {
   const load = useCallback(async (f: Filter, q: string) => {
     let req = supabase()
       .from('shop_orders')
-      .select('order_no,items,amount,amount_paid,customer_name,customer_phone,customer_email,delivery_address,status,promo_codes,paid_at,created_at')
+      .select('order_no,short_no,items,amount,amount_paid,customer_name,customer_phone,customer_email,delivery_address,status,promo_codes,paid_at,created_at')
       .order('created_at', { ascending: false })
       .limit(LIMIT);
     if (f !== 'all') req = req.eq('status', f);
     // PostgREST-ийн or() шүүлтүүрийг эвдэх тэмдэгтүүдийг хасна
     const safe = q.replace(/[,()*%\\]/g, ' ').trim();
-    if (safe) req = req.or(`order_no.ilike.*${safe}*,customer_name.ilike.*${safe}*,customer_phone.ilike.*${safe}*,customer_email.ilike.*${safe}*,delivery_address.ilike.*${safe}*`);
+    // «1024» эсвэл «№ 1024» → богино дугаараар яг таарсныг ч олно
+    const no = safe.replace(/^№\s*/, '');
+    const byNo = /^\d{1,12}$/.test(no) ? `,short_no.eq.${no}` : '';
+    if (safe) req = req.or(`order_no.ilike.*${safe}*${byNo},customer_name.ilike.*${safe}*,customer_phone.ilike.*${safe}*,customer_email.ilike.*${safe}*,delivery_address.ilike.*${safe}*`);
     const { data, error } = await req;
     if (error) { setError('Захиалгуудыг ачаалж чадсангүй. Хуудсаа дахин ачаална уу.'); return; }
     setError('');
@@ -167,7 +171,7 @@ export default function Orders() {
               </ul>
 
               <p className="pt-3 text-[12px] text-muted">
-                № {o.order_no} · Үүсгэсэн {when(o.created_at)}
+                <span className="font-semibold text-ink">№ {o.short_no}</span> · Үүсгэсэн {when(o.created_at)}
                 {o.paid_at && <> · Төлсөн {when(o.paid_at)}</>}
                 {Array.isArray(o.promo_codes) && o.promo_codes.length > 0 && (
                   <> · Код: {o.promo_codes.map((p) => p.code).filter(Boolean).join(', ')}</>

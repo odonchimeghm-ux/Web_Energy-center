@@ -26,7 +26,7 @@ const BTN_OUTLINE = 'inline-flex min-h-[52px] cursor-pointer items-center justif
 export default function OrderResult({ orderNo }: { orderNo: string }) {
   const { clear, open, getProduct } = useCart();
   const [state, setState] = useState<State>(orderNo ? 'checking' : 'not_found');
-  const [order, setOrder] = useState<{ amount: number; items: Item[] } | null>(null);
+  const [order, setOrder] = useState<{ shortNo: number | null; amount: number; items: Item[] } | null>(null);
   const [copied, setCopied] = useState(false);
   const timer = useRef(0);
   const copyTimer = useRef(0);
@@ -40,7 +40,7 @@ export default function OrderResult({ orderNo }: { orderNo: string }) {
       .then(({ code, data }) => {
         if (code === 404) return setState('not_found');
         if (code !== 200) throw new Error(String(code));
-        setOrder({ amount: data.amount, items: data.items });
+        setOrder({ shortNo: Number.isInteger(data.short_no) ? data.short_no : null, amount: data.amount, items: data.items });
         const status = data.status as OrderStatus;
         if ((status === 'paid' || status === 'verifying') && !cleared.current) {
           cleared.current = true;
@@ -73,8 +73,10 @@ export default function OrderResult({ orderNo }: { orderNo: string }) {
     return () => { clearTimeout(timer.current); clearTimeout(copyTimer.current); };
   }, [orderNo, check]);
 
+  // Хэрэглэгчид богино дугаар (№ 1024) харагдана; урт order_no нь зөвхөн хаягт (нууц түлхүүр)
+  const shownNo = order?.shortNo != null ? String(order.shortNo) : orderNo;
   const copy = () => {
-    navigator.clipboard?.writeText(orderNo).then(() => {
+    navigator.clipboard?.writeText(shownNo).then(() => {
       setCopied(true);
       clearTimeout(copyTimer.current);
       copyTimer.current = window.setTimeout(() => setCopied(false), 2000);
@@ -111,7 +113,7 @@ export default function OrderResult({ orderNo }: { orderNo: string }) {
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-line pb-3">
             <p className="text-[13px] text-label">
               Захиалгын дугаар
-              <strong className="block font-mono text-[15px] tracking-[.04em] text-ink">{orderNo}</strong>
+              <strong className="block text-[22px] font-bold tracking-[.02em] text-ink tabular-nums">№ {shownNo}</strong>
             </p>
             <button
               className="inline-flex min-h-[36px] cursor-pointer items-center gap-[6px] rounded-full border border-line px-3 text-[13px] font-semibold text-green hover:border-green"
