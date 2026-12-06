@@ -9,6 +9,7 @@
 import { useEffect, type ComponentProps } from 'react';
 import Button from './Button';
 import { savePending } from '@/lib/consult-booking';
+import { FREE_BOOKED_EVENT } from './CalBookedNotice';
 
 /** Cal.com дээрх уулзалтын төрлүүд (link = cal.com/<link>, namespace = embed-ийн нэр) */
 export const CAL_EVENTS = {
@@ -50,15 +51,16 @@ function initCal(namespace: string, pay: boolean) {
   Cal.config = Cal.config || {};
   Cal.config.forwardQueryParams = true;
   Cal.ns[namespace]('ui', { hideEventTypeDetails: false, layout: 'month_view' });
-  if (!pay) return;
-  // Цаг захиалагдлаа → Cal-ийн цонхыг хааж, сагсны цонхоор төлбөр рүү
+  // Цаг захиалагдлаа → Cal-ийн цонхыг хаана. Төлбөртэй бол сагсны цонхоор төлбөр рүү,
+  // үнэ төлбөргүй («Таныг сонсъё») бол талархлын мэдэгдэл (CalBookedNotice)
   Cal.ns[namespace]('on', {
     action: 'bookingSuccessfulV2',
     callback: (e: CustomEvent<{ data?: { startTime?: string } }>) => {
       const start = e.detail?.data?.startTime;
       if (!start) return;
       closeCalModal(namespace);
-      savePending({ start, product: openedFor });
+      if (pay) savePending({ start, product: openedFor });
+      else window.dispatchEvent(new CustomEvent(FREE_BOOKED_EVENT, { detail: { start } }));
     }
   });
 }

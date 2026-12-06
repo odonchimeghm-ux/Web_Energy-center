@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Inter, Lora, Manrope } from 'next/font/google';
 import { CartProvider } from '@/components/cart/CartProvider';
 import CartDrawer from '@/components/cart/CartDrawer';
+import CalBookedNotice from '@/components/site/CalBookedNotice';
 import { getCatalogData } from '@/lib/products';
 import './globals.css';
 
@@ -53,6 +54,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <CartProvider data={catalogData}>
           {children}
           <CartDrawer />
+          <CalBookedNotice />
         </CartProvider>
       </body>
     </html>
