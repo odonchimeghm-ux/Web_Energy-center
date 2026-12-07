@@ -27,7 +27,7 @@ export function needsOf(catalog: Catalog, ids: unknown[]): Needs {
 /** Талбар бүрийн алдаа. Хоосон объект бол бүх мэдээлэл зөв. */
 export function customerErrors(c: Customer, needs: Needs): CustomerErrors {
   const e: CustomerErrors = {};
-  if (!c.name) e.name = 'Нэрээ бичнэ үү.';
+  if (!c.name) e.name = 'Овог нэрээ бичнэ үү.';
 
   if (!c.phone) e.phone = 'Утасны дугаараа бичнэ үү.';
   else if (!PHONE_RE.test(c.phone)) e.phone = 'Утасны дугаар 8 оронтой тоо байна.';

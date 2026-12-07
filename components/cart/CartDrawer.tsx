@@ -357,7 +357,7 @@ export default function CartDrawer() {
               <p className="text-[13px] font-bold tracking-[.02em] text-ink">Захиалагчийн мэдээлэл</p>
               <p className="pt-[2px] text-[12px] text-muted"><span aria-hidden="true">*</span> тэмдэгтэй талбарыг заавал бөглөнө.</p>
             </div>
-            <Field label="Таны нэр" required error={shown('name')}>
+            <Field label="Овог нэр" required error={shown('name')}>
               {(a) => <input {...a} className={INPUT} name="name" type="text" autoComplete="name" maxLength={NAME_MAX} value={values.name} onChange={change('name')} onBlur={blur('name')} />}
             </Field>
             <Field label="Утасны дугаар" required hint="8 оронтой дугаар" error={shown('phone')}>

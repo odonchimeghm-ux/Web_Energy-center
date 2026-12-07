@@ -134,7 +134,7 @@
         '<form class="cart-form" id="cart-form" novalidate>' +
           '<div><p class="cart-form-title">Захиалагчийн мэдээлэл</p>' +
             '<p class="cart-hint"><span aria-hidden="true">*</span> тэмдэгтэй талбарыг заавал бөглөнө.</p></div>' +
-          field('name', 'Таны нэр' + REQ,
+          field('name', 'Овог нэр' + REQ,
             '<input id="cart-name" name="name" type="text" autocomplete="name" maxlength="60" required>') +
           field('phone', 'Утасны дугаар' + REQ,
             '<input id="cart-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="16" required>',
@@ -352,7 +352,7 @@
   function errorsOf(c) {
     var need = needs();
     var e = {};
-    if (!c.name) e.name = 'Нэрээ бичнэ үү.';
+    if (!c.name) e.name = 'Овог нэрээ бичнэ үү.';
     if (!c.phone) e.phone = 'Утасны дугаараа бичнэ үү.';
     else if (!/^\+?[\d\s-]{8,16}$/.test(c.phone)) e.phone = 'Утасны дугаар 8 оронтой тоо байна.';
     if (!c.email) {
