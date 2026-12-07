@@ -1,11 +1,15 @@
 'use client';
 
-// Нүүр хуудасны hero-гийн нуман зураг: «Side Queue» давталттай хөдөлгөөн (side-queue-template.js).
-// Зүүн талын бүдэг шилэн баганад жижиг зургууд, ард нь том зураг 13 секундын давталтаар солигдоно.
+// Нүүр хуудасны hero-гийн нуман зураг: «Side Queue» хөдөлгөөн (side-queue-template.js).
+// Зүүн талын бүдэг шилэн баганад жижиг зургууд, ард нь том зураг.
+// Автоматаар солигдохгүй — хэрэглэгч өөрөө солино:
+// - Хулгана/хуруугаар чирэх (дээш эсвэл зүүн тийш → дараагийнх, эсрэгээр → өмнөх).
+//   Хуруугаар босоо чирвэл хуудас гүйлгэгдэнэ (touch-action: pan-y), хэвтээ чирвэл зураг солигдоно.
+// - Жижиг зураг дээр дарвал тэр зураг; том зураг дээр дарвал дараагийнх.
+// - Гар: фокустай үед ↑↓←→ сумаар.
+// Шилжилт нь загварын өөрийн хөдөлгөөн: t-г сонгосон зургийн «зогсолт» хүртэл урагш/хойш тоглуулна.
 // - Эхний зураг (<img>) шууд харагдана; бүх зураг ачаалагдмагц canvas түүний дээр гарна.
-// - «Хөдөлгөөн багасгах» тохиргоотой бол нэг хөдөлгөөнгүй кадр (t = 0.12).
-// - Хэсэг дэлгэцнээс гарахад, эсвэл tab нуугдахад зурахаа зогсооно (харагдах байдал өөрчлөгдөхгүй).
-// Хост давталт нь загварын өгсөн кодтой ижил: t = (t + min(dt, 0.05) / 13) % 1.
+// - «Хөдөлгөөн багасгах» тохиргоотой бол шилжилтгүй, шууд солигдоно.
 import { useEffect, useRef, useState } from 'react';
 import { TEMPLATE } from './side-queue-template';
 
@@ -23,11 +27,36 @@ export const HERO_SLIDES = [
 ];
 
 const DPR_CAP = 2;
-const LOOP_SECONDS = 13.0;
-const PARAMS = { cornerRadius: 6, padding: 6, shadowEnabled: false, thumbAspect: '3:4', bigScale: 115, bigDrift: 40, thumbSize: 100, containerOpacity: 40, containerBlur: 60, selectorPad: 5, selectorStroke: 2, dimAmount: 38, offsetX: -35, offsetY: 0, cycles: 1, delay: 0.33, direction: 'down', mediaFit: 'natural', cropAspect: '1:1', easing: 'custom', easeBezier: '0.86,0.14,0.14,0.86', backgroundType: 'color', background: 'rgba(0,0,0,0)' };
+const PARAMS = { cornerRadius: 6, padding: 6, shadowEnabled: false, thumbAspect: '3:4', bigScale: 115, bigDrift: 40, thumbSize: 75, containerOpacity: 40, containerBlur: 60, selectorPad: 5, selectorStroke: 2, dimAmount: 38, offsetX: -35, offsetY: 0, cycles: 1, delay: 0.33, direction: 'down', mediaFit: 'natural', cropAspect: '1:1', easing: 'custom', easeBezier: '0.86,0.14,0.14,0.86', backgroundType: 'color', background: 'rgba(0,0,0,0)' };
 const BACKGROUND = '#0c0b10';
 
-/** Картуудын АРД өнгө будна (destination-over) */
+// Загварын цагийн бүтэц (side-queue-template.js → stories.draw): нэг давталт = CYCLE секунд,
+// зураг бүрт step = CYCLE / n; эхлээд хөдөлгөөн, сүүлд нь HOLD секунд зогсолт.
+const CYCLE = 13.3;
+const HOLD = PARAMS.delay;
+/** Нэг алхмын шилжилт ердийн хурдаас хэд дахин хурдан (дарахад удаан санагдахгүй) */
+const BASE_SPEED = 1.6;
+/** Чирэлтийн нэг алхам (CSS px) */
+const DRAG_STEP = 56;
+
+/** k-р зургийн зогсолтын дунд (хөдөлгөөнгүй) байрлах t */
+const restT = (k: number, n: number) => k / n + HOLD / 2 / CYCLE;
+
+/** Жижиг зургийн баганын байршил — загварын тооцоотой ижил (логик нэгж, 1080 суурь) */
+function thumbAt(x: number, y: number, cssW: number, cssH: number, n: number) {
+  const u = Math.min(cssW, cssH) / 1080;
+  const W = cssW / u, H = cssH / u, lx = x / u, ly = y / u;
+  const base = PARAMS.thumbSize;
+  const thumbW = base, thumbH = (4 / 3) * base; // 3:4
+  const inset = (10 / 85) * base, gap = (14 / 85) * base;
+  const panelLen = 2 * inset + n * thumbH + (n - 1) * gap;
+  const pcx = W / 2 + (PARAMS.offsetX * W) / 100, pcy = H / 2;
+  if (Math.abs(lx - pcx) > thumbW / 2 + inset) return -1;
+  const first = pcy - panelLen / 2 + inset + thumbH / 2;
+  const i = Math.round((ly - first) / (thumbH + gap));
+  return i >= 0 && i < n ? i : -1;
+}
+
 function paintBehind(ctx: CanvasRenderingContext2D, color: string, w: number, h: number) {
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -51,6 +80,9 @@ export default function HeroSlides({ className = '' }: { className?: string }) {
   const box = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [ready, setReady] = useState(false);
+  const [current, setCurrent] = useState(0);
+  const [touched, setTouched] = useState(false); // зөвхөн хэрэглэгч сольсны дараа уншуулна
+  const n = HERO_SLIDES.length;
 
   useEffect(() => {
     const container = box.current;
@@ -60,10 +92,12 @@ export default function HeroSlides({ className = '' }: { className?: string }) {
     let alive = true;
     let raf = 0;
     let images: HTMLImageElement[] = [];
-    let t = 0.12; // урьдчилан харах шиг давталтын бага зэрэг дотроос эхэлнэ
-    let last = performance.now();
-    let visible = true;
+    let t = restT(0, n); // хязгааргүй тоо: загвар өөрөө давталтаар (mod 1) уншина
+    let target = t;
+    let last = 0;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const indexOf = (v: number) => ((Math.round((v - HOLD / 2 / CYCLE) * n) % n) + n) % n;
 
     const draw = () => {
       if (!images.length) return;
@@ -78,27 +112,75 @@ export default function HeroSlides({ className = '' }: { className?: string }) {
       canvas.height = Math.max(1, Math.round(container.clientHeight * dpr));
       draw();
     };
+    // t-г target руу загварын хөдөлгөөнөөр тоглуулна; хол байх тусам хурдан
     const tick = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      t = (t + dt / LOOP_SECONDS) % 1; // шугаман фаз, 1 → 0 үед тасралтгүй
+      const d = target - t;
+      const speed = Math.min(6, BASE_SPEED * Math.max(1, Math.abs(d) * n));
+      const stepT = (dt * speed) / CYCLE;
+      t = Math.abs(d) <= stepT ? target : t + Math.sign(d) * stepT;
       draw();
-      raf = requestAnimationFrame(tick);
+      raf = t === target ? 0 : requestAnimationFrame(tick);
     };
-    const start = () => {
-      if (still || raf || !images.length || !visible || document.hidden) return;
-      last = performance.now();
-      raf = requestAnimationFrame(tick);
+    const goTo = (newTarget: number) => {
+      target = newTarget;
+      setCurrent(indexOf(target));
+      setTouched(true);
+      if (still || !images.length) { t = target; draw(); return; }
+      if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
     };
-    const stop = () => { cancelAnimationFrame(raf); raf = 0; };
+    const step = (dir: 1 | -1) => goTo(target + dir / n);
+    // Дарсан жижиг зураг руу хамгийн ойр замаар
+    const jump = (i: number) => {
+      const r = restT(i, n);
+      goTo(r + Math.round(target - r));
+    };
+
+    // Чирэх / дарах
+    let drag: { id: number; x: number; y: number; ax: number; ay: number; moved: boolean } | null = null;
+    const onDown = (e: PointerEvent) => {
+      if (e.button !== 0 || !images.length) return;
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, ax: e.clientX, ay: e.clientY, moved: false };
+      canvas.setPointerCapture(e.pointerId);
+      canvas.style.cursor = 'grabbing';
+    };
+    const onMove = (e: PointerEvent) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.ax, dy = e.clientY - drag.ay;
+      if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 6) drag.moved = true;
+      // Давамгайлах тэнхлэгээр: дээш/зүүн → дараагийнх
+      const along = Math.abs(dy) >= Math.abs(dx) ? dy : dx;
+      if (Math.abs(along) >= DRAG_STEP) {
+        step(along < 0 ? 1 : -1);
+        drag.ax = e.clientX;
+        drag.ay = e.clientY;
+      }
+    };
+    const onUp = (e: PointerEvent) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const wasClick = !drag.moved;
+      drag = null;
+      canvas.style.cursor = '';
+      if (!wasClick || e.type === 'pointercancel') return;
+      const r = canvas.getBoundingClientRect();
+      const i = thumbAt(e.clientX - r.left, e.clientY - r.top, r.width, r.height, n);
+      if (i >= 0) jump(i);
+      else step(1);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+      else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+    };
+    canvas.addEventListener('pointerdown', onDown);
+    canvas.addEventListener('pointermove', onMove);
+    canvas.addEventListener('pointerup', onUp);
+    canvas.addEventListener('pointercancel', onUp);
+    container.addEventListener('keydown', onKey);
 
     resize();
     const ro = new ResizeObserver(resize);
     ro.observe(container);
-    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) start(); else stop(); });
-    io.observe(container);
-    const onVis = () => (document.hidden ? stop() : start());
-    document.addEventListener('visibilitychange', onVis);
 
     Promise.all(HERO_SLIDES.map((s) => loadImage(s.src)))
       .then((imgs) => {
@@ -106,21 +188,30 @@ export default function HeroSlides({ className = '' }: { className?: string }) {
         images = imgs;
         draw();
         setReady(true);
-        start();
       })
       .catch(() => { /* зураг ачаалагдахгүй бол эхний зураг хэвээр харагдана */ });
 
     return () => {
       alive = false;
-      stop();
+      cancelAnimationFrame(raf);
       ro.disconnect();
-      io.disconnect();
-      document.removeEventListener('visibilitychange', onVis);
+      canvas.removeEventListener('pointerdown', onDown);
+      canvas.removeEventListener('pointermove', onMove);
+      canvas.removeEventListener('pointerup', onUp);
+      canvas.removeEventListener('pointercancel', onUp);
+      container.removeEventListener('keydown', onKey);
     };
-  }, []);
+  }, [n]);
 
   return (
-    <div ref={box} className={`relative ${className}`}>
+    <div
+      ref={box}
+      className={`relative outline-offset-4 focus-visible:outline-2 focus-visible:outline-green ${className}`}
+      role="group"
+      aria-roledescription="зургийн цомог"
+      aria-label="Зургууд: сумаар, чирж эсвэл жижиг зураг дээр дарж солино"
+      tabIndex={ready ? 0 : -1}
+    >
       <img
         className="h-full w-full object-cover"
         src={HERO_SLIDES[0].src}
@@ -130,10 +221,13 @@ export default function HeroSlides({ className = '' }: { className?: string }) {
       />
       <canvas
         ref={canvasRef}
-        className={`absolute inset-0 h-full w-full transition-opacity duration-500 motion-reduce:transition-none ${ready ? 'opacity-100' : 'opacity-0'}`}
+        className={`absolute inset-0 h-full w-full cursor-grab touch-pan-y select-none transition-opacity duration-500 motion-reduce:transition-none ${ready ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
         role="img"
-        aria-label={`Ээлжлэн солигдох зургууд: ${HERO_SLIDES.map((s) => s.alt).join('; ')}`}
+        aria-label={HERO_SLIDES[current].alt}
       />
+      <span className="sr-only" aria-live="polite">
+        {touched ? `Зураг ${current + 1}/${n}: ${HERO_SLIDES[current].alt}` : ''}
+      </span>
     </div>
   );
 }
