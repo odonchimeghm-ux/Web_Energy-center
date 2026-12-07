@@ -4,6 +4,7 @@ import Contour from '@/components/site/Contour';
 import Eyebrow from '@/components/site/Eyebrow';
 import SplitHeading from '@/components/site/SplitHeading';
 import { StackLayer } from '@/components/site/Stack';
+import HeroSlides from './HeroSlides';
 
 export default function Hero() {
   return (
@@ -34,9 +35,8 @@ export default function Hero() {
           <hr className="mt-11 max-w-[480px] border-0 border-t border-line max-md:mt-9" />
         </div>
 
-        <div className="h-[460px] overflow-hidden rounded-[180px_180px_12px_12px] bg-surface-hero max-md:aspect-[543/460] max-md:h-auto max-md:w-full max-md:max-w-[543px]">
-          <img className="h-full w-full object-cover object-[50%_30%]" src="/assets/images/hero-room.jpg" alt="Хоёр түшлэгтэй сандал, ногоон ургамал, зөөлөн гэрэлтэй тав тухтай зөвлөгөөний өрөө" width={1024} height={1536} />
-        </div>
+        {/* Нуман хүрээнд ээлжлэн солигдох зургууд («Side Queue» хөдөлгөөн) */}
+        <HeroSlides className="h-[460px] overflow-hidden rounded-[180px_180px_12px_12px] bg-surface-hero max-md:aspect-[543/460] max-md:h-auto max-md:w-full max-md:max-w-[543px]" />
       </section>
     </StackLayer>
   );
