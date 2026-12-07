@@ -5,7 +5,10 @@ import { ADDRESS_MAX, EMAIL_MAX, FIELD_ORDER, NAME_MAX, PHONE_MAX, customerError
 
 export type OrderLine = { id: string; name: string; short: string; variant: string; qty: number; price: number };
 export type { Customer };
-export type Order = { lines: OrderLine[]; amount: number; customer: Customer };
+/** note: захиалагчийн тэмдэглэл (бүлгийн уулзалтын «Сонирхож буй сэдэв» г.м.), 200 тэмдэгт хүртэл */
+export type Order = { lines: OrderLine[]; amount: number; customer: Customer; note: string };
+
+export const NOTE_MAX = 200;
 
 function clean(value: unknown, max: number) {
   return String(value == null ? '' : value)
@@ -17,7 +20,7 @@ function clean(value: unknown, max: number) {
 
 /** Буруу өгөгдөлд { error } буцаана, зөв бол захиалга. catalog: lib/products.ts-ийн getCatalog() */
 export function buildOrder(body: unknown, catalog: Catalog): Order | { error: string } {
-  const b = (body ?? {}) as { items?: unknown; customer?: Record<string, unknown> };
+  const b = (body ?? {}) as { items?: unknown; customer?: Record<string, unknown>; note?: unknown };
   if (!Array.isArray(b.items) || !b.items.length) return { error: 'Сагс хоосон байна.' };
   if (b.items.length > 20) return { error: 'Сагсанд хэт олон мөр байна.' };
 
@@ -62,7 +65,7 @@ export function buildOrder(body: unknown, catalog: Catalog): Order | { error: st
     amount += fee;
   }
 
-  return { lines, amount, customer };
+  return { lines, amount, customer, note: clean(b.note, NOTE_MAX) };
 }
 
 /** Byl-ийн төлбөрийн хуудас, баримтад харагдах барааны нэр: уулзалтын огноо нэрэнд орно */

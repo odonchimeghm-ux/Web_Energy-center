@@ -19,6 +19,7 @@ type Order = {
   customer_phone: string;
   customer_email: string;
   delivery_address: string;
+  note: string;
   status: 'pending' | 'paid' | 'cancelled' | 'expired';
   promo_codes: Promo[];
   paid_at: string | null;
@@ -63,7 +64,7 @@ export default function Orders() {
   const load = useCallback(async (f: Filter, q: string) => {
     let req = supabase()
       .from('shop_orders')
-      .select('order_no,short_no,items,amount,amount_paid,customer_name,customer_phone,customer_email,delivery_address,status,promo_codes,paid_at,created_at')
+      .select('order_no,short_no,items,amount,amount_paid,customer_name,customer_phone,customer_email,delivery_address,note,status,promo_codes,paid_at,created_at')
       .order('created_at', { ascending: false })
       .limit(LIMIT);
     if (f !== 'all') req = req.eq('status', f);
@@ -149,6 +150,7 @@ export default function Orders() {
                     <a className="underline-offset-3 hover:underline" href={'tel:' + o.customer_phone.replace(/[^\d+]/g, '')}>{o.customer_phone}</a>
                     {o.customer_email && <> · <a className="break-all underline-offset-3 hover:underline" href={'mailto:' + o.customer_email}>{o.customer_email}</a></>}
                   </p>
+                  {o.note && <p className="pt-1 text-[14px] text-body">{o.note}</p>}
                   {o.delivery_address && (
                     <p className="pt-1 text-[14px] text-body"><span className="font-semibold text-ink">Хүргэлтийн хаяг:</span> {o.delivery_address}</p>
                   )}

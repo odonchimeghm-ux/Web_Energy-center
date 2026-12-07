@@ -8,6 +8,8 @@ import { json, methodNotAllowed } from '@/lib/api';
 import * as byl from '@/lib/byl';
 import { buildOrder, lineTitle } from '@/lib/order';
 import { getCatalog } from '@/lib/products';
+import { MEETING_CAPACITY } from '@/lib/catalog';
+import { meetingSeatsTaken } from '@/lib/meeting-seats';
 import { hasServiceKey, insertRow, updateRows } from '@/lib/supabase-admin';
 
 export const dynamic = 'force-dynamic';
@@ -18,12 +20,13 @@ function returnPath(value: unknown) {
 }
 
 /** Цуцлахад буцах хаягт ?tolbor=tsutsalsan нэмнэ (#hash-ийн өмнө). Сагс (CartDrawer, cart.js)
- *  үүнийг хараад сагсыг нээж «Төлбөр цуцлагдлаа, сагс хадгалагдсан» гэж мэдэгдэнэ. */
-function withCancelFlag(path: string) {
+ *  үүнийг хараад сагсыг нээж «Төлбөр цуцлагдлаа, сагс хадгалагдсан» гэж мэдэгдэнэ.
+ *  Бүлгийн уулзалтын маягт сагсгүй шууд төлдөг тул ?burtgel=tsutsalsan (маягт өөрөө мэдэгдэнэ). */
+function withCancelFlag(path: string, param = 'tolbor') {
   const [beforeHash, ...hashParts] = path.split('#');
   const [pathname, query = ''] = beforeHash.split('?');
   const params = new URLSearchParams(query);
-  params.set('tolbor', 'tsutsalsan');
+  params.set(param, 'tsutsalsan');
   return pathname + '?' + params.toString() + (hashParts.length ? '#' + hashParts.join('#') : '');
 }
 
@@ -45,11 +48,26 @@ export async function POST(request: Request) {
   const order = buildOrder(body, await getCatalog());
   if ('error' in order) return json({ error: 'invalid_order', message: order.error }, 400);
   const free = order.amount === 0;
+
+  // Бүлгийн уулзалт: нэг уулзалтад MEETING_CAPACITY хүртэл (төлөгдсөн бүртгэлээр). Тоолж чадахгүй бол саатуулахгүй.
+  const meetingLines = order.lines.filter((l) => l.id === 'meeting');
+  if (meetingLines.length) {
+    try {
+      const taken = await meetingSeatsTaken();
+      if (meetingLines.some((l) => (taken[l.variant] ?? 0) + l.qty > MEETING_CAPACITY)) {
+        return json({ error: 'meeting_full', message: 'Энэ уулзалтын бүртгэл дүүрсэн байна. Өөр огноо сонгоно уу.' }, 400);
+      }
+    } catch (err) {
+      console.error('checkout seats', err instanceof Error ? err.message : err);
+    }
+  }
   if (!free && !byl.isConfigured()) return json({ error: 'not_configured' }, 503);
 
   const orderNo = 'EC' + Date.now().toString(36).toUpperCase() + randomBytes(3).toString('hex').toUpperCase();
   const origin = siteOrigin(request);
-  const back = returnPath((body as { return_path?: unknown } | undefined)?.return_path);
+  const b = (body ?? {}) as { return_path?: unknown; cancel_param?: unknown };
+  const back = returnPath(b.return_path);
+  const cancelParam = b.cancel_param === 'burtgel' ? 'burtgel' : 'tolbor';
 
   // 1. Захиалгыг төлбөрөөс өмнө хадгална (төлөөгүй ч хэн юу захиалах гэснийг админ харна)
   let shortNo: number | null = null;
@@ -62,6 +80,7 @@ export async function POST(request: Request) {
       customer_phone: order.customer.phone,
       customer_email: order.customer.email,
       delivery_address: order.customer.address,
+      note: order.note,
       // Үнэгүй бэлэг: төлөх зүйлгүй тул шууд хүлээн авсан (админд «Бэлэг» гэж харагдана)
       ...(free ? { status: 'paid', amount_paid: 0, paid_at: new Date().toISOString() } : {})
     });
@@ -86,7 +105,7 @@ export async function POST(request: Request) {
       orderNo,
       customerEmail: order.customer.email || undefined,
       successUrl: origin + '/tolbor/amjilttai?order=' + orderNo,
-      cancelUrl: origin + withCancelFlag(back)
+      cancelUrl: origin + withCancelFlag(back, cancelParam)
     });
 
     // checkout ID-г хадгална. Амжилтгүй байсан ч webhook захиалгын дугаараар олно.

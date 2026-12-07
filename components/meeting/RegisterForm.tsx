@@ -1,18 +1,30 @@
 'use client';
 
-// Бүртгэлийн маягт. Сервергүй тул бөглөсөн мэдээллийг имэйлийн програмаар илгээнэ.
+// Бүлгийн уулзалтын бүртгэл: бөглөөд «Уулзалтад бүртгүүлэх» дарахад сагсгүйгээр шууд Byl-ийн
+// төлбөрийн хуудас руу шилжинэ (/api/checkout, id: 'meeting', сонгосон огноо = variant).
+// Төлсний дараа /tolbor/amjilttai, цуцалбал энэ хуудас руу ?burtgel=tsutsalsan-тай буцаж маягт
+// бөглөсөн мэдээллээ хадгалсан байдлаар «Төлбөр цуцлагдлаа» гэж мэдэгдэнэ.
+// Нэг уулзалтад MEETING_CAPACITY хүртэл: дүүрсэн огноо «Дүүрсэн» (/api/meeting-seats), сервер ч татгалзана.
 // Огноо, сэдэв нь MeetingContext-оос (номын цонх, hero-гийн холбоос өөрчилж болно).
-import { useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { Spinner } from '@/components/cart/CheckoutSteps';
+import { MEETING_CAPACITY } from '@/lib/catalog';
+import { EMAIL_MAX, NAME_MAX, PHONE_MAX, customerErrors, type CustomerErrors } from '@/lib/customer';
 import { useMeeting } from './MeetingContext';
 import { M_BR, M_EYEBROW, TOPICS } from './type';
-
-const phoneRe = /^(\+?976)?[\s-]?\d{4}[\s-]?\d{4}$/;
-const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const LABEL = 'block text-[14px] leading-[24.5px] text-[#244a3b]';
 const ERROR = 'mt-[6px] text-[13px] leading-5 text-[#a04f36]';
 
-type Key = 'name' | 'contact' | 'consent';
+/** Сагсны цонхтой хуваалцна: нэг удаа бөглөсөн овог нэр, утас, имэйл дахин бөглөгдөнө */
+const CUSTOMER_KEY = 'energy-cart-customer';
+/** Цуцлаад буцахад огноо, сэдвийг сэргээнэ */
+const FORM_KEY = 'energy-meeting-form';
+const CANCEL_PARAM = 'burtgel';
+const NEEDS = { email: true, address: false };
+
+type Key = 'name' | 'phone' | 'email' | 'consent';
+const ORDER: Key[] = ['name', 'phone', 'email', 'consent'];
 
 function Field({ first, done, children }: { first?: boolean; done: boolean; children: ReactNode }) {
   return (
@@ -26,56 +38,122 @@ function Req() {
   return <span className="text-[#a78d62]" aria-hidden="true">*</span>;
 }
 
+function read<T>(key: string): Partial<T> {
+  try { return JSON.parse(sessionStorage.getItem(key) || 'null') ?? {}; } catch { return {}; }
+}
+
 export default function RegisterForm() {
   const { dates, date, setDate, topic, setTopic } = useMeeting();
   const [name, setName] = useState('');
-  const [contact, setContact] = useState('');
+  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
   const [consent, setConsent] = useState(false);
-  const [errors, setErrors] = useState<Record<Key, boolean>>({ name: false, contact: false, consent: false });
-  const [status, setStatus] = useState('');
+  const [tried, setTried] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState<{ text: string; error?: boolean } | null>(null);
+  const [taken, setTaken] = useState<Record<string, number>>({});
   const refs = {
     name: useRef<HTMLInputElement>(null),
-    contact: useRef<HTMLInputElement>(null),
+    phone: useRef<HTMLInputElement>(null),
+    email: useRef<HTMLInputElement>(null),
     consent: useRef<HTMLInputElement>(null)
   };
 
-  const ok: Record<Key, boolean> = {
-    name: name.trim().length > 0,
-    contact: phoneRe.test(contact.trim()) || emailRe.test(contact.trim()),
-    consent
+  const customer = { name: name.trim(), phone: phone.trim(), email: email.trim(), address: '' };
+  const fieldErrors: CustomerErrors = customerErrors(customer, NEEDS);
+  const errors: Partial<Record<Key, string>> = {
+    ...fieldErrors,
+    consent: consent ? undefined : 'Бүртгүүлэхийн тулд зөвшөөрлөө тэмдэглэнэ үү.'
   };
-  const incomplete = !name.trim() || !contact.trim() || !consent;
+  const shown = (k: Key) => (tried ? errors[k] : undefined);
+  const full = (d: string) => (taken[d] ?? 0) >= MEETING_CAPACITY;
+  const incomplete = ORDER.some((k) => errors[k]) || full(date);
 
-  // Алдаа харагдаж байсан талбарыг засахад алдааг арилгана
-  const clearIfOk = (key: Key, valid: boolean) => {
-    if (valid && errors[key]) setErrors((e) => ({ ...e, [key]: false }));
-  };
+  const loadSeats = useCallback(() => {
+    fetch('/api/meeting-seats', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((d) => { if (d && typeof d.taken === 'object') setTaken(d.taken); })
+      .catch(() => { /* тоолж чадахгүй бол сервер шалгана */ });
+  }, []);
 
-  const errProps = (key: Key) =>
-    errors[key] ? { 'aria-invalid': true as const, 'aria-describedby': `m-${key}-error` } : {};
+  // Өмнө бөглөсөн мэдээлэл, цуцлаад буцаж ирсэн бол мэдэгдэл; суудлын тоо
+  useEffect(() => {
+    const c = read<{ name: string; phone: string; email: string }>(CUSTOMER_KEY);
+    if (c.name) setName(c.name);
+    if (c.phone) setPhone(c.phone);
+    if (c.email) setEmail(c.email);
+    const url = new URL(window.location.href);
+    if (url.searchParams.get(CANCEL_PARAM) === 'tsutsalsan') {
+      url.searchParams.delete(CANCEL_PARAM);
+      window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+      const f = read<{ date: string; topic: string }>(FORM_KEY);
+      if (f.date && dates.includes(f.date)) setDate(f.date);
+      if (f.topic) setTopic(f.topic);
+      setConsent(true);
+      setStatus({ text: 'Төлбөр цуцлагдлаа. Мэдээлэл тань хадгалагдсан тул доорх товчоор дахин бүртгүүлж болно.', error: true });
+    }
+    loadSeats();
+    // Byl-ийн хуудаснаас «буцах»-аар ирэхэд товчийг сэргээнэ
+    const onShow = (e: PageTransitionEvent) => { if (e.persisted) setBusy(false); };
+    window.addEventListener('pageshow', onShow);
+    return () => window.removeEventListener('pageshow', onShow);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
-    const next = { name: !ok.name, contact: !ok.contact, consent: !ok.consent };
-    setErrors(next);
-    const firstBad = (['name', 'contact', 'consent'] as Key[]).find((k) => next[k]);
+    if (busy) return;
+    setTried(true);
+    const firstBad = ORDER.find((k) => errors[k]);
     if (firstBad) {
-      setStatus('');
+      setStatus(null);
       refs[firstBad].current?.focus();
       return;
     }
-    const body = [
-      'Оролцох уулзалт: ' + date,
-      'Нэр: ' + name.trim(),
-      'Утас / имэйл: ' + contact.trim(),
-      'Сонирхож буй сэдэв: ' + topic
-    ].join('\n');
-    window.location.href =
-      'mailto:Motakenergy@gmail.com' +
-      '?subject=' + encodeURIComponent('Бүлгийн уулзалтын бүртгэл — ' + date) +
-      '&body=' + encodeURIComponent(body);
-    setStatus('Имэйл програм тань бэлэн захидалтай нээгдэнэ. Түүнийг илгээснээр бүртгэл бидэнд хүрнэ. Нээгдэхгүй бол +976 8811 6562 дугаарт залгаарай.');
+    if (full(date)) {
+      setStatus({ text: 'Энэ уулзалтын бүртгэл дүүрсэн байна. Өөр огноо сонгоно уу.', error: true });
+      return;
+    }
+    try {
+      sessionStorage.setItem(CUSTOMER_KEY, JSON.stringify(customer));
+      sessionStorage.setItem(FORM_KEY, JSON.stringify({ date, topic }));
+    } catch { /* хувийн горим */ }
+    setStatus({ text: 'Byl-ийн төлбөрийн хуудас нээгдэж байна.' });
+    setBusy(true);
+
+    fetch('/api/checkout', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        items: [{ id: 'meeting', variant: date, qty: 1 }],
+        customer,
+        note: 'Сонирхож буй сэдэв: ' + topic,
+        // Цуцалбал энэ маягт руу буцна
+        return_path: window.location.pathname + '#register',
+        cancel_param: CANCEL_PARAM
+      })
+    })
+      .then((res) => res.json().catch(() => ({})).then((data) => ({ status: res.status, data })))
+      .then((r) => {
+        if (r.status === 200 && typeof r.data.url === 'string') {
+          window.location.assign(r.data.url);
+          return;
+        }
+        setBusy(false);
+        if (r.status === 400 && r.data.message) {
+          if (r.data.error === 'meeting_full') loadSeats();
+          setStatus({ text: r.data.message, error: true });
+          return;
+        }
+        setStatus({ text: 'Онлайн төлбөр одоогоор идэвхгүй байна. +976 8811 6562 дугаарт залгаарай.', error: true });
+      })
+      .catch(() => {
+        setBusy(false);
+        setStatus({ text: 'Онлайн төлбөр одоогоор идэвхгүй байна. +976 8811 6562 дугаарт залгаарай.', error: true });
+      });
   };
+
+  const errProps = (k: Key) => (shown(k) ? { 'aria-invalid': true as const, 'aria-describedby': `m-${k}-error` } : {});
 
   return (
     <form
@@ -89,51 +167,72 @@ export default function RegisterForm() {
     >
       <p className={M_EYEBROW}>БҮЛГИЙН УУЛЗАЛТЫН БҮРТГЭЛ</p>
 
-      <Field first done={!!date}>
+      <Field first done={!!date && !full(date)}>
         <label className={LABEL} htmlFor="m-date">Оролцох уулзалт <Req /></label>
-        <select id="m-date" name="date" required aria-describedby="m-date-hint" value={date} onChange={(e) => setDate(e.target.value)}>
-          {dates.map((d) => <option key={d}>{d}</option>)}
+        <select id="m-date" name="date" required aria-describedby="m-date-hint" value={date} onChange={(e) => { setDate(e.target.value); setStatus(null); }}>
+          {dates.map((d) => (
+            <option key={d} value={d} disabled={full(d) && d !== date}>{full(d) ? `${d} — Дүүрсэн` : d}</option>
+          ))}
         </select>
         <p className="mt-[6px] text-[14px] leading-[23.8px] text-[#566658]" id="m-date-hint">
-          Бүртгүүлэх боломжтой 8 суудал байна. Нэг бүлэг 6–8 хүнтэй.
+          {full(date) ? 'Энэ уулзалтын бүртгэл дүүрсэн байна. Өөр огноо сонгоно уу.' : `Бүртгүүлэх боломжтой ${MEETING_CAPACITY} суудал байна.`}
         </p>
       </Field>
 
-      <Field done={ok.name}>
-        <label className={LABEL} htmlFor="m-name">Таны нэр <Req /></label>
+      <Field done={!errors.name}>
+        <label className={LABEL} htmlFor="m-name">Овог нэр <Req /></label>
         <input
           ref={refs.name}
           id="m-name"
           name="name"
           type="text"
-          placeholder="Нэрээ бичнэ үү"
+          placeholder="Овог нэрээ бичнэ үү"
           autoComplete="name"
+          maxLength={NAME_MAX}
           required
           value={name}
-          onChange={(e) => { setName(e.target.value); clearIfOk('name', e.target.value.trim().length > 0); }}
+          onChange={(e) => setName(e.target.value)}
           {...errProps('name')}
         />
-        <p className={ERROR} id="m-name-error" hidden={!errors.name}>Нэрээ бичнэ үү.</p>
+        <p className={ERROR} id="m-name-error" hidden={!shown('name')}>{shown('name')}</p>
       </Field>
 
-      <Field done={ok.contact}>
-        <label className={LABEL} htmlFor="m-contact">Утас эсвэл имэйл <Req /></label>
+      <Field done={!errors.phone}>
+        <label className={LABEL} htmlFor="m-phone">Утасны дугаар <Req /></label>
         <input
-          ref={refs.contact}
-          id="m-contact"
-          name="contact"
-          type="text"
-          placeholder="88116562 эсвэл name@email.com"
+          ref={refs.phone}
+          id="m-phone"
+          name="phone"
+          type="tel"
+          inputMode="tel"
+          placeholder="88116562"
+          autoComplete="tel"
+          maxLength={PHONE_MAX}
           required
-          value={contact}
-          onChange={(e) => {
-            const v = e.target.value.trim();
-            setContact(e.target.value);
-            clearIfOk('contact', phoneRe.test(v) || emailRe.test(v));
-          }}
-          {...errProps('contact')}
+          value={phone}
+          onChange={(e) => setPhone(e.target.value)}
+          {...errProps('phone')}
         />
-        <p className={ERROR} id="m-contact-error" hidden={!errors.contact}>Утасны дугаар эсвэл имэйл хаягаа зөв бичнэ үү.</p>
+        <p className={ERROR} id="m-phone-error" hidden={!shown('phone')}>{shown('phone')}</p>
+      </Field>
+
+      <Field done={!errors.email}>
+        <label className={LABEL} htmlFor="m-email">Имэйл <Req /></label>
+        <input
+          ref={refs.email}
+          id="m-email"
+          name="email"
+          type="email"
+          inputMode="email"
+          placeholder="name@email.com"
+          autoComplete="email"
+          maxLength={EMAIL_MAX}
+          required
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          {...errProps('email')}
+        />
+        <p className={ERROR} id="m-email-error" hidden={!shown('email')}>{shown('email')}</p>
       </Field>
 
       <Field done={!!topic}>
@@ -152,7 +251,7 @@ export default function RegisterForm() {
           type="checkbox"
           required
           checked={consent}
-          onChange={(e) => { setConsent(e.target.checked); clearIfOk('consent', e.target.checked); }}
+          onChange={(e) => setConsent(e.target.checked)}
           {...errProps('consent')}
         />
         <label className="cursor-pointer text-[13px] leading-[23.4px] text-[#687460]" htmlFor="m-consent">
@@ -161,14 +260,24 @@ export default function RegisterForm() {
           хадгалж, ашиглахыг зөвшөөрч байна.
         </label>
       </div>
-      <p className={ERROR} id="m-consent-error" hidden={!errors.consent}>Бүртгүүлэхийн тулд зөвшөөрлөө тэмдэглэнэ үү.</p>
+      <p className={ERROR} id="m-consent-error" hidden={!shown('consent')}>{shown('consent')}</p>
 
-      <button className="m-btn m-submit mt-[23.7px] w-full" type="submit">Уулзалтад бүртгүүлэх</button>
-      <p className="text-[13px] leading-[21px] text-[#244a3b] not-empty:mt-3" id="m-status" role="status">{status}</p>
+      <button className="m-btn m-submit mt-[23.7px] inline-flex w-full items-center justify-center gap-2" type="submit" disabled={busy} aria-describedby="m-note">
+        {busy ? <><Spinner />Төлбөрийн хуудас нээгдэж байна…</> : 'Уулзалтад бүртгүүлэх'}
+      </button>
+      <p
+        className={`text-[13px] leading-[21px] not-empty:mt-3 ${status?.error ? 'text-[#a04f36]' : 'text-[#244a3b]'}`}
+        id="m-status"
+        role="status"
+      >
+        {status?.text}
+      </p>
 
+      <p className="mt-3 text-[13px] leading-[21px] text-[#244a3b]" id="m-note">
+        Уулзалтын линк имэйлээр нь илгээгдэх тул имэйлээ шалгаарай.
+      </p>
       <p className="mt-[12.7px] text-[12px] leading-[21.6px] text-[#687460]">
-        Нэг уулзалтад дээд тал нь 8 бүртгэл авна. Бүртгэлээ өөрчлөх, цуцлах бол дээрх<br className={M_BR} />{' '}
-        сувгаар холбогдоорой.
+        Нэг уулзалтад {MEETING_CAPACITY} хүртэл хүн бүртгэнэ. Бүртгэлээ өөрчлөх, цуцлах бол имэйл эсвэл чатаар мэдэгдэнэ үү.
       </p>
     </form>
   );
