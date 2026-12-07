@@ -82,10 +82,10 @@ export default async function Services() {
               {s.moreText.map((t) => <p key={t}>{t}</p>)}
             </Accordion>
             <div className="mt-auto rounded-[10px] border border-[#d3dccd] bg-surface-faq p-[18px]">
-              {/* Үнэ шууд харагдахгүй: «Үнэ харах» дарж нээнэ (details — JS-гүй ч ажиллана) */}
+              {/* Үнэ шууд харагдахгүй: «Төлбөрийн мэдээлэл» дарж нээнэ (details — JS-гүй ч ажиллана) */}
               <details className="price-reveal">
                 <summary className="-mx-1.5 flex items-center justify-between gap-4 rounded-md px-1.5 py-[7px] text-[14px] leading-[21px] font-semibold text-green transition-colors hover:bg-[#dfe7d8]">
-                  Үнэ харах
+                  Төлбөрийн мэдээлэл
                   <span className="plus flex-none text-[20px] leading-[20px] font-normal text-plus" aria-hidden="true">+</span>
                 </summary>
                 <div className="pt-2 pb-1">

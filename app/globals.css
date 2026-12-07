@@ -184,7 +184,7 @@
   /* Accordion-ийн "+" тэмдэг нээгдэхэд эргэнэ */
   .plus { transition: transform .2s ease; }
   details[open] > summary .plus { transform: rotate(45deg); }
-  /* Үйлчилгээний картын «Үнэ харах»: нээгдэх/хаагдахдаа өндөр нь зөөлөн өөрчлөгдөж, агуулга бүдгэрч гарна
+  /* Үйлчилгээний картын «Төлбөрийн мэдээлэл»: нээгдэх/хаагдахдаа өндөр нь зөөлөн өөрчлөгдөж, агуулга бүдгэрч гарна
      (::details-content дэмждэггүй хөтөч дээр шууд нээгдэнэ) */
   @media (prefers-reduced-motion: no-preference) {
     .price-reveal { interpolate-size: allow-keywords; }
