@@ -2,6 +2,7 @@
 // 1) Үнийг мэдээллийн сангаас дахин тооцно  2) shop_orders-т "pending" мөр хадгална
 // 3) Byl-д checkout үүсгэнэ  4) { url } → хөтөч Byl-ийн хуудас руу шилжинэ.
 // Төлөгдсөнийг Byl-ийн webhook (/api/byl-webhook) мэдэгдэнэ.
+// Нийт дүн 0₮ (зөвхөн үнэгүй бэлэг) бол Byl-гүйгээр шууд хүлээн авч (status: paid) { free: true } буцаана.
 import { randomBytes } from 'node:crypto';
 import { json, methodNotAllowed } from '@/lib/api';
 import * as byl from '@/lib/byl';
@@ -36,13 +37,15 @@ function siteOrigin(request: Request) {
 }
 
 export async function POST(request: Request) {
-  if (!byl.isConfigured() || !hasServiceKey()) return json({ error: 'not_configured' }, 503);
+  if (!hasServiceKey()) return json({ error: 'not_configured' }, 503);
 
   let body: unknown;
   try { body = await request.json(); } catch { body = undefined; }
   // Үнийг мэдээллийн сангаас шууд (force-dynamic тул cache-гүй) дахин тооцно
   const order = buildOrder(body, await getCatalog());
   if ('error' in order) return json({ error: 'invalid_order', message: order.error }, 400);
+  const free = order.amount === 0;
+  if (!free && !byl.isConfigured()) return json({ error: 'not_configured' }, 503);
 
   const orderNo = 'EC' + Date.now().toString(36).toUpperCase() + randomBytes(3).toString('hex').toUpperCase();
   const origin = siteOrigin(request);
@@ -58,7 +61,9 @@ export async function POST(request: Request) {
       customer_name: order.customer.name,
       customer_phone: order.customer.phone,
       customer_email: order.customer.email,
-      delivery_address: order.customer.address
+      delivery_address: order.customer.address,
+      // Үнэгүй бэлэг: төлөх зүйлгүй тул шууд хүлээн авсан (админд «Бэлэг» гэж харагдана)
+      ...(free ? { status: 'paid', amount_paid: 0, paid_at: new Date().toISOString() } : {})
     });
     shortNo = Number.isInteger(row.short_no) ? (row.short_no as number) : null;
   } catch (err) {
@@ -66,11 +71,13 @@ export async function POST(request: Request) {
     return json({ error: 'payment_unavailable' }, 502);
   }
 
-  // 2. Byl checkout
+  if (free) return json({ free: true, order_no: orderNo, short_no: shortNo });
+
+  // 2. Byl checkout. Үнэгүй мөр (бэлэг) Byl-д очихгүй, манай захиалгад л хадгалагдана.
   try {
     const checkout = await byl.createCheckout({
       // Byl-ийн хуудсанд тусдаа тайлбарын талбар байхгүй тул богино дугаарыг эхний барааны нэрийн өмнө харуулна
-      items: order.lines.map((l, i) => ({
+      items: order.lines.filter((l) => l.price > 0).map((l, i) => ({
         name: (i === 0 && shortNo != null ? `№ ${shortNo} · ` : '') + lineTitle(l),
         unitAmount: l.price,
         quantity: l.qty,

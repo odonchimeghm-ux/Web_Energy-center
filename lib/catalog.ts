@@ -22,6 +22,8 @@ export type Product = {
   /** Cal.com-оор цаг захиалдаг (зөвлөгөө): сонголт нь захиалсан цаг (bookingLabel), тэр мөрөнд 1 ширхэг.
    *  Цаггүйгээр (шууд «Сагсанд нэмэх») нэмж болно. */
   booking?: boolean;
+  /** Үнэ төлбөргүй бэлэг: хүргэлтийн төлбөр тооцохгүй. Ганцаараа бол Byl-ээр төлөхгүй шууд хүлээн авна */
+  gift?: boolean;
   /** Төлбөрийн дараа хэрхэн хүргэх: 'delivery' — хаягаар хүргэнэ (хүргэлтийн хаяг заавал),
    *  'email' — мэдээллийг имэйлээр илгээнэ (имэйл заавал) */
   fulfil: 'delivery' | 'email';
@@ -31,6 +33,9 @@ export type Product = {
 
 const CONSULT_NOTE = 'Үйлчилгээний карт, онлайн линкийг төлбөр баталгаажсаны дараа имэйлээр илгээнэ.';
 const CONSULT_AFTER = 'Зөвлөгөөний үйлчилгээний картыг таны бүртгүүлсэн имэйл хаягаар илгээнэ. Онлайн уулзалт сонгосон бол холбогдох холбоосыг мөн илгээнэ.';
+
+/** Бэлэг хүссэн хүнд (сагсны цонх, «Төлбөр амжилттай» хуудас) */
+export const GIFT_AFTER = 'Үргэлж хамт байдагт баярлалаа. Удахгүй хүргэлтээр очино.';
 
 export type Catalog = Record<string, Product>;
 
@@ -67,6 +72,16 @@ const FALLBACK: Catalog = {
     after: 'Уулзалтын мэдээллийг имэйлээр илгээнэ.',
     // Уулзалтын хуудасны #m-date сонголттой ижил (lib/meeting-dates.ts)
     get variants() { return meetingDates().map((d) => d.label); }
+  },
+  'gift-journal': {
+    name: 'Project 90 days дэвтэр — бэлэг',
+    meta: 'A5 хэмжээ · 224 хуудас · Үнэ төлбөргүй',
+    short: 'Бэлэг дэвтэр',
+    price: 0,
+    max: 1,
+    gift: true,
+    fulfil: 'delivery',
+    after: GIFT_AFTER
   },
   'consult-individual': {
     name: 'Ганцаарчилсан зөвлөгөө',
@@ -151,13 +166,14 @@ export function variantOk(p: Product, variant: unknown): boolean {
 export const maxQty = (p: Product, variant: string) => (p.booking && variant ? 1 : p.max);
 
 /* ---------- Хүргэлт ---------- */
-/** Хүргэлтийн төлбөр: сагсанд хүргэдэг бараа (ном) байвал захиалгад НЭГ удаа нэмэгдэнэ */
+/** Хүргэлтийн төлбөр: сагсанд хүргэдэг бараа (ном) байвал захиалгад НЭГ удаа нэмэгдэнэ.
+ *  Бэлэг (gift) ганцаараа бол хүргэлт үнэгүй; номтой хамт бол нэг хүргэлтээр очно. */
 export const DELIVERY_FEE = 7000;
 /** Захиалга, Byl-ийн хуудас, баримтад харагдах хүргэлтийн мөрийн нэр (id: 'delivery') */
 export const DELIVERY_NAME = 'Хүргэлт';
 /** Сагсны мөрүүдийн id-аас хүргэлтийн төлбөр (сервер, сагс хоёулаа) */
 export const deliveryFee = (catalog: Catalog, ids: unknown[]) =>
-  ids.some((id) => productIn(catalog, id)?.fulfil === 'delivery') ? DELIVERY_FEE : 0;
+  ids.some((id) => { const p = productIn(catalog, id); return p?.fulfil === 'delivery' && !p.gift; }) ? DELIVERY_FEE : 0;
 
 /** 39000 → «39,000₮» */
 export const money = (n: number) => n.toLocaleString('en-US') + '₮';

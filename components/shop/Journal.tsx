@@ -1,6 +1,7 @@
 // Project 90 days дэвтэр: галерей, онцлог 3 алхам, бэлгийн карт. Доор нь дэвтрийн дотор хуудаснууд.
 // Бүхэлдээ дэвтрийн ногоон бүс дотор (контуртай).
 import Contour from '@/components/site/Contour';
+import BuyNow from '@/components/cart/BuyNow';
 import Reveal from '@/components/site/Reveal';
 import SplitHeading from '@/components/site/SplitHeading';
 import SpotCard, { SpotLight } from '@/components/site/SpotCard';
@@ -50,7 +51,7 @@ function Offer() {
           Энержи сэтгэл зүйн төвөөс<br /><strong className="font-semibold text-[#3a563a]">үйлчилгээ авсан хүн бүрт.</strong>
         </p>
       </div>
-      <a className="s-btn mt-5 flex w-full" href="tel:88116562">Бэлгээ авах</a>
+      <BuyNow id="gift-journal" className="s-btn mt-5 flex w-full">Бэлгээ авах</BuyNow>
       <p className="mt-3 text-center text-[12px] leading-[21.6px] text-[#5e6f60]">Дэвтрээ хэрхэн авахыг бидэнтэй холбогдон тодруулаарай.</p>
       <SpotLight />
     </div>

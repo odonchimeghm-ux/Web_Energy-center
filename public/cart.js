@@ -67,7 +67,13 @@
     return { email: kinds.indexOf('email') !== -1, address: kinds.indexOf('delivery') !== -1 };
   }
   function count() { return items.reduce(function (s, l) { return s + l.qty; }, 0); }
-  function delivery() { return needs().address ? DELIVERY_FEE : 0; }
+  // Бэлэг (gift) ганцаараа бол хүргэлт үнэгүй (lib/catalog.ts deliveryFee)
+  function delivery() {
+    return items.some(function (l) { return CATALOG[l.id].fulfil === 'delivery' && !CATALOG[l.id].gift; }) ? DELIVERY_FEE : 0;
+  }
+  // Зөвхөн үнэгүй бэлэг: Byl-гүйгээр шууд хүлээн авна
+  function isFree() { return items.length > 0 && total() === 0; }
+  var GIFT_TEXT = (CATALOG['gift-journal'] || {}).after || '';
   function total() { return items.reduce(function (s, l) { return s + CATALOG[l.id].price * l.qty; }, 0) + delivery(); }
 
   // Cal.com-оор захиалсан цагтай зөвлөгөө нэг мөрөнд 1 (lib/catalog.ts maxQty)
@@ -147,7 +153,7 @@
             '<input id="cart-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="80">') +
           field('address', 'Хүргэлтийн хаяг' + REQ,
             '<textarea id="cart-address" name="address" rows="3" autocomplete="street-address" maxlength="300"></textarea>',
-            'Дүүрэг, хороо, байр, орц, тоот. Номыг энэ хаягаар хүргэнэ.') +
+            'Дүүрэг, хороо, байр, орц, тоот. Энэ хаягаар хүргэнэ.') +
           '<p class="cart-error" role="alert" hidden></p>' +
         '</form>' +
       '</div>' +
@@ -157,6 +163,16 @@
         '<button class="cart-btn" type="submit" form="cart-form" data-cart-submit aria-describedby="cart-pay-note"></button>' +
         '<p class="cart-fine cart-pay-note" id="cart-pay-note">' + ICON_LOCK +
           '<span>Byl-ийн аюулгүй төлбөрийн хуудас нээгдэнэ. QPay-ээр төлсний дараа энэ сайт руу автоматаар буцна.</span></p>' +
+      '</div>' +
+    '</div>' +
+
+    '<div class="cart-view" data-view="gift" hidden>' +
+      '<div class="cart-body cart-message" role="status">' +
+        '<span class="cart-gift-check" aria-hidden="true">' + ICON_CHECK + '</span>' +
+        '<p class="cart-message-title" data-gift-text></p>' +
+      '</div>' +
+      '<div class="cart-foot">' +
+        '<button class="cart-btn" type="button" data-close>Хаах</button>' +
       '</div>' +
     '</div>' +
 
@@ -207,9 +223,12 @@
 
   function renderSubmit() {
     submitBtn.disabled = busy;
+    var free = isFree();
     submitBtn.innerHTML = busy
-      ? SPINNER + 'Төлбөрийн хуудас нээгдэж байна…'
-      : '<span class="cart-btn-amount">' + money(total()) + ' төлөх</span>' + ICON_OUT;
+      ? SPINNER + (free ? 'Илгээж байна…' : 'Төлбөрийн хуудас нээгдэж байна…')
+      : free ? 'Бэлгээ авах' : '<span class="cart-btn-amount">' + money(total()) + ' төлөх</span>' + ICON_OUT;
+    $('#cart-pay-note').hidden = free;
+    if (free) submitBtn.removeAttribute('aria-describedby'); else submitBtn.setAttribute('aria-describedby', 'cart-pay-note');
     renderSteps(busy ? 2 : 1, cancelled);
   }
 
@@ -268,6 +287,8 @@
     // Сагсны агуулгаас хамаарах талбарууд
     var need = needs();
     $('[data-field="address"]').hidden = !need.address;
+    // Үнэгүй бэлэгт имэйл хэрэггүй
+    $('[data-field="email"]').hidden = isFree();
     $('[data-field="email"] [data-label]').innerHTML = need.email ? 'Имэйл' + REQ : 'Имэйл (заавал биш)';
     $('[data-field="email"] [data-hint]').textContent = need.email
       ? 'Сургалт, уулзалт, зөвлөгөөний мэдээлэл, линкийг энэ хаягаар илгээнэ.'
@@ -455,7 +476,7 @@
     try { sessionStorage.setItem(CUSTOMER_KEY, JSON.stringify(customer)); } catch (err) { /* хувийн горим */ }
     showServerError('');
     setBusy(true);
-    announce('Byl-ийн төлбөрийн хуудас нээгдэж байна.');
+    announce(isFree() ? 'Хүсэлтийг илгээж байна.' : 'Byl-ийн төлбөрийн хуудас нээгдэж байна.');
 
     fetch('/api/checkout', {
       method: 'POST',
@@ -469,6 +490,16 @@
     }).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (data) { return { status: res.status, data: data }; });
     }).then(function (r) {
+      // Үнэгүй бэлэг хүлээн авагдлаа: сагсыг хоосолж талархлын мэдэгдэл
+      if (r.status === 200 && r.data.free) {
+        items = [];
+        save();
+        setBusy(false);
+        $('[data-gift-text]').textContent = GIFT_TEXT;
+        showView('gift');
+        announce(GIFT_TEXT);
+        return;
+      }
       // Byl-ийн төлбөрийн хуудас руу (товч «нээгдэж байна…» төлөвтэй үлдэнэ)
       if (r.status === 200 && typeof r.data.url === 'string') return location.assign(r.data.url);
       setBusy(false);

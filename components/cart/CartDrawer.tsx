@@ -12,7 +12,7 @@
 // сагсны агуулгаас хамаарах заавал талбар ба утасны тоон хязгаар (constraints), дүнтэй,
 // гадагш сумтай төлөх товч (affordance, signifier), ачааллын дугуй (feedback).
 import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react';
-import { DELIVERY_NAME, bookingLabel, maxQty, money } from '@/lib/catalog';
+import { DELIVERY_NAME, GIFT_AFTER, bookingLabel, maxQty, money } from '@/lib/catalog';
 import { BOOKING_EVENT, CONSULT_IDS, clearPending, markSeen, readPending } from '@/lib/consult-booking';
 import {
   ADDRESS_MAX, EMAIL_MAX, FIELD_ORDER, NAME_MAX, PHONE_MAX,
@@ -27,7 +27,7 @@ const EMAIL = 'Motakenergy@gmail.com';
 const CUSTOMER_KEY = 'energy-cart-customer';
 const CANCEL_PARAM = 'tolbor';
 
-type View = 'cart' | 'offline';
+type View = 'cart' | 'offline' | 'gift';
 const EMPTY: Customer = { name: '', phone: '', email: '', address: '' };
 
 /* Хэв маяг (хуучин cart.css) */
@@ -55,7 +55,9 @@ function readSaved(): Customer {
 }
 
 export default function CartDrawer() {
-  const { ready, items, count, delivery, total, add, setQty, isOpen, open, close, announce, getProduct } = useCart();
+  const { ready, items, count, delivery, total, add, setQty, clear, isOpen, open, close, announce, getProduct } = useCart();
+  /** Зөвхөн үнэгүй бэлэг: Byl-гүйгээр шууд хүлээн авна */
+  const free = count > 0 && total === 0;
   const dialog = useRef<HTMLDialogElement>(null);
   const form = useRef<HTMLFormElement>(null);
   const [view, setView] = useState<View>('cart');
@@ -188,7 +190,7 @@ export default function CartDrawer() {
     try { sessionStorage.setItem(CUSTOMER_KEY, JSON.stringify(c)); } catch { /* хувийн горим */ }
     setServerError('');
     setBusy(true);
-    announce('Byl-ийн төлбөрийн хуудас нээгдэж байна.');
+    announce(free ? 'Хүсэлтийг илгээж байна.' : 'Byl-ийн төлбөрийн хуудас нээгдэж байна.');
 
     fetch('/api/checkout', {
       method: 'POST',
@@ -202,6 +204,14 @@ export default function CartDrawer() {
     })
       .then((res) => res.json().catch(() => ({})).then((data) => ({ status: res.status, data })))
       .then((r) => {
+        if (r.status === 200 && r.data.free) {
+          // Үнэгүй бэлэг хүлээн авагдлаа: сагсыг хоосолж талархлын мэдэгдэл
+          setBusy(false);
+          clear();
+          setView('gift');
+          announce(GIFT_AFTER);
+          return;
+        }
         if (r.status === 200 && typeof r.data.url === 'string') {
           // Byl-ийн төлбөрийн хуудас руу (товч «нээгдэж байна…» төлөвтэй үлдэнэ)
           window.location.assign(r.data.url);
@@ -364,16 +374,19 @@ export default function CartDrawer() {
             <Field label="Утасны дугаар" required hint="8 оронтой дугаар" error={shown('phone')}>
               {(a) => <input {...a} className={INPUT} name="phone" type="tel" autoComplete="tel" inputMode="tel" maxLength={PHONE_MAX} value={values.phone} onChange={change('phone')} onBlur={blur('phone')} />}
             </Field>
-            <Field
-              label={needs.email ? 'Имэйл' : 'Имэйл (заавал биш)'}
-              required={needs.email}
-              hint={needs.email ? 'Сургалт, уулзалт, зөвлөгөөний мэдээлэл, линкийг энэ хаягаар илгээнэ.' : 'Бичвэл төлбөрийн баримт имэйлээр ирнэ.'}
-              error={shown('email')}
-            >
-              {(a) => <input {...a} className={INPUT} name="email" type="email" autoComplete="email" inputMode="email" maxLength={EMAIL_MAX} value={values.email} onChange={change('email')} onBlur={blur('email')} />}
-            </Field>
+            {/* Үнэгүй бэлэгт имэйл хэрэггүй (баримт, мэдээлэл илгээхгүй) */}
+            {!free && (
+              <Field
+                label={needs.email ? 'Имэйл' : 'Имэйл (заавал биш)'}
+                required={needs.email}
+                hint={needs.email ? 'Сургалт, уулзалт, зөвлөгөөний мэдээлэл, линкийг энэ хаягаар илгээнэ.' : 'Бичвэл төлбөрийн баримт имэйлээр ирнэ.'}
+                error={shown('email')}
+              >
+                {(a) => <input {...a} className={INPUT} name="email" type="email" autoComplete="email" inputMode="email" maxLength={EMAIL_MAX} value={values.email} onChange={change('email')} onBlur={blur('email')} />}
+              </Field>
+            )}
             {needs.address && (
-              <Field label="Хүргэлтийн хаяг" required hint="Дүүрэг, хороо, байр, орц, тоот. Номыг энэ хаягаар хүргэнэ." error={shown('address')}>
+              <Field label="Хүргэлтийн хаяг" required hint="Дүүрэг, хороо, байр, орц, тоот. Энэ хаягаар хүргэнэ." error={shown('address')}>
                 {(a) => <textarea {...a} className={`${INPUT} min-h-[84px] resize-y leading-[1.5]`} name="address" rows={3} autoComplete="street-address" maxLength={ADDRESS_MAX} value={values.address} onChange={change('address')} onBlur={blur('address')} />}
               </Field>
             )}
@@ -391,9 +404,11 @@ export default function CartDrawer() {
             <span>Нийт дүн</span>
             <strong className="text-[24px] font-bold tracking-[-.02em] text-ink tabular-nums">{money(total)}</strong>
           </p>
-          <button className={BTN} type="submit" form="cart-form" disabled={busy} aria-describedby="cart-pay-note">
+          <button className={BTN} type="submit" form="cart-form" disabled={busy} aria-describedby={free ? undefined : 'cart-pay-note'}>
             {busy ? (
-              <><Spinner />Төлбөрийн хуудас нээгдэж байна…</>
+              <><Spinner />{free ? 'Илгээж байна…' : 'Төлбөрийн хуудас нээгдэж байна…'}</>
+            ) : free ? (
+              'Бэлгээ авах'
             ) : (
               <>
                 <span className="tabular-nums">{money(total)} төлөх</span>
@@ -402,10 +417,23 @@ export default function CartDrawer() {
               </>
             )}
           </button>
-          <p className="flex items-start justify-center gap-[6px] text-center text-[12px] leading-[1.5] text-muted" id="cart-pay-note">
+          <p className="flex items-start justify-center gap-[6px] text-center text-[12px] leading-[1.5] text-muted" id="cart-pay-note" hidden={free}>
             <svg className="mt-[2px] flex-none" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" /><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" /></svg>
             <span>Byl-ийн аюулгүй төлбөрийн хуудас нээгдэнэ. QPay-ээр төлсний дараа энэ сайт руу автоматаар буцна.</span>
           </p>
+        </div>
+      </div>
+
+      {/* Үнэгүй бэлэг хүлээн авагдлаа */}
+      <div className="flex min-h-0 flex-1 flex-col" hidden={view !== 'gift'}>
+        <div className={MESSAGE} role="status">
+          <span className="grid h-12 w-12 place-items-center rounded-full bg-green text-white" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 7.5 5.5 10.5 11.5 3.5" /></svg>
+          </span>
+          <p className={MESSAGE_TITLE}>{GIFT_AFTER}</p>
+        </div>
+        <div className={FOOT}>
+          <button className={BTN} type="button" onClick={close}>Хаах</button>
         </div>
       </div>
 

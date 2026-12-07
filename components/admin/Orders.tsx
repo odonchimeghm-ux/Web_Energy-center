@@ -40,6 +40,8 @@ const STATUS: Record<Order['status'], { label: string; cls: string }> = {
   expired: { label: 'Хугацаа дууссан', cls: 'bg-[#f1ecea] text-muted' }
 };
 
+const GIFT = { label: 'Бэлэг', cls: 'bg-[#f7eed3] text-[#8a6420]' };
+
 const INPUT =
   'block w-full rounded-[8px] border border-line-soft bg-white px-3 py-2 text-[15px] font-normal text-ink outline-none transition-colors focus:border-green focus:ring-2 focus:ring-[rgb(43_71_56/.15)]';
 
@@ -132,7 +134,8 @@ export default function Orders() {
 
       <ul className="mt-3 grid gap-3">
         {orders?.map((o) => {
-          const st = STATUS[o.status] ?? STATUS.pending;
+          // Үнэгүй бэлэг (0₮, төлбөргүй хүлээн авсан)
+          const st = o.status === 'paid' && o.amount === 0 ? GIFT : STATUS[o.status] ?? STATUS.pending;
           const paidAmount = o.amount_paid == null ? null : Number(o.amount_paid);
           return (
             <li key={o.order_no} className="rounded-[14px] border border-line bg-white p-5 max-sm:p-4">
