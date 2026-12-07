@@ -99,7 +99,7 @@ export default function Ocean() {
           </CountUp>
 
           <p className="border-t border-dashed border-[#d9dece] pt-[14px] text-[14px] leading-[24.5px]">
-            Нэг бүлэгт 6–8 хүн оролцоно. Уулзалтад урьдчилан бүртгүүлнэ.
+            Нэг бүлэгт 10 хүртэл хүн оролцоно. Уулзалтад урьдчилан бүртгүүлнэ.
           </p>
         </Reveal>
       </div>

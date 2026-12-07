@@ -40,9 +40,9 @@ export function Hero({ next }: { next: MeetingDate }) {
         </div>
 
         <div className="relative mt-6 max-w-[510px] rounded-[14px] border border-[#dfe6d6] bg-[#f0f3e9] px-[22px] pt-4 pb-[17px]">
-          {/* Баруун дээд буланд «8 суудал» шошго */}
+          {/* Баруун дээд буланд «10 суудал» шошго */}
           <span className="absolute top-4 right-[18px] inline-flex items-center gap-[7px] rounded-full border border-[#dfe6d6] bg-white px-[11px] py-[3px] text-[12px] font-bold leading-[19px] text-[#244a3b]">
-            <span className="m-next-dot h-[7px] w-[7px] rounded-full bg-[#5e9b6c]" aria-hidden="true" />8 суудал
+            <span className="m-next-dot h-[7px] w-[7px] rounded-full bg-[#5e9b6c]" aria-hidden="true" />10 суудал
           </span>
           <p className="text-[14px] leading-[24.5px]">Дараагийн уулзалт</p>
           <p className="mt-[5px] text-[20px] font-bold leading-[29px] text-[#244a3b]">
@@ -74,7 +74,7 @@ export function Hero({ next }: { next: MeetingDate }) {
 const BAND = [
   { dt: 'Хэзээ', dd: 'Сар бүрийн сүүлийн бямба' },
   { dt: 'Өглөө · Улаанбаатарын цаг', dd: '07:00–08:30' },
-  { dt: 'Нэг бүлэг', dd: '6–8 хүн' }
+  { dt: 'Нэг бүлэг', dd: '10 хүртэл хүн' }
 ];
 
 export async function Band() {

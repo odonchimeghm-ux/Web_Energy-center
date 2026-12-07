@@ -28,7 +28,7 @@ export default async function Join() {
         </SplitHeading>
         <p className={`${JOIN_TEXT} mt-[22.7px]`}>
           Сар бүрийн сүүлийн бямба гарагийн өглөө 07:00–08:30<br className={M_BR} />{' '}
-          цагт, Улаанбаатарын цагаар уулзана. Нэг бүлэгт 6–8<br className={M_BR} />{' '}
+          цагт, Улаанбаатарын цагаар уулзана. Нэг бүлэгт 10 хүртэл<br className={M_BR} />{' '}
           оролцогч бүртгэнэ.
         </p>
 

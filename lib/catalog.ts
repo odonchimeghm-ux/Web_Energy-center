@@ -67,7 +67,7 @@ const FALLBACK: Catalog = {
     meta: '90 минут · Нэг хүний төлбөр',
     short: 'Номтой терапи',
     price: 29000,
-    max: 8,
+    max: 10, // нэг уулзалтын дээд тоо (MEETING_CAPACITY)
     fulfil: 'email',
     after: 'Уулзалтын мэдээллийг имэйлээр илгээнэ.',
     // Уулзалтын хуудасны #m-date сонголттой ижил (lib/meeting-dates.ts)
