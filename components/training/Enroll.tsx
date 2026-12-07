@@ -1,7 +1,7 @@
 // Бүртгэлийн хэсэг: дэлгэцийн ирмэгээс 16px зайтай зурагтай том хавтан, үнэ ба товч нэг шилэн карт дотор.
 import Reveal from '@/components/site/Reveal';
 import AddToCart from '@/components/cart/AddToCart';
-import EnrollButton from './EnrollButton';
+import BuyNow from '@/components/cart/BuyNow';
 import SplitHeading from '@/components/site/SplitHeading';
 import { money } from '@/lib/catalog';
 import { getCatalog } from '@/lib/products';
@@ -36,7 +36,7 @@ export default async function Enroll() {
         <div className="mx-auto mt-7 flex w-fit max-w-full flex-col items-center rounded-[20px] border border-[rgba(255,255,255,.28)] bg-[rgba(255,255,255,.08)] px-9 pt-5 pb-[26px] backdrop-blur-[12px] max-sm:w-full max-sm:px-4 max-sm:pb-6">
           <p className="text-[36px] font-medium leading-[50.4px] tracking-[-.05em]">{money(price)}</p>
           <p className="text-[11px] leading-[19.25px] text-[#d5e7c7]">Сургалтын нийт төлбөр</p>
-          <EnrollButton className="t-btn t-btn-lime mt-5 min-w-[240px] max-sm:w-full max-sm:min-w-0">Сургалтад бүртгүүлэх</EnrollButton>
+          <BuyNow id="training" className="t-btn t-btn-lime mt-5 min-w-[240px] max-sm:w-full max-sm:min-w-0">Сургалтад бүртгүүлэх</BuyNow>
           <AddToCart id="training" className="cart-add-light mt-[10px] min-w-[240px] rounded-full">Сагсанд нэмэх</AddToCart>
         </div>
         <p className="pt-[17px] text-[11px] leading-[19.25px] text-[#d6e8cd]">Өөрийн цаг, өөрийн хэмнэлээр.</p>

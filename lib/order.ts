@@ -1,6 +1,6 @@
 // Сагсны захиалгыг шалгаж, үнийг каталогоос дахин тооцно (хөтөчөөс ирсэн үнэд итгэхгүй).
 import 'server-only';
-import { maxQty, productIn, variantOk, type Catalog } from './catalog';
+import { DELIVERY_NAME, deliveryFee, maxQty, productIn, variantOk, type Catalog } from './catalog';
 import { ADDRESS_MAX, EMAIL_MAX, FIELD_ORDER, NAME_MAX, PHONE_MAX, customerErrors, needsOf, type Customer } from './customer';
 
 export type OrderLine = { id: string; name: string; short: string; variant: string; qty: number; price: number };
@@ -54,6 +54,13 @@ export function buildOrder(body: unknown, catalog: Catalog): Order | { error: st
   if (first) return { error: errors[first]! };
   // Хүргэлтгүй захиалгад хаяг хадгалахгүй
   if (!needs.address) customer.address = '';
+
+  // Хүргэлтийн төлбөр захиалгад нэг удаа: тусдаа мөр болж Byl-ийн хуудас, баримт, админд харагдана
+  const fee = deliveryFee(catalog, lines.map((l) => l.id));
+  if (fee) {
+    lines.push({ id: 'delivery', name: DELIVERY_NAME, short: DELIVERY_NAME, variant: '', qty: 1, price: fee });
+    amount += fee;
+  }
 
   return { lines, amount, customer };
 }

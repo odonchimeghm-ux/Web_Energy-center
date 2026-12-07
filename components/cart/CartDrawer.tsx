@@ -12,7 +12,7 @@
 // сагсны агуулгаас хамаарах заавал талбар ба утасны тоон хязгаар (constraints), дүнтэй,
 // гадагш сумтай төлөх товч (affordance, signifier), ачааллын дугуй (feedback).
 import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react';
-import { bookingLabel, maxQty, money } from '@/lib/catalog';
+import { DELIVERY_NAME, bookingLabel, maxQty, money } from '@/lib/catalog';
 import { BOOKING_EVENT, CONSULT_IDS, clearPending, markSeen, readPending } from '@/lib/consult-booking';
 import {
   ADDRESS_MAX, EMAIL_MAX, FIELD_ORDER, NAME_MAX, PHONE_MAX,
@@ -55,7 +55,7 @@ function readSaved(): Customer {
 }
 
 export default function CartDrawer() {
-  const { ready, items, count, total, add, setQty, isOpen, open, close, announce, getProduct } = useCart();
+  const { ready, items, count, delivery, total, add, setQty, isOpen, open, close, announce, getProduct } = useCart();
   const dialog = useRef<HTMLDialogElement>(null);
   const form = useRef<HTMLFormElement>(null);
   const [view, setView] = useState<View>('cart');
@@ -229,7 +229,8 @@ export default function CartDrawer() {
       const p = getProduct(l.id)!;
       return '- ' + p.name + (l.variant ? ' (' + l.variant + ')' : '') + ' × ' + l.qty + ' — ' + money(p.price * l.qty);
     });
-    const body = ['Сайн байна уу, дараах захиалгыг өгье:', '', ...lines, '', 'Нийт: ' + money(total), '', 'Нэр: ' + c.name, 'Утас: ' + c.phone];
+    if (delivery) lines.push('- ' + DELIVERY_NAME + ' — ' + money(delivery));
+    const body = ['Сайн байна уу, дараах захиалгыг өгье:', '', ...lines, '', 'Нийт: ' + money(total), '', 'Овог нэр: ' + c.name, 'Утас: ' + c.phone];
     if (c.email) body.push('Имэйл: ' + c.email);
     if (needs.address && c.address) body.push('Хүргэлтийн хаяг: ' + c.address);
     return 'mailto:' + EMAIL + '?subject=' + encodeURIComponent('Захиалга — Энержи сэтгэл зүйн төв') + '&body=' + encodeURIComponent(body.join('\n'));
@@ -380,6 +381,12 @@ export default function CartDrawer() {
           </form>
         </div>
         <div className={FOOT} hidden={count === 0}>
+          {delivery > 0 && (
+            <p className="flex items-baseline justify-between pb-1 text-[14px] text-body">
+              <span>{DELIVERY_NAME}</span>
+              <span className="font-semibold text-ink tabular-nums">{money(delivery)}</span>
+            </p>
+          )}
           <p className="flex items-baseline justify-between text-[14px] text-body">
             <span>Нийт дүн</span>
             <strong className="text-[24px] font-bold tracking-[-.02em] text-ink tabular-nums">{money(total)}</strong>

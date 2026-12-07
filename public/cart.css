@@ -411,6 +411,18 @@ html.cart-open { overflow: hidden; }
   line-height: 1.5;
 }
 
+/* Хүргэлтийн мөр (сагсанд ном байвал) */
+.cart-delivery {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 4px;
+  color: var(--text);
+  font-size: 14px;
+}
+.cart-delivery[hidden] { display: none; }
+.cart-delivery strong { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+
 .cart-total {
   display: flex;
   align-items: baseline;

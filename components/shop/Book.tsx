@@ -1,8 +1,10 @@
 // Ном: нуман дэвсгэр дээрх хавтас, тайлбар, үнэ ба захиалах товч. Доор нь номын тухай 2 догол мөр.
 import Reveal from '@/components/site/Reveal';
 import AddToCart from '@/components/cart/AddToCart';
+import BuyNow from '@/components/cart/BuyNow';
 import SplitHeading from '@/components/site/SplitHeading';
 import { SpotLight } from '@/components/site/SpotCard';
+import { DELIVERY_FEE, money } from '@/lib/catalog';
 import { getCatalog } from '@/lib/products';
 import { S_ACCENT, S_EM, S_EYEBROW, S_SPEC, S_SPECS, S_TITLE } from './type';
 
@@ -55,10 +57,10 @@ export async function Book() {
               <p className="text-[36px] font-semibold leading-[42px] tracking-[-.06em] text-[#243f35]">
                 {price.toLocaleString('en-US')}<span className="text-[23px] font-normal">₮</span>
               </p>
-              <p className="mt-[5px] text-[12px] leading-[22.2px] text-[#5e6f60]">Номын үнэ · Хүргэлттэй</p>
+              <p className="mt-[5px] text-[12px] leading-[22.2px] text-[#5e6f60]">Номын үнэ · Хүргэлт {money(DELIVERY_FEE)}</p>
             </div>
             <div className="flex flex-wrap gap-[10px] [&>*]:flex-[1_1_auto]">
-              <a className="s-btn max-sm:w-full" href="tel:88116562">Ном захиалах</a>
+              <BuyNow id="book" className="s-btn max-sm:w-full">Ном захиалах</BuyNow>
               <AddToCart id="book" className="min-h-[52px]">Сагсанд нэмэх</AddToCart>
             </div>
           </div>

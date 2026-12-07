@@ -150,6 +150,15 @@ export function variantOk(p: Product, variant: unknown): boolean {
 /** Нэг мөрөнд авч болох дээд тоо: захиалсан цагтай зөвлөгөө 1 */
 export const maxQty = (p: Product, variant: string) => (p.booking && variant ? 1 : p.max);
 
+/* ---------- Хүргэлт ---------- */
+/** Хүргэлтийн төлбөр: сагсанд хүргэдэг бараа (ном) байвал захиалгад НЭГ удаа нэмэгдэнэ */
+export const DELIVERY_FEE = 7000;
+/** Захиалга, Byl-ийн хуудас, баримтад харагдах хүргэлтийн мөрийн нэр (id: 'delivery') */
+export const DELIVERY_NAME = 'Хүргэлт';
+/** Сагсны мөрүүдийн id-аас хүргэлтийн төлбөр (сервер, сагс хоёулаа) */
+export const deliveryFee = (catalog: Catalog, ids: unknown[]) =>
+  ids.some((id) => productIn(catalog, id)?.fulfil === 'delivery') ? DELIVERY_FEE : 0;
+
 /** 39000 → «39,000₮» */
 export const money = (n: number) => n.toLocaleString('en-US') + '₮';
 

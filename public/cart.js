@@ -16,6 +16,9 @@
   // Цуцлаад буцаж ирэхэд дахин бичүүлэхгүйн тулд (CartDrawer.tsx-тэй ижил түлхүүр)
   var CUSTOMER_KEY = 'energy-cart-customer';
   var CANCEL_PARAM = 'tolbor';
+  // Хүргэлтийн төлбөр: сагсанд ном байвал нэг удаа (lib/catalog.ts DELIVERY_FEE, /cart-catalog.js өгнө)
+  var DELIVERY_FEE = window.CART_DELIVERY_FEE || 0;
+  var DELIVERY_NAME = 'Хүргэлт';
   var PHONE = '88116562';
   var EMAIL = 'Motakenergy@gmail.com';
   var FIELDS = ['name', 'phone', 'email', 'address'];
@@ -64,7 +67,8 @@
     return { email: kinds.indexOf('email') !== -1, address: kinds.indexOf('delivery') !== -1 };
   }
   function count() { return items.reduce(function (s, l) { return s + l.qty; }, 0); }
-  function total() { return items.reduce(function (s, l) { return s + CATALOG[l.id].price * l.qty; }, 0); }
+  function delivery() { return needs().address ? DELIVERY_FEE : 0; }
+  function total() { return items.reduce(function (s, l) { return s + CATALOG[l.id].price * l.qty; }, 0) + delivery(); }
 
   // Cal.com-оор захиалсан цагтай зөвлөгөө нэг мөрөнд 1 (lib/catalog.ts maxQty)
   function maxOf(product, variant) { return product.booking && variant ? 1 : product.max; }
@@ -148,6 +152,7 @@
         '</form>' +
       '</div>' +
       '<div class="cart-foot">' +
+        '<p class="cart-delivery" data-cart-delivery hidden><span>' + DELIVERY_NAME + '</span><strong data-cart-delivery-amount></strong></p>' +
         '<p class="cart-total"><span>Нийт дүн</span><strong data-cart-total>0₮</strong></p>' +
         '<button class="cart-btn" type="submit" form="cart-form" data-cart-submit aria-describedby="cart-pay-note"></button>' +
         '<p class="cart-fine cart-pay-note" id="cart-pay-note">' + ICON_LOCK +
@@ -257,6 +262,8 @@
     steps.hidden = n === 0;
     $('.cart-foot').hidden = n === 0;
     $('[data-cart-total]').textContent = money(total());
+    $('[data-cart-delivery]').hidden = !delivery();
+    $('[data-cart-delivery-amount]').textContent = money(delivery());
 
     // Сагсны агуулгаас хамаарах талбарууд
     var need = needs();
@@ -415,9 +422,10 @@
       var p = CATALOG[l.id];
       return '- ' + p.name + (l.variant ? ' (' + l.variant + ')' : '') + ' × ' + l.qty + ' — ' + money(p.price * l.qty);
     });
+    if (delivery()) lines.push('- ' + DELIVERY_NAME + ' — ' + money(delivery()));
     var body = ['Сайн байна уу, дараах захиалгыг өгье:', ''].concat(lines, [
       '', 'Нийт: ' + money(total()), '',
-      'Нэр: ' + customer.name, 'Утас: ' + customer.phone
+      'Овог нэр: ' + customer.name, 'Утас: ' + customer.phone
     ]);
     if (customer.email) body.push('Имэйл: ' + customer.email);
     if (customer.address) body.push('Хүргэлтийн хаяг: ' + customer.address);

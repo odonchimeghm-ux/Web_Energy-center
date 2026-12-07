@@ -4,7 +4,7 @@
 // Түлхүүр, хэлбэр нь хараахан шилжүүлээгүй хуудсуудын public/cart.js-тэй ижил тул сагс хоёр талд
 // хадгалагдана. JS ажиллахгүй үед сагсны товчнууд нуугдмал хэвээр (ready === false).
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { buildCatalog, maxQty, productIn, variantOk, type Catalog, type CatalogData, type Product } from '@/lib/catalog';
+import { buildCatalog, deliveryFee, maxQty, productIn, variantOk, type Catalog, type CatalogData, type Product } from '@/lib/catalog';
 
 export type CartLine = { id: string; variant: string; qty: number };
 
@@ -28,6 +28,9 @@ type Cart = {
   ready: boolean;
   items: CartLine[];
   count: number;
+  /** Хүргэлтийн төлбөр (сагсанд ном байвал нэг удаа), үгүй бол 0 */
+  delivery: number;
+  /** Нийт дүн: бараа + хүргэлт */
   total: number;
   add: (id: string, variant?: string) => void;
   setQty: (index: number, qty: number) => void;
@@ -108,11 +111,13 @@ export function CartProvider({ data, children }: { data: CatalogData; children: 
     liveTimer.current = window.setTimeout(() => setLive(text), 50);
   }, []);
 
+  const delivery = deliveryFee(catalog, items.map((l) => l.id));
   const value = useMemo<Cart>(() => ({
     ready,
     items,
     count: items.reduce((s, l) => s + l.qty, 0),
-    total: items.reduce((s, l) => s + (getProduct(l.id)?.price ?? 0) * l.qty, 0),
+    delivery,
+    total: items.reduce((s, l) => s + (getProduct(l.id)?.price ?? 0) * l.qty, 0) + delivery,
     add,
     setQty,
     clear,
@@ -122,7 +127,7 @@ export function CartProvider({ data, children }: { data: CatalogData; children: 
     bump,
     announce,
     getProduct
-  }), [ready, items, add, setQty, clear, isOpen, bump, announce, getProduct]);
+  }), [ready, items, delivery, add, setQty, clear, isOpen, bump, announce, getProduct]);
 
   return (
     <Ctx.Provider value={value}>
