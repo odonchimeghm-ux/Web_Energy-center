@@ -211,7 +211,11 @@
   /* Давхарлан наалдах хэсгүүд (≥1024px, StackController .stack-on нэмнэ) */
   .stack-layer,
   .stack-cover,
-  .stack-rest { background: var(--page-bg, var(--color-bg)); }
+  .stack-rest {
+    background: var(--page-bg, var(--color-bg));
+    /* Доторх элементийн margin гадагш гоожиж тунгалаг зурвас үүсгэхгүй */
+    display: flow-root;
+  }
   /* Контуртай давхаргад canvas-ийн суурь; ≥1024px дээр sticky болно */
   .stack-layer { position: relative; }
   .stack-cover { position: relative; }
@@ -225,12 +229,34 @@
       transform: scale(calc(1 - .04 * var(--p, 0)));
       transform-origin: 50% 100%;
     }
-    .stack-on .stack-rest { box-shadow: 0 -18px 32px -28px rgb(38 56 45 / .45); }
-    .stack-on .stack-sheet {
-      border-radius: 28px 28px calc(var(--p, 0) * 24px) calc(var(--p, 0) * 24px);
-      box-shadow: 0 -20px 36px -24px rgb(38 56 45 / .5);
+    /* Хавтангийн дээд ирмэг шулуун биш: доорх долгио (::before) түүнийг уусгана */
+    .stack-on .stack-sheet { border-radius: 0 0 calc(var(--p, 0) * 24px) calc(var(--p, 0) * 24px); }
+    .stack-on .stack-cover.stack-sheet { border-radius: 0; }
+    /* Ууссан долгио: дараагийн хэсгийн дээд ирмэг дээр (--edge), түүний өнгөөр (--wave-color).
+       Хоёр бүдэг долгио хоорондоо огтлолцож, гүйлгэх тусам (--p) эсрэг тийш урсана.
+       --p = 0 үед (хэсгүүд давхцаагүй) харагдахгүй. --edge, --wave-color-г StackController тооцно. */
+    .stack-on .stack-layer::before {
+      --wave-h: 96px;
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      /* Доод 8px нь дараагийн хэсгийн доор далдлагдана: маскийн ирмэгийн бүдэг мөр шугам болж харагдахгүй */
+      top: calc(var(--edge, 200%) - var(--wave-h) + 8px);
+      height: var(--wave-h);
+      z-index: 6;
+      pointer-events: none;
+      background: var(--wave-color, var(--page-bg, var(--color-bg)));
+      opacity: min(1, calc(var(--p, 0) * 8));
+      -webkit-mask:
+        url("/assets/images/fold/wave-a.svg") calc(var(--p, 0) * -900px) 100% / 1200px 100% repeat-x,
+        url("/assets/images/fold/wave-b.svg") calc(var(--p, 0) * 640px) 100% / 720px 100% repeat-x;
+      -webkit-mask-composite: source-in;
+      mask:
+        url("/assets/images/fold/wave-a.svg") calc(var(--p, 0) * -900px) 100% / 1200px 100% repeat-x,
+        url("/assets/images/fold/wave-b.svg") calc(var(--p, 0) * 640px) 100% / 720px 100% repeat-x;
+      mask-composite: intersect;
     }
-    .stack-on .stack-cover.stack-sheet { border-radius: 28px 28px 0 0; }
     .stack-on .stack-layer::after {
       content: "";
       position: absolute;

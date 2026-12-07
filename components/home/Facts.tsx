@@ -8,7 +8,7 @@ const FACTS = [
 
 export default function Facts() {
   return (
-    <StackLayer className="lg:stack:origin-top lg:stack:pb-2 lg:stack:shadow-[0_-18px_32px_-28px_rgb(38_56_45/.45)]">
+    <StackLayer className="lg:stack:origin-top lg:stack:pb-2">
       <div className="wrap">
         <ul className="grid grid-cols-[373.5fr_418.33fr_336.17fr] rounded-[10px] bg-surface-facts px-7 py-[22px] max-md:grid-cols-1 max-md:gap-[14px] max-md:p-5">
           {FACTS.map((f) => (

@@ -15,6 +15,22 @@ export default function StackController() {
 
     function next(layer: HTMLElement) { return layer.nextElementSibling as HTMLElement; }
 
+    // Хэсгийн дээд ирмэгт харагдах дэвсгэр өнгө: дээд ирмэгээс эхэлж, бүтэн өргөнтэй
+    // дотоод элемент (жишээ нь ногоон section) өөрийн өнгөтэй бол түүнийг авна.
+    function topColor(el: HTMLElement) {
+      const solid = (c: string) => c && c !== 'transparent' && c !== 'rgba(0, 0, 0, 0)';
+      const box = el.getBoundingClientRect();
+      let color = getComputedStyle(el).backgroundColor;
+      if (!solid(color)) color = '';
+      for (let c = el.firstElementChild as HTMLElement | null; c; c = c.firstElementChild as HTMLElement | null) {
+        const r = c.getBoundingClientRect();
+        if (Math.abs(r.top - box.top) > 1 || r.width < box.width - 2) break;
+        const cc = getComputedStyle(c).backgroundColor;
+        if (solid(cc)) color = cc;
+      }
+      return color;
+    }
+
     // Дараагийн аль нэг хэсэг дэлгэцийг бүтэн бүрхсэн үү (тэгвэл контурыг зогсооно)
     function fullyCovered(layer: HTMLElement, vh: number) {
       for (let n = layer.nextElementSibling; n; n = n.nextElementSibling) {
@@ -34,6 +50,10 @@ export default function StackController() {
         const span = Math.min(h, vh);
         const p = clamp((stuckBottom - next(layer).getBoundingClientRect().top) / span, 0, 1);
         layer.style.setProperty('--p', p.toFixed(3));
+        // Ууссан долгионы байрлал: дараагийн хэсгийн дээд ирмэг, давхаргын (жижгэрсэн) координатаар
+        const r = layer.getBoundingClientRect();
+        const s = r.height / h || 1;
+        layer.style.setProperty('--edge', ((next(layer).getBoundingClientRect().top - r.top) / s).toFixed(1) + 'px');
         const covered = fullyCovered(layer, vh);
         if (covered !== stack.covered.has(layer)) {
           if (covered) stack.covered.add(layer);
@@ -49,9 +69,15 @@ export default function StackController() {
         if (stack.on) {
           // Дэлгэцээс өндөр давхарга доод ирмэгээрээ наалдана: агуулга бүтэн харагдана
           layer.style.setProperty('--stick-top', Math.min(0, innerHeight - layer.offsetHeight) + 'px');
+          // Долгио нь дараагийн хэсгийн дээд ирмэгийн өнгөөр будагдана (тунгалаг бол хуудасны өнгө)
+          const bg = topColor(next(layer));
+          if (bg) layer.style.setProperty('--wave-color', bg);
+          else layer.style.removeProperty('--wave-color');
         } else {
           layer.style.removeProperty('--stick-top');
           layer.style.removeProperty('--p');
+          layer.style.removeProperty('--edge');
+          layer.style.removeProperty('--wave-color');
           stack.covered.delete(layer);
         }
       });
