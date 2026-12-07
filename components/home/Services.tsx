@@ -82,10 +82,17 @@ export default async function Services() {
               {s.moreText.map((t) => <p key={t}>{t}</p>)}
             </Accordion>
             <div className="mt-auto rounded-[10px] border border-[#d3dccd] bg-surface-faq p-[18px]">
-              <div className="min-h-[104px]">
-                <strong className="block font-serif text-[28px] leading-[1.4] font-normal text-green">{money(catalog[s.cartId].price)}</strong>
-                <small className="block text-[12px] leading-[21.6px] text-muted">{withBreaks([catalog[s.cartId].meta, ...s.priceNote.map((n) => n.replace('{individual}', individual))])}</small>
-              </div>
+              {/* Үнэ шууд харагдахгүй: «Үнэ харах» дарж нээнэ (details — JS-гүй ч ажиллана) */}
+              <details className="price-reveal">
+                <summary className="-mx-1.5 flex items-center justify-between gap-4 rounded-md px-1.5 py-[7px] text-[14px] leading-[21px] font-semibold text-green transition-colors hover:bg-[#dfe7d8]">
+                  Үнэ харах
+                  <span className="plus flex-none text-[20px] leading-[20px] font-normal text-plus" aria-hidden="true">+</span>
+                </summary>
+                <div className="pt-2 pb-1">
+                  <strong className="block font-serif text-[28px] leading-[1.4] font-normal text-green">{money(catalog[s.cartId].price)}</strong>
+                  <small className="block text-[12px] leading-[21.6px] text-muted">{withBreaks([catalog[s.cartId].meta, ...s.priceNote.map((n) => n.replace('{individual}', individual))])}</small>
+                </div>
+              </details>
               <CalButton event="consult" product={s.cartId} className="mt-3 min-h-12 w-full justify-between px-4 py-3">Зөвлөгөөний цаг товлох</CalButton>
               <AddToCart id={s.cartId} className="mt-2 w-full">Сагсанд нэмэх</AddToCart>
             </div>
