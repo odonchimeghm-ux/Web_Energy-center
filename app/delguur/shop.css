@@ -1,0 +1,216 @@
+/* =========================================================
+   Дэлгүүр хуудас: олон төлөвтэй хэсгүүд (хуучин shop.css + shop-refresh.css-ээс).
+   Энгийн хэв маяг нь компонентын Tailwind класс; энд зөвхөн
+   огтолсон товч, pseudo элементтэй хээ, hover/сонголтын төлөв, томруулах цонх.
+   ========================================================= */
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* Огтолсон булантай товч ------------------------------------------ */
+  .s-btn {
+    --cut: 8px;
+    --btn-bg: #2b503e;
+    --shape: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%);
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 52px;
+    padding: 0 26px;
+    border: 1px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 22.4px;
+    white-space: nowrap;
+    transition: color 250ms var(--ease-fill);
+  }
+  .s-btn-outline {
+    --btn-bg: #9dac95;
+    /* 1px хүрээг огтлолтой нь хамт зурна */
+    --ring: polygon(evenodd,
+      0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 0,
+      1px 1px, 1px calc(100% - 1px), calc(100% - var(--cut) - .41px) calc(100% - 1px),
+      calc(100% - 1px) calc(100% - var(--cut) - .41px), calc(100% - 1px) 1px, 1px 1px);
+    color: #345140;
+  }
+  .s-btn::before,
+  .s-btn::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    clip-path: var(--shape);
+  }
+  .s-btn::before { z-index: -2; background: var(--btn-bg); }
+  .s-btn-outline::before { clip-path: var(--ring); }
+  /* Hover: accent зүүнээс баруун тийш дүүрнэ; текст бараан ногоон (4.7:1) */
+  .s-btn::after {
+    z-index: -1;
+    background: var(--color-accent);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 250ms var(--ease-fill);
+  }
+  .s-btn:hover,
+  .s-btn:focus-visible { color: #243f35; }
+  .s-btn:hover::after,
+  .s-btn:focus-visible::after { transform: scaleX(1); }
+  .s-btn:focus-visible { border-radius: 0; }
+  /* Бараан төгсгөлийн хавтан дээр */
+  .s-btn-light { --btn-bg: #f4f6ee; color: #243f35; }
+  .s-btn-outline-light { --btn-bg: #b6c8b6; color: #fff; }
+  @media (prefers-reduced-motion: reduce) {
+    .s-btn::after { transition: none !important; }
+  }
+
+  /* Ном: нуман дэвсгэр, hover-т хазайна ------------------------------ */
+  .s-book-arch::before {
+    content: "";
+    position: absolute;
+    inset: -44px -40px -28px;
+    z-index: -1;
+    border-radius: 999px 999px 14px 14px;
+    background: linear-gradient(180deg, #edf2e6 0%, #f5f8f1 72%, rgba(245, 248, 241, 0) 100%);
+  }
+  .s-book-cover {
+    box-shadow: 0 22px 34px -18px rgba(28, 52, 40, .45), 0 2px 6px rgba(28, 52, 40, .12);
+  }
+
+  /* Номын картаас «Мэдэхээс дадал руу» руу тохойлдсон шугам */
+  .s-about { --about-gap: 48px; }
+  .s-about-head::before {
+    content: "";
+    position: absolute;
+    top: calc(-1 * var(--about-gap));
+    left: 26px;
+    width: 12px;
+    height: calc(var(--about-gap) + 9.6px); /* картаас жижиг гарчгийн голч хүртэл */
+    border-left: 1.5px solid #c3cfb9;
+    border-bottom: 1.5px solid #c3cfb9;
+    border-bottom-left-radius: 8px;
+    pointer-events: none;
+  }
+  @media (max-width: 900px) {
+    .s-about { --about-gap: 40px; }
+  }
+
+  /* Галерей: идэвхтэй жижиг зургаас том зураг руу заасан сум ------------- */
+  .s-thumb[aria-pressed="true"]::before {
+    content: "";
+    position: absolute;
+    top: -7px;
+    left: 50%;
+    border: 6px solid transparent;
+    border-top: 0;
+    border-bottom-color: #92a17a;
+    transform: translateX(-50%);
+  }
+
+  /* 3 алхам: ✦ тэмдэг ба тэдгээрийг холбосон шугам ------------------- */
+  .s-features li::before {
+    content: "✦";
+    position: absolute;
+    top: -.5px;
+    left: 0;
+    width: 20px;
+    color: #8a9a6c;
+    font-size: 21px;
+    line-height: 29.4px;
+    text-align: center;
+  }
+  .s-features li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 30px;
+    bottom: -16px;
+    left: 9.5px;
+    width: 1px;
+    background: #c3cfb9;
+  }
+
+  /* Бэлгийн карт: баруун дээд буланд бүдэг, хазайсан бэлгийн икон ------ */
+  .s-offer::after {
+    content: "";
+    position: absolute;
+    top: 18px;
+    right: 20px;
+    width: 58px;
+    height: 58px;
+    background: url("/assets/shop/icon-gift.svg") center / contain no-repeat;
+    opacity: .1;
+    transform: rotate(-12deg);
+    pointer-events: none;
+  }
+
+  /* Дэвтрийн дотор: цэгэн цаас ------------------------------------- */
+  .s-inside-photo {
+    background: #fff radial-gradient(circle, #e1e7d9 1px, transparent 1.3px) 0 0 / 14px 14px;
+  }
+  /* Хүрээний гэрэл (SpotCard): дээд хэсэг нь цагаан зурагтай тул туяаг зургийн
+     доор биш дээр нь «multiply»-гаар холино — цагаан дэвсгэр бүдэг ногоовтор болно. */
+  .s-inside-card { --spot-ring: #4d6a45; --spot-tint: #e2ebd8; }
+  /* Ном: цагаан карт, ногоон хүрээ. Бэлэг: цөцгий карт тул алтлаг хүрээ, туяа */
+  .s-book { --spot-ring: #4d6a45; --spot-tint: #edf2e7; }
+  .s-offer { --spot-ring: #a08850; --spot-tint: #f7eed3; }
+  .s-inside-card .spot-card-glow { z-index: 2; mix-blend-mode: multiply; }
+
+  /* Hover-т дээш гулсдаг тул transform-ийг энд (Tailwind-ийн translate биш) */
+  .s-inside-photo img { transform: translateX(-50%); }
+
+  /* Хөдөлгөөн: зөвхөн hover үед, бага зэрэг -------------------------- */
+  @media (prefers-reduced-motion: no-preference) {
+    .s-gallery-main img { transition: opacity .25s ease; }
+    .s-gallery-main img.is-swapping { opacity: 0; }
+
+    .s-book-cover { transition: transform .4s ease, box-shadow .4s ease; }
+    .s-offer { transition: box-shadow .3s ease; }
+    .s-offer::after,
+    .s-offer .s-gift-icon { transition: transform .35s ease; }
+    .s-inside-card { transition: box-shadow .3s ease; }
+    .s-inside-photo img { transition: transform .5s ease; }
+    @media (hover: hover) {
+      .s-book:hover .s-book-cover {
+        transform: translateY(-4px) rotate(-1.5deg);
+        box-shadow: 0 30px 40px -20px rgba(28, 52, 40, .5), 0 2px 6px rgba(28, 52, 40, .12);
+      }
+      .s-offer:hover { box-shadow: 0 14px 30px rgba(110, 90, 40, .09); }
+      .s-offer:hover::after { transform: rotate(-4deg); }
+      .s-offer:hover .s-gift-icon { transform: rotate(-8deg); }
+      .s-inside-card:hover { box-shadow: 0 14px 30px rgba(25, 62, 51, .09); }
+      /* Зураг дээш гулсаж хуудасны дараагийн хэсгийг харуулна */
+      .s-inside-card:hover .s-inside-photo img { transform: translate(-50%, -14px); }
+    }
+
+    /* Карт ээлжлэн гарч ирнэ (100 / 220ms) */
+    .reveal-on .s-inside .s-inside-card {
+      opacity: 0;
+      translate: 0 16px;
+      transition: opacity .6s ease var(--d, .1s), translate .6s ease var(--d, .1s), box-shadow .3s ease;
+    }
+    .reveal-on .s-inside .s-inside-card:nth-child(2) { --d: .22s; }
+    .reveal-on .s-inside.is-visible .s-inside-card { opacity: 1; translate: none; }
+  }
+
+  /* Томруулсан зургийн цонх ----------------------------------------- */
+  .s-lightbox {
+    max-width: min(92vw, 900px);
+    max-height: 92vh;
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 14px;
+    background: #fffdf8;
+    overflow: visible;
+  }
+  .s-lightbox::backdrop { background: rgba(23, 38, 30, .72); }
+  .s-lightbox img {
+    max-width: 100%;
+    max-height: 92vh;
+    border-radius: 14px;
+    object-fit: contain;
+  }
+}

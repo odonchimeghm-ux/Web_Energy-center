@@ -1,0 +1,386 @@
+/* =========================================================
+   Энержи сэтгэл зүйн төв — Tailwind CSS
+   Өнгө, фонт, хэмжээ нь хуучин styles.css + site.css + home.css-тэй яг ижил.
+   Энгийн загвар нь компонент дотор Tailwind класс; энд зөвхөн
+   pseudo элемент, төлөвөөс хамаарах нарийн дүрэм (огтолсон товч, давхарлалт г.м.).
+   ========================================================= */
+
+@import "tailwindcss";
+@import "./styles/cart.css" layer(components);
+
+/* Хуучин CSS-ийн хуваах цэгүүд: max-width 640 / 900 / 1100, min-width 1024 / 1101–1340.
+   Компонентод "max-md:" = хуучин "@media (max-width: 900px)" гэх мэт. */
+@theme {
+  --breakpoint-*: initial;
+  --breakpoint-sm: 641px;
+  --breakpoint-md: 901px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1101px;
+  --breakpoint-2xl: 1341px;
+
+  --color-bg: #faf9f4;
+  --color-ink: #26382d;
+  --color-body: #46584c;
+  --color-muted: #526455;
+  --color-green: #2b4738;
+  --color-green-deep: #304a3a;
+  --color-eyebrow: #4d6655;
+  --color-eyebrow-line: #7c957d;
+  --color-label: #4e6957;
+  --color-plus: #56715b;
+  --color-symbol: #58745e;
+  --color-line: #d4dbcf;
+  --color-line-soft: #c7d1c4;
+  --color-accent: #8fae8b;
+
+  --color-surface-hero: #d8dfd0;
+  --color-surface-facts: #edf0e6;
+  --color-surface-photo: #e5eadf;
+  --color-surface-card: #f0f3eb;
+  --color-surface-panel: #f0f2ea;
+  --color-surface-values: #e9eee3;
+  --color-surface-faq: #fffef9;
+
+  --ease-spring: cubic-bezier(.2, 0, 0, 1);
+  --ease-fill: cubic-bezier(.33, 0, 0, 1);
+}
+
+/* next/font-ийн хувьсагч (html дээр) */
+@theme inline {
+  --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: var(--font-lora), Georgia, serif;
+  --font-manrope: var(--font-manrope-face), "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* html дээрх төлөвийн классууд (layout-ийн <head> скрипт ба хөдөлгөөний компонентууд нэмнэ) */
+@custom-variant js (&:where(.js *));
+@custom-variant reveal (&:where(.reveal-on *));
+@custom-variant stack (&:where(.stack-on *));
+@custom-variant menu-open (&:where(.menu-open *));
+
+:root {
+  --container: 1184px;
+  --gutter: 24px;
+  --contour: rgb(38 56 45 / .07);
+
+  /* Хуучин нэрс: styles/cart.css болон public/ доторх хуудсуудтай нийцүүлэх */
+  --bg: var(--color-bg);
+  --ink: var(--color-ink);
+  --text: var(--color-body);
+  --muted: var(--color-muted);
+  --green: var(--color-green);
+  --label: var(--color-label);
+  --line: var(--color-line);
+  --sans: var(--font-sans);
+  --lora: var(--font-serif);
+}
+@media (max-width: 640px) {
+  :root { --gutter: 16px; }
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--color-bg);
+    color: var(--color-body);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  strong { font-weight: 700; }
+
+  :focus-visible {
+    outline: 2px solid var(--color-green);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  summary { cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+}
+
+/* Сургалт хуудасны 1160px багана (хуучин .t-container) */
+@utility wrap-1160 {
+  width: min(1160px, 100% - 2 * var(--gutter));
+  margin-inline: auto;
+}
+
+/* Төв багана (хуучин .container). Tailwind-ийн "container"-тэй андуурахгүйн тулд нэрийг өөрчилсөн. */
+@utility wrap {
+  width: min(var(--container), 100% - 2 * var(--gutter));
+  margin-inline: auto;
+}
+
+@layer components {
+  /* Огтолсон булантай товч ---------------------------------------- */
+  .btn {
+    --cut: 8px;
+    --btn-bg: var(--color-green);
+    --btn-ink: #fff;
+    --shape: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%);
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    border: 1px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    color: var(--btn-ink);
+    font-size: 14px;
+    line-height: 23.1px;
+    transition: color 250ms var(--ease-fill);
+  }
+  .btn-primary { font-weight: 680; }
+  .btn-light { --btn-bg: #f4f6ee; --btn-ink: var(--color-green); }
+  .btn-outline {
+    --btn-bg: #b6c8b6;
+    /* 1px хүрээг огтлолтой нь хамт зурна */
+    --ring: polygon(evenodd,
+      0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 0,
+      1px 1px, 1px calc(100% - 1px), calc(100% - var(--cut) - .41px) calc(100% - 1px),
+      calc(100% - 1px) calc(100% - var(--cut) - .41px), calc(100% - 1px) 1px, 1px 1px);
+  }
+  .btn::before,
+  .btn::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    clip-path: var(--shape);
+  }
+  .btn::before { z-index: -2; background: var(--btn-bg); }
+  .btn-outline::before { clip-path: var(--ring); }
+
+  /* Hover: accent өнгө зүүнээс баруун тийш дүүрнэ */
+  .btn::after {
+    z-index: -1;
+    background: var(--color-accent);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 250ms var(--ease-fill);
+  }
+  .btn img {
+    flex: none;
+    transition: transform 250ms var(--ease-fill), filter 250ms var(--ease-fill);
+  }
+  /* Контраст: accent дээр цагаан 2.4:1 тул текст ink (5.1:1) болно */
+  .btn:hover,
+  .btn:focus-visible { color: var(--color-ink); }
+  .btn:hover::after,
+  .btn:focus-visible::after { transform: scaleX(1); }
+  .btn:hover img,
+  .btn:focus-visible img { transform: translateX(4px); }
+  .btn-primary:hover img,
+  .btn-outline:hover img,
+  .btn-primary:focus-visible img,
+  .btn-outline:focus-visible img { filter: brightness(0) opacity(.85); }
+  .btn:focus-visible { border-radius: 0; }
+
+  /* Accordion-ийн "+" тэмдэг нээгдэхэд эргэнэ */
+  .plus { transition: transform .2s ease; }
+  details[open] > summary .plus { transform: rotate(45deg); }
+
+  /* Үг үгээр гарч ирэх гарчиг (SplitHeading) ---------------------- */
+  .split .w { display: inline-block; }
+  .reveal-on .split .w {
+    opacity: 0;
+    transform: translateY(.35em);
+    transition:
+      opacity 600ms var(--ease-spring) calc(var(--i, 0) * 90ms),
+      transform 600ms var(--ease-spring) calc(var(--i, 0) * 90ms);
+  }
+  .reveal-on .is-split-in .w { opacity: 1; transform: none; }
+
+  /* Контур шугамын дэвсгэр (Contour) -------------------------------- */
+  .contour {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    color: var(--contour);
+  }
+
+  /* Давхарлан наалдах хэсгүүд (≥1024px, StackController .stack-on нэмнэ) */
+  .stack-layer,
+  .stack-cover,
+  .stack-rest {
+    background: var(--page-bg, var(--color-bg));
+    /* Доторх элементийн margin гадагш гоожиж тунгалаг зурвас үүсгэхгүй */
+    display: flow-root;
+  }
+  /* Контуртай давхаргад canvas-ийн суурь; ≥1024px дээр sticky болно */
+  .stack-layer { position: relative; }
+  .stack-cover { position: relative; }
+  .stack-rest { position: relative; z-index: 2; }
+  @media (min-width: 1024px) {
+    .stack-on .stack-layer {
+      position: sticky;
+      top: var(--stick-top, 0px);
+      overflow: clip;
+      border-radius: calc(var(--p, 0) * 24px);
+      transform: scale(calc(1 - .04 * var(--p, 0)));
+      transform-origin: 50% 100%;
+    }
+    /* Хавтангийн дээд ирмэг шулуун биш: доорх долгио (::before) түүнийг уусгана */
+    .stack-on .stack-sheet { border-radius: 0 0 calc(var(--p, 0) * 24px) calc(var(--p, 0) * 24px); }
+    .stack-on .stack-cover.stack-sheet { border-radius: 0; }
+    /* Ууссан долгио: дараагийн хэсгийн дээд ирмэг дээр (--edge), түүний өнгөөр (--wave-color).
+       Хоёр бүдэг долгио хоорондоо огтлолцож, гүйлгэх тусам (--p) эсрэг тийш урсана.
+       --p = 0 үед (хэсгүүд давхцаагүй) харагдахгүй. --edge, --wave-color-г StackController тооцно. */
+    .stack-on .stack-layer::before {
+      --wave-h: 96px;
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      /* Доод 8px нь дараагийн хэсгийн доор далдлагдана: маскийн ирмэгийн бүдэг мөр шугам болж харагдахгүй */
+      top: calc(var(--edge, 200%) - var(--wave-h) + 8px);
+      height: var(--wave-h);
+      z-index: 6;
+      pointer-events: none;
+      background: var(--wave-color, var(--page-bg, var(--color-bg)));
+      opacity: min(1, calc(var(--p, 0) * 8));
+      -webkit-mask:
+        url("/assets/images/fold/wave-a.svg") calc(var(--p, 0) * -900px) 100% / 1200px 100% repeat-x,
+        url("/assets/images/fold/wave-b.svg") calc(var(--p, 0) * 640px) 100% / 720px 100% repeat-x;
+      -webkit-mask-composite: source-in;
+      mask:
+        url("/assets/images/fold/wave-a.svg") calc(var(--p, 0) * -900px) 100% / 1200px 100% repeat-x,
+        url("/assets/images/fold/wave-b.svg") calc(var(--p, 0) * 640px) 100% / 720px 100% repeat-x;
+      mask-composite: intersect;
+    }
+    .stack-on .stack-layer::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      background: #13201a;
+      opacity: calc(var(--p, 0) * .2);
+    }
+  }
+
+  /* Mobile цэсний хоёр зураас → X */
+  .menu-toggle-bars::before,
+  .menu-toggle-bars::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 1.5px;
+    background: currentColor;
+    transition: transform 300ms var(--ease-spring), top 300ms var(--ease-spring);
+  }
+  .menu-toggle-bars::before { top: 0; }
+  .menu-toggle-bars::after { top: calc(100% - 1.5px); }
+  .menu-open .menu-toggle-bars::before { top: calc(50% - .75px); transform: rotate(45deg); }
+  .menu-open .menu-toggle-bars::after { top: calc(50% - .75px); transform: rotate(-45deg); }
+  @media (max-width: 1100px) {
+    html.menu-open { overflow: hidden; }
+  }
+
+  /* Хэсгүүд аажмаар тодорно (Reveal) ------------------------------- */
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal-on .reveal {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 600ms var(--ease-spring), transform 600ms var(--ease-spring);
+    }
+    .reveal-on .reveal.is-visible { opacity: 1; transform: none; }
+    /* Сургалт, Дэлгүүр, Уулзалт: ease (spring биш) */
+    .reveal-on .reveal.reveal-ease { transition: opacity .6s ease, transform .6s ease; }
+  }
+
+  /* Үйлчилгээний карт: том бүдэг дугаар, hover, ээлжлэн гарах ------ */
+  .cards { counter-reset: card; }
+  .svc-card {
+    counter-increment: card;
+    filter: drop-shadow(0 3px 0 #dce3d5);
+  }
+  .svc-card::after {
+    content: counter(card, decimal-leading-zero);
+    position: absolute;
+    top: -14px;
+    right: 12px;
+    color: var(--color-green);
+    font-family: var(--font-serif);
+    font-size: 104px;
+    line-height: 1;
+    letter-spacing: -.04em;
+    opacity: .045;
+    pointer-events: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .svc-card { transition: transform .25s ease, filter .25s ease; }
+    .svc-card .card-num { transition: transform .3s ease; }
+    @media (hover: hover) {
+      .svc-card:hover { transform: translateY(-3px); filter: drop-shadow(0 6px 0 #dce3d5); }
+      .svc-card:hover .card-num { transform: rotate(-4deg); }
+    }
+    .reveal-on .cards .svc-card {
+      opacity: 0;
+      translate: 0 16px;
+      transition: opacity .6s ease var(--d, 0s), translate .6s ease var(--d, 0s), transform .25s ease, filter .25s ease;
+    }
+    .reveal-on .cards .svc-card:nth-child(2) { --d: .12s; }
+    .reveal-on .cards .svc-card:nth-child(3) { --d: .24s; }
+    .reveal-on .is-visible .cards .svc-card { opacity: 1; translate: none; }
+  }
+
+  /* Тоон үзүүлэлтийн bar нэг удаа өснө (CountUp .is-counted нэмнэ) */
+  .reveal-on .count-bars .bar-fill {
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 700ms var(--ease-spring);
+  }
+  .reveal-on .count-bars > :nth-child(2) .bar-fill { transition-delay: 120ms; }
+  .reveal-on .count-bars.is-counted .bar-fill { clip-path: inset(0); }
+
+  /* Хүрээний гэрэл (components/site/SpotCard.tsx) ------------------ */
+  /* Хулганы ойролцоох хүрээ тодорч, дотор нь бүдэг туяа үүснэ.
+     Өнгийг картад --spot-ring (хүрээ), --spot-tint (туяа)-аар өгч болно. */
+  .spot-card { position: relative; isolation: isolate; --spot-x: 50%; --spot-y: 50%; --spot-o: 0; }
+  .spot-card-glow,
+  .spot-card-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: var(--spot-o);
+    transition: opacity .35s ease;
+  }
+  .spot-card-glow {
+    z-index: -1;
+    background: radial-gradient(300px circle at var(--spot-x) var(--spot-y), var(--spot-tint, #e8eedf), transparent 70%);
+  }
+  .spot-card-ring {
+    z-index: 3;
+    padding: 1.5px;
+    background: radial-gradient(220px circle at var(--spot-x) var(--spot-y), var(--spot-ring, #4d6a45), transparent 65%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+  @media (hover: none), (pointer: coarse) {
+    .spot-card-glow, .spot-card-ring { display: none; }
+  }
+
+  /* Хөдөлгөөн багасгах тохиргоо: шууд харуулна --------------------- */
+  @media (prefers-reduced-motion: reduce) {
+    .btn::after,
+    .btn img,
+    .menu-toggle-bars::before,
+    .menu-toggle-bars::after,
+    .spot-card-glow,
+    .spot-card-ring { transition: none !important; }
+    .btn:hover img,
+    .btn:focus-visible img { transform: none; }
+  }
+}

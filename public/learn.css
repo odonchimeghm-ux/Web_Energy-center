@@ -1,0 +1,776 @@
+/* =========================================================
+   Энержи сэтгэл зүйн төв — "Миний хичээл" хэсэг
+   nevtreh.html · minii-hicheel.html · hicheel.html
+   Ачаалах дараалал: styles.css → site.css → learn.css → cart.css
+   ========================================================= */
+
+.page-learn {
+  /* Гарчиг: Lora (Ө, Ү үсэг cyrillic-ext-д багтана) */
+  --serif: var(--lora);
+  --l-card: #fffef9;
+  --l-soft: #f0f3eb;
+  --l-track: #e1e7db;
+  --l-done: #3f6b4f;
+  --l-radius: 16px;
+}
+
+.l-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--eyebrow);
+  font-size: 12px;
+  font-weight: 750;
+  line-height: 1.5;
+  letter-spacing: 1.7px;
+  text-transform: uppercase;
+}
+.l-eyebrow::before {
+  content: "";
+  flex: none;
+  width: 17px;
+  height: 1px;
+  background: var(--eyebrow-line);
+}
+
+.l-title {
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: clamp(36px, 5vw, 64px);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+}
+.l-h2 {
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: clamp(26px, 3vw, 34px);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+.l-h3 {
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.l-lead {
+  max-width: 60ch;
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.7;
+}
+.l-muted { color: var(--muted); }
+
+/* Товч: site.css-ийн огтолсон .btn-ийг ашиглана ------------------- */
+.page-learn main .btn {
+  min-height: 48px;
+  padding: 12px 20px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 680;
+  cursor: pointer;
+}
+.page-learn main .btn[disabled] { cursor: default; opacity: .55; }
+.page-learn main .btn svg { flex: none; width: 16px; height: 16px; }
+
+/* Цайвар дэвсгэр дээрх хүрээтэй товч */
+.btn-outline.l-btn-line {
+  --btn-bg: var(--green);
+  --btn-ink: var(--green);
+  font-weight: 650;
+}
+.btn-outline.l-btn-line:hover,
+.btn-outline.l-btn-line:focus-visible { color: var(--ink); }
+
+.l-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--green);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.l-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Явцын мөр ------------------------------------------------------- */
+.l-progress { display: grid; gap: 8px; }
+.l-progress-text {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+.l-progress-text strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+.l-bar {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--l-track);
+}
+.l-bar > span {
+  display: block;
+  width: calc(var(--pct, 0) * 1%);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--green);
+  transition: width 700ms cubic-bezier(.2, 0, 0, 1);
+}
+
+/* Маягт ----------------------------------------------------------- */
+.l-form { display: grid; gap: 18px; }
+.l-field { display: grid; gap: 6px; }
+.l-field > span,
+.l-field legend,
+.l-field-label {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 650;
+}
+.l-field small { color: var(--muted); font-size: 13px; }
+.l-input,
+.l-textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 14px;
+  border: 1px solid #c9d3c5;
+  border-radius: 8px;
+  background: var(--l-card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+}
+.l-textarea { min-height: 112px; resize: vertical; line-height: 1.6; }
+.l-input:focus-visible,
+.l-textarea:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 1px;
+  border-color: var(--green);
+}
+.l-input[aria-invalid="true"] { border-color: #a5432c; }
+
+.l-pass { position: relative; }
+.l-pass .l-input { padding-right: 52px; }
+.l-pass-toggle {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.l-pass-toggle svg { width: 20px; height: 20px; }
+.l-pass-toggle[aria-pressed="true"] { color: var(--green); }
+
+.l-msg {
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.l-msg-error { background: #f8e9e4; color: #8a2f1c; }
+.l-msg-info { background: var(--l-soft); color: var(--ink); }
+.l-msg-ok { background: #e3efe1; color: #24452f; }
+
+
+/* =========================================================
+   1. Нэвтрэх хуудас
+   ========================================================= */
+.l-auth {
+  padding: 40px 0 72px;
+  overflow: clip;
+}
+.l-auth-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 480px);
+  gap: 32px;
+  align-items: stretch;
+}
+.l-auth-art {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 14px;
+  min-height: 560px;
+  padding: 40px;
+  overflow: hidden;
+  border-radius: 20px;
+  color: #fff;
+}
+.l-auth-art > img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.l-auth-art::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgb(19 32 26 / .05) 30%, rgb(19 32 26 / .72));
+}
+.l-auth-art .l-eyebrow { color: #e5eadf; }
+.l-auth-art .l-eyebrow::before { background: #e5eadf; }
+.l-auth-quote {
+  max-width: 14ch;
+  font-family: var(--serif);
+  font-size: clamp(32px, 3.4vw, 46px);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+
+.l-auth-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 44px 40px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--l-card);
+}
+.l-auth-view { display: grid; gap: 22px; }
+.js .l-auth-view[hidden] { display: none; }
+.l-auth-view .l-title { font-size: clamp(34px, 4vw, 46px); }
+.l-auth-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.l-auth .btn { width: 100%; justify-content: center; }
+.l-auth-switch {
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  color: var(--text);
+  font-size: 14px;
+}
+.l-auth-sent-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #e3efe1;
+  color: var(--green);
+}
+.l-auth-sent-icon svg { width: 26px; height: 26px; }
+
+@media (max-width: 900px) {
+  .l-auth { padding: 20px 0 56px; }
+  .l-auth-grid { grid-template-columns: 1fr; gap: 16px; }
+  .l-auth-art { min-height: 0; padding: 28px 24px; aspect-ratio: 16 / 7; }
+  .l-auth-quote { font-size: 28px; max-width: none; }
+}
+@media (max-width: 640px) {
+  .l-auth-art { aspect-ratio: auto; min-height: 150px; }
+  .l-auth-card { padding: 28px 20px; border-radius: 16px; }
+}
+
+/* =========================================================
+   2. Миний хичээл
+   ========================================================= */
+.l-head {
+  position: relative;
+  isolation: isolate;
+  padding: 64px 0 40px;
+}
+.l-head-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 40px;
+}
+.l-head .l-title { margin-top: 14px; }
+.l-head .l-lead { margin-top: 16px; }
+.l-account {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 10px 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: var(--l-card);
+  font-size: 14px;
+}
+.l-account-mail { color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
+.l-account .l-link { padding: 6px 10px; border-radius: 99px; background: var(--l-soft); }
+
+.l-section { padding: 24px 0 48px; }
+.l-section + .l-section { padding-top: 8px; }
+.l-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.l-section-count { color: var(--muted); font-size: 14px; }
+
+/* Худалдаж авсан сургалтын карт */
+.l-course {
+  display: grid;
+  grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--l-card);
+}
+.l-course + .l-course { margin-top: 16px; }
+.l-course-media {
+  position: relative;
+  min-height: 260px;
+  background: var(--surface-photo);
+}
+.l-course-media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.l-course-body {
+  display: grid;
+  align-content: center;
+  gap: 18px;
+  padding: 32px 36px;
+}
+.l-course-title { font-size: clamp(28px, 3vw, 36px); }
+.l-course-sub { margin-top: 4px; color: var(--text); }
+.l-course-next {
+  color: var(--text);
+  font-size: 14px;
+}
+.l-course-next strong { color: var(--ink); }
+.l-course-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+
+/* Бусад сургалт: мөр */
+.l-offer {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 24px;
+  padding: 16px 20px 16px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--l-radius);
+  background: var(--l-card);
+}
+.l-offer + .l-offer { margin-top: 12px; }
+.l-offer-img {
+  width: 112px;
+  height: 84px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--surface-photo);
+}
+.l-offer-img img { width: 100%; height: 100%; object-fit: cover; }
+.l-offer-meta { margin-top: 2px; color: var(--muted); font-size: 14px; }
+.l-offer-side { display: flex; align-items: center; gap: 20px; }
+.l-price {
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Хоосон / нэвтрэх шаардлагатай төлөв */
+.l-empty {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  padding: 32px;
+  border: 1px dashed #b9c6b4;
+  border-radius: var(--l-radius);
+  background: rgb(240 243 235 / .6);
+}
+.l-empty .l-h3 { font-size: 22px; }
+.l-empty-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+@media (max-width: 900px) {
+  .l-head { padding: 40px 0 28px; }
+  .l-course { grid-template-columns: 1fr; }
+  .l-course-media { min-height: 0; aspect-ratio: 16 / 9; }
+  .l-course-body { padding: 24px; }
+  .l-offer { grid-template-columns: 88px minmax(0, 1fr); gap: 16px; }
+  .l-offer-img { width: 88px; height: 66px; }
+  .l-offer-side { grid-column: 1 / -1; justify-content: space-between; }
+}
+@media (max-width: 640px) {
+  .l-account { width: 100%; justify-content: space-between; border-radius: 14px; }
+  .l-course-actions .btn { width: 100%; justify-content: space-between; }
+  .l-empty { padding: 24px 20px; }
+  .l-empty-actions .btn { flex: 1 1 140px; }
+}
+
+/* =========================================================
+   3. Хичээл үзэх
+   ========================================================= */
+.l-player { padding: 24px 0 72px; }
+
+.l-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-bottom: 20px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.l-crumbs a { color: var(--green); font-weight: 600; }
+.l-crumbs a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.l-layout {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  grid-template-areas:
+    "side stage"
+    "side info";
+  grid-template-rows: auto 1fr;
+  gap: 28px 40px;
+  align-items: start;
+}
+.l-stage { grid-area: stage; display: grid; gap: 18px; min-width: 0; }
+.l-side { grid-area: side; }
+.l-info { grid-area: info; display: grid; gap: 36px; min-width: 0; }
+
+.l-stage .l-title { font-size: clamp(30px, 3.6vw, 48px); }
+
+/* Видео */
+.l-video {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #1d2f24;
+  color: #fff;
+}
+.l-video > img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: .55;
+}
+.l-video::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(circle at 50% 50%, rgb(19 32 26 / .25), rgb(19 32 26 / .7));
+}
+.l-video-center {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  max-width: 420px;
+  padding: 24px;
+  text-align: center;
+}
+.l-play {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border: 1px solid rgb(255 255 255 / .5);
+  border-radius: 50%;
+  background: rgb(255 255 255 / .14);
+  backdrop-filter: blur(6px);
+}
+.l-play svg { width: 26px; height: 26px; margin-left: 4px; }
+.l-video-note { color: #e5eadf; font-size: 14px; line-height: 1.5; }
+.l-video-lock {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / .16);
+}
+.l-video-lock svg { width: 24px; height: 24px; }
+.l-video-title {
+  font-family: var(--serif);
+  font-size: clamp(20px, 2.4vw, 28px);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.l-video .btn-light { min-height: 48px; padding: 12px 20px; font-size: 15px; }
+.l-video :focus-visible { outline-color: #f4f6ee; }
+
+/* Өмнөх · Үзэж дууслаа · Дараах */
+.l-actions {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+}
+.l-actions .l-done-btn { justify-self: center; min-width: 220px; }
+.l-actions .btn.is-done {
+  --btn-bg: #e3efe1;
+  --btn-ink: #24452f;
+}
+.l-actions .btn.is-done svg { color: var(--l-done); }
+.l-nav-btn[aria-disabled="true"] { pointer-events: none; opacity: .4; }
+
+/* Дадлага (асуулт, тэмдэглэл) */
+.l-practice {
+  display: grid;
+  gap: 24px;
+  padding: 32px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--l-card);
+}
+.l-practice fieldset { margin: 0; padding: 0; border: 0; }
+.l-q { display: grid; gap: 10px; }
+.l-q-num {
+  color: var(--eyebrow);
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: 1.4px;
+}
+.l-choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid #c9d3c5;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+}
+.l-choice + .l-choice { margin-top: 8px; }
+.l-choice:has(input:checked) { border-color: var(--green); background: #eef4eb; }
+.l-choice input { width: 18px; height: 18px; margin: 0; accent-color: var(--green); }
+.l-practice-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.l-saved { color: var(--l-done); font-size: 14px; font-weight: 600; }
+.l-placeholder { color: var(--muted); font-style: italic; }
+
+/* Хичээлийн тухай, материал */
+.l-block { display: grid; gap: 14px; }
+.l-block .l-h2 { font-size: 26px; }
+.l-day {
+  display: grid;
+  gap: 12px;
+  padding: 24px;
+  border-radius: var(--l-radius);
+  background: var(--l-soft);
+}
+.l-day-list { display: grid; gap: 6px; }
+.l-day-list li { position: relative; padding-left: 20px; color: var(--ink); }
+.l-day-list li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: .72em;
+  width: 8px;
+  height: 1px;
+  background: var(--green);
+}
+.l-files { display: grid; gap: 8px; }
+.l-file {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--l-card);
+}
+
+/* Хажуугийн цэс: эвхэгддэг модуль, хичээлүүд */
+.l-side {
+  position: sticky;
+  top: 20px;
+  display: grid;
+  gap: 0;
+  max-height: calc(100vh - 40px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--l-card);
+}
+.l-side-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  gap: 12px;
+  padding: 20px 20px 18px;
+  border-bottom: 1px solid var(--line);
+  background: var(--l-card);
+}
+.l-side-title { color: var(--ink); font-family: var(--serif); font-size: 22px; line-height: 1.2; }
+
+.l-mod { border-bottom: 1px solid var(--line); }
+.l-mod:last-child { border-bottom: 0; }
+.l-mod > summary {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto 16px;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px 14px 20px;
+  cursor: pointer;
+  list-style: none;
+}
+.l-mod > summary::-webkit-details-marker { display: none; }
+.l-mod > summary:hover { background: rgb(240 243 235 / .7); }
+.l-mod > summary:focus-visible { outline-offset: -2px; border-radius: 0; }
+.l-mod-num {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--l-soft);
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+.l-mod.is-complete .l-mod-num { background: var(--green); color: #fff; }
+.l-mod-name { display: grid; color: var(--ink); font-size: 14px; font-weight: 650; line-height: 1.35; }
+.l-mod-name small { color: var(--muted); font-size: 13px; font-weight: 400; }
+.l-mod-count { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.l-chev {
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+  transition: transform 250ms cubic-bezier(.2, 0, 0, 1);
+}
+.l-mod[open] .l-chev { transform: rotate(180deg); }
+
+.l-lessons { padding: 0 10px 12px; }
+.l-lesson {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 9px 12px 9px 14px;
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.l-lesson:hover { background: var(--l-soft); color: var(--ink); }
+.l-lesson[aria-current="page"] {
+  background: var(--green);
+  color: #fff;
+}
+.l-lesson[aria-current="page"] .l-tick { color: #fff; border-color: rgb(255 255 255 / .7); }
+.l-lesson:focus-visible { outline-offset: 0; }
+.l-lesson-type { display: block; color: inherit; font-size: 12px; opacity: .75; }
+
+/* Төлөвийн тэмдэг: үзээгүй ○ · үзсэн ✓ · түгжээтэй */
+.l-tick {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid #b6c3b2;
+  border-radius: 50%;
+  color: var(--l-done);
+}
+.l-tick svg { width: 12px; height: 12px; }
+.is-done .l-tick { border-color: var(--l-done); background: var(--l-done); color: #fff; }
+.l-lesson[aria-current="page"].is-done .l-tick { background: #fff; color: var(--green); border-color: #fff; }
+.is-locked .l-tick { border: 0; color: var(--muted); }
+.is-locked .l-tick svg { width: 15px; height: 15px; }
+
+@media (max-width: 1023px) {
+  .l-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "stage" "side" "info";
+    grid-template-rows: auto;
+    gap: 28px;
+  }
+  .l-side { position: static; max-height: none; overflow: visible; }
+  .l-side-head { position: static; border-radius: 18px 18px 0 0; }
+}
+@media (max-width: 640px) {
+  .l-player { padding-top: 16px; }
+  .l-video { border-radius: 14px; margin-inline: calc(var(--gutter) * -1); border-radius: 0; }
+  .l-actions { grid-template-columns: 1fr 1fr; }
+  .l-actions .l-done-btn { grid-column: 1 / -1; grid-row: 1; justify-self: stretch; min-width: 0; }
+  .l-actions .l-nav-btn { justify-content: center; padding-inline: 12px; }
+  .l-practice { padding: 22px 18px; }
+  .l-day { padding: 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .l-bar > span,
+  .l-chev { transition: none; }
+}
+
+/* Засвар: түр бичвэр шошго дотор тод болохгүй, тоо нэг мөрөнд */
+.l-field > .l-placeholder,
+.l-q .l-placeholder { color: var(--muted); font-weight: 400; }
+.l-section-count { white-space: nowrap; }
+@media (max-width: 900px) {
+  /* Гар утсанд зураг гэрэлтэй хэсэгтэй тул бичвэрийн ард бараан бүрхүүл */
+  .l-auth-art::before { background: linear-gradient(180deg, rgb(19 32 26 / .45), rgb(19 32 26 / .72)); }
+}
+
+/* Түгжээтэй хичээл: зөвхөн Өмнөх · Дараах; гар утсанд товч багтахаар видео өндөрсөнө */
+.l-actions.is-locked { grid-template-columns: auto auto; justify-content: space-between; }
+@media (max-width: 640px) {
+  .l-actions.is-locked { grid-template-columns: 1fr 1fr; }
+  .l-video.is-locked { aspect-ratio: auto; min-height: 56.25vw; padding: 28px 0; }
+}
+.l-auth-card > [data-auth-notice] { margin-bottom: 20px; }
+
+/* 3-р шат: жинхэнэ видео (Bunny Stream iframe), тэмдэглэл, тайлбар */
+.l-video.is-playing { background: #000; }
+.l-video.is-playing::before { display: none; }
+.l-video.is-playing iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.l-extra:empty { display: none; }
+.l-q-text { color: var(--ink); font-weight: 600; line-height: 1.45; }
+.l-saved.is-error { color: #8a2f1c; }
+.l-prose { display: grid; gap: 12px; }
+.l-stage > [data-done-error] { justify-self: center; }
