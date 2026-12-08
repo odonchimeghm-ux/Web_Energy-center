@@ -36,6 +36,12 @@ function MailIcon({ variant }: Props) {
   return <svg className={ICON_SVG} viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>;
 }
 
+function FacebookIcon() {
+  return <svg className={ICON_SVG} viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" /></svg>;
+}
+
+const FACEBOOK_URL = 'https://www.facebook.com/profile.php?id=61572263194211';
+
 export default function SiteFooter({ variant = 'home' }: Props) {
   return (
     <footer className="site-footer relative isolate m-4 overflow-clip rounded-[20px] bg-green-deep px-[max(44px,calc((100%_-_var(--container))/2))] pt-14 pb-7 font-sans text-[16px] leading-[1.65] text-[#c9d4c6] max-md:px-6 max-md:pt-10 max-md:pb-6 max-sm:m-3 [&_:focus-visible]:outline-[#f4f6ee]">
@@ -57,6 +63,10 @@ export default function SiteFooter({ variant = 'home' }: Props) {
             <MailIcon variant={variant} />
             <span className="sr-only">Имэйл:</span>
             <a href="mailto:Motakenergy@gmail.com">Motakenergy@gmail.com</a>
+          </p>
+          <p className="mt-1 flex items-center gap-2">
+            <FacebookIcon />
+            <a href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer">Энержи сэтгэл зүйн төв</a>
           </p>
         </address>
 
