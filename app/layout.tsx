@@ -3,6 +3,7 @@ import { Inter, Lora, Manrope } from 'next/font/google';
 import { CartProvider } from '@/components/cart/CartProvider';
 import CartDrawer from '@/components/cart/CartDrawer';
 import CalBookedNotice from '@/components/site/CalBookedNotice';
+import ChatLauncher from '@/components/chat/ChatLauncher';
 import { getCatalogData } from '@/lib/products';
 import './globals.css';
 
@@ -55,6 +56,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           {children}
           <CartDrawer />
           <CalBookedNotice />
+          <ChatLauncher />
         </CartProvider>
       </body>
     </html>
