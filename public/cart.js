@@ -45,7 +45,7 @@
       var data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
       return Array.isArray(data) ? data.filter(function (l) {
         var p = CATALOG[l.id];
-        return p && Number.isInteger(l.qty) && l.qty > 0 && (!p.variants || p.variants.indexOf(l.variant) !== -1);
+        return p && !p.closed && Number.isInteger(l.qty) && l.qty > 0 && (!p.variants || p.variants.indexOf(l.variant) !== -1);
       }) : [];
     } catch (e) { return []; }
   }

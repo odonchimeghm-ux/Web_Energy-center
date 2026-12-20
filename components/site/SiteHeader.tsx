@@ -4,6 +4,7 @@
 import MenuToggle from './MenuToggle';
 import CalButton from './CalButton';
 import CartToggle from '@/components/cart/CartToggle';
+import { isShopOpen } from '@/lib/products';
 
 export const NAV = [
   { href: '/', label: 'Сэтгэл зүйн зөвлөгөө' },
@@ -39,8 +40,11 @@ const LINK: Record<HeaderVariant, string> = {
   training: 'text-muted first:text-ink aria-[current=page]:font-bold max-xl:js:aria-[current=page]:font-normal'
 };
 
-export default function SiteHeader({ current, variant = 'home', solid }: Props) {
+export default async function SiteHeader({ current, variant = 'home', solid }: Props) {
   const home = variant === 'home';
+  // Дэлгүүр түр хаалттай үед цэсэнд харагдахгүй (админ → Бүтээгдэхүүн)
+  const shopOpen = await isShopOpen();
+  const nav = NAV.filter((item) => shopOpen || item.href !== '/delguur');
   return (
     <>
     <a className={`skip-link absolute -top-[100px] left-4 z-100 focus:top-4 ${SKIP[variant]}`} href="#main">Агуулга руу очих</a>
@@ -70,7 +74,7 @@ export default function SiteHeader({ current, variant = 'home', solid }: Props) 
             className="main-nav mx-auto flex gap-10 xl:max-2xl:gap-[clamp(18px,4.2vw_-_28px,32px)] max-xl:order-3 max-xl:w-full max-xl:gap-7 max-xl:overflow-x-auto max-xl:pb-1 max-xl:js:order-none max-xl:js:mx-0 max-xl:js:w-auto max-xl:js:flex-col max-xl:js:gap-0 max-xl:js:overflow-visible max-xl:js:pb-0"
             aria-label="Үндсэн цэс"
           >
-            {NAV.map((item, i) => (
+            {nav.map((item, i) => (
               <a
                 key={item.href}
                 href={item.href}

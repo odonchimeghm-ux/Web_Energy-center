@@ -481,3 +481,6 @@ html.cart-open { overflow: hidden; }
 /* Үнэгүй бэлэг хүлээн авагдсан мэдэгдлийн тэмдэг */
 .cart-gift-check { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--green); color: #fff; }
 .cart-gift-check svg { width: 22px; height: 22px; }
+
+/* Дэлгүүр түр хаалттай (/cart-catalog.js html дээр .shop-closed нэмнэ): цэс, хоосон сагсны холбоос */
+.shop-closed a[href="delguur.html"] { display: none !important; }

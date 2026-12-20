@@ -16,7 +16,7 @@ function load(catalog: Catalog): CartLine[] {
     if (!Array.isArray(data)) return [];
     return data.filter((l) => {
       const p = productIn(catalog, l?.id);
-      return p && Number.isInteger(l.qty) && l.qty > 0 && l.qty <= maxQty(p, l.variant || '') && variantOk(p, l.variant);
+      return p && !p.closed && Number.isInteger(l.qty) && l.qty > 0 && l.qty <= maxQty(p, l.variant || '') && variantOk(p, l.variant);
     });
   } catch {
     return [];
@@ -44,6 +44,8 @@ type Cart = {
   announce: (text: string) => void;
   /** Каталогоос бүтээгдэхүүн (мэдээллийн сангийн нэр, тайлбар, үнэтэй) */
   getProduct: (id: unknown) => Product | null;
+  /** Дэлгүүр нээлттэй эсэх (хоосон сагсны холбоос) */
+  shopOpen: boolean;
 };
 
 const Ctx = createContext<Cart | null>(null);
@@ -85,7 +87,7 @@ export function CartProvider({ data, children }: { data: CatalogData; children: 
 
   const add = useCallback((id: string, variant = '') => {
     const product = getProduct(id);
-    if (!product) return;
+    if (!product || product.closed) return;
     update((cur) => {
       const i = cur.findIndex((l) => l.id === id && (l.variant || '') === variant);
       if (i === -1) return [...cur, { id, variant, qty: 1 }];
@@ -126,8 +128,9 @@ export function CartProvider({ data, children }: { data: CatalogData; children: 
     close: () => setOpen(false),
     bump,
     announce,
-    getProduct
-  }), [ready, items, delivery, add, setQty, clear, isOpen, bump, announce, getProduct]);
+    getProduct,
+    shopOpen: data.shopOpen
+  }), [ready, items, delivery, add, setQty, clear, isOpen, bump, announce, getProduct, data.shopOpen]);
 
   return (
     <Ctx.Provider value={value}>

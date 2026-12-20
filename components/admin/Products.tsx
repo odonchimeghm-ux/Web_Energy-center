@@ -4,10 +4,11 @@
 // Хадгалмагц /api/admin/revalidate-ээр сайтын каталогийн cache-ийг цэвэрлэнэ.
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase-browser';
-import { money } from '@/lib/catalog';
-import { ADMIN_BTN } from './ui';
+import { SHOP_SLUG, money } from '@/lib/catalog';
+import ShopSwitch from './ShopSwitch';
+import { ADMIN_BTN, refreshSite } from './ui';
 
-type Row = { id: string; slug: string; kind: string; title: string; meta: string; price: number };
+type Row = { id: string; slug: string; kind: string; title: string; meta: string; price: number; published: boolean };
 type Draft = { title: string; meta: string; price: string };
 type Status = { kind: 'ok' | 'error' | 'busy'; text: string };
 
@@ -43,7 +44,7 @@ export default function Products() {
   useEffect(() => {
     supabase()
       .from('courses')
-      .select('id,slug,kind,title,meta,price')
+      .select('id,slug,kind,title,meta,price,published')
       .order('sort')
       .order('created_at')
       .then(({ data, error }) => {
@@ -65,8 +66,7 @@ export default function Products() {
     setStatus((s) => ({ ...s, [row.id]: { kind: 'busy', text: 'Хадгалж байна…' } }));
 
     const patch = { title: d.title.trim(), meta: d.meta.trim(), price: Number(d.price) };
-    const sb = supabase();
-    const { data, error } = await sb.from('courses').update(patch).eq('id', row.id).select('id,slug,kind,title,meta,price');
+    const { data, error } = await supabase().from('courses').update(patch).eq('id', row.id).select('id,slug,kind,title,meta,price,published');
     if (error || !data?.length) {
       setStatus((s) => ({ ...s, [row.id]: { kind: 'error', text: 'Хадгалж чадсангүй. Дахин оролдоно уу.' } }));
       return;
@@ -76,15 +76,14 @@ export default function Products() {
     setDrafts((ds) => ({ ...ds, [saved.id]: { title: saved.title, meta: saved.meta, price: String(saved.price) } }));
 
     // Сайтын cache-ийг цэвэрлэнэ (бүтэлгүйтвэл 1 минутын дотор өөрөө шинэчлэгдэнэ)
-    const token = (await sb.auth.getSession()).data.session?.access_token;
-    const fresh = await fetch('/api/admin/revalidate', { method: 'POST', headers: { Authorization: 'Bearer ' + token } })
-      .then((r) => r.ok)
-      .catch(() => false);
+    const fresh = await refreshSite();
     setStatus((s) => ({
       ...s,
       [row.id]: { kind: 'ok', text: fresh ? 'Хадгалагдлаа. Сайт дээр шинэчлэгдлээ.' : 'Хадгалагдлаа. Сайт дээр 1 минутын дотор шинэчлэгдэнэ.' }
     }));
   }
+
+  const shopRow = rows?.find((r) => r.slug === SHOP_SLUG);
 
   return (
     <section aria-labelledby="admin-products-title">
@@ -96,6 +95,8 @@ export default function Products() {
 
       {loadError && <p className="mt-8 text-[15px] text-[#9b2c2c]" role="alert">Бүтээгдэхүүнийг ачаалж чадсангүй. Хуудсаа дахин ачаална уу.</p>}
       {!rows && !loadError && <p className="mt-8 text-[15px] text-muted">Ачаалж байна…</p>}
+
+      {shopRow && <ShopSwitch initialOpen={shopRow.published} />}
 
       <ul className="mt-8 grid gap-4">
         {rows?.map((r) => {
