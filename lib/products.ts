@@ -3,8 +3,10 @@
 // сагсны id нь training (хуучин сагс, хуучин хуудсуудтай тааруулахын тулд).
 // Нийтлэгдсэн (published) мөрүүдийг л уншина; RLS үүнийг нийтийн түлхүүрээр зөвшөөрдөг.
 // Мэдээллийн сан хариу өгөхгүй, эсвэл мөр байхгүй бол lib/catalog.ts-ийн нөөц утга үлдэнэ.
+// Дэлгүүр: номын мөр (SHOP_SLUG) нийтлэгдээгүй бол хаалттай. Админы «Бүтээгдэхүүн» хэсгийн товчоор
+// нээж хаана. Мэдээллийн сан хариу өгөхгүй бол нээлттэй гэж үзнэ (захиалга хадгалагдахгүй тул зарагдахгүй).
 import 'server-only';
-import { buildCatalog, type Catalog, type CatalogData } from './catalog';
+import { SHOP_SLUG, buildCatalog, type Catalog, type CatalogData } from './catalog';
 import { SUPABASE_KEY, SUPABASE_URL } from './supabase-config';
 
 // Нийтийн хаяг, түлхүүр (lib/supabase-config.ts); Vercel-ийн env-ээр солих боломжтой
@@ -21,6 +23,9 @@ type Row = { slug?: unknown; title?: unknown; meta?: unknown; price?: unknown };
 /** Каталогийн cache-ийн tag: админ үнэ засахад /api/admin/revalidate цэвэрлэнэ */
 export const CATALOG_TAG = 'catalog';
 
+/** Мэдээллийн сан хариу өгөхгүй үед: бүгд нөөц утгаараа */
+const UNAVAILABLE: CatalogData = { products: {}, shopOpen: true };
+
 export async function getCatalogData(): Promise<CatalogData> {
   try {
     const res = await fetch(`${URL}/rest/v1/courses?select=slug,title,meta,price&published=eq.true`, {
@@ -28,24 +33,30 @@ export async function getCatalogData(): Promise<CatalogData> {
       next: { revalidate: CATALOG_REVALIDATE, tags: [CATALOG_TAG] },
       signal: AbortSignal.timeout(5000)
     });
-    if (!res.ok) return {};
+    if (!res.ok) return UNAVAILABLE;
     const rows = (await res.json()) as Row[];
-    const data: CatalogData = {};
-    for (const r of Array.isArray(rows) ? rows : []) {
+    if (!Array.isArray(rows)) return UNAVAILABLE;
+    const products: CatalogData['products'] = {};
+    for (const r of rows) {
       if (typeof r.slug !== 'string' || typeof r.title !== 'string' || !r.title.trim()) continue;
       if (typeof r.price !== 'number' || !Number.isInteger(r.price) || r.price <= 0) continue;
-      data[SLUG_TO_ID[r.slug] ?? r.slug] = {
+      products[SLUG_TO_ID[r.slug] ?? r.slug] = {
         name: r.title.trim(),
         meta: typeof r.meta === 'string' ? r.meta.trim() : '',
         price: r.price
       };
     }
-    return data;
+    return { products, shopOpen: rows.some((r) => r.slug === SHOP_SLUG) };
   } catch {
-    return {};
+    return UNAVAILABLE;
   }
 }
 
 export async function getCatalog(): Promise<Catalog> {
   return buildCatalog(await getCatalogData());
+}
+
+/** Дэлгүүр нээлттэй эсэх: цэс, /delguur хуудас, AI туслах */
+export async function isShopOpen(): Promise<boolean> {
+  return (await getCatalogData()).shopOpen;
 }

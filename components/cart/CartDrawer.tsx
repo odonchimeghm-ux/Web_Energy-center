@@ -55,7 +55,7 @@ function readSaved(): Customer {
 }
 
 export default function CartDrawer() {
-  const { ready, items, count, delivery, total, add, setQty, clear, isOpen, open, close, announce, getProduct } = useCart();
+  const { ready, items, count, delivery, total, add, setQty, clear, isOpen, open, close, announce, getProduct, shopOpen } = useCart();
   /** Зөвхөн үнэгүй бэлэг: Byl-гүйгээр шууд хүлээн авна */
   const free = count > 0 && total === 0;
   const dialog = useRef<HTMLDialogElement>(null);
@@ -356,7 +356,7 @@ export default function CartDrawer() {
           <div className="py-10 text-[15px] text-body" hidden={count > 0 || !!choose}>
             <p>Сагс хоосон байна.</p>
             <p className="flex flex-wrap gap-2 pt-4 [&_a]:rounded-full [&_a]:border [&_a]:border-line [&_a]:px-[14px] [&_a]:py-[7px] [&_a]:text-[13px] [&_a]:font-semibold [&_a]:text-green [&_a:hover]:border-green">
-              <a href="/delguur">Дэлгүүр</a>
+              {shopOpen && <a href="/delguur">Дэлгүүр</a>}
               <a href="/surgalt">Сургалт</a>
               <a href="/uulzalt">Номтой терапи</a>
               <a href="/#services">Зөвлөгөө</a>

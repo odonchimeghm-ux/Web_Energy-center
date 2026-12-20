@@ -1,6 +1,6 @@
 // Сагсны захиалгыг шалгаж, үнийг каталогоос дахин тооцно (хөтөчөөс ирсэн үнэд итгэхгүй).
 import 'server-only';
-import { DELIVERY_NAME, deliveryFee, maxQty, productIn, variantOk, type Catalog } from './catalog';
+import { DELIVERY_NAME, SHOP_CLOSED_TITLE, deliveryFee, maxQty, productIn, variantOk, type Catalog } from './catalog';
 import { ADDRESS_MAX, EMAIL_MAX, FIELD_ORDER, NAME_MAX, PHONE_MAX, customerErrors, needsOf, type Customer } from './customer';
 
 export type OrderLine = { id: string; name: string; short: string; variant: string; qty: number; price: number };
@@ -30,6 +30,8 @@ export function buildOrder(body: unknown, catalog: Catalog): Order | { error: st
     const item = (raw ?? {}) as { id?: unknown; qty?: unknown; variant?: unknown };
     const product = productIn(catalog, item.id);
     if (!product) return { error: 'Тодорхойгүй бүтээгдэхүүн байна.' };
+    // Дэлгүүр хаагдахаас өмнө нээсэн хуудаснаас ирсэн захиалга
+    if (product.closed) return { error: `${SHOP_CLOSED_TITLE} «${product.short}»-г сагснаасаа хасна уу.` };
 
     // Сонголт: бүлгийн уулзалтын огноо эсвэл зөвлөгөөний захиалсан цаг (lib/catalog.ts variantOk)
     if (!variantOk(product, item.variant)) {

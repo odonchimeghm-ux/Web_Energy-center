@@ -24,6 +24,9 @@ export type Product = {
   booking?: boolean;
   /** Үнэ төлбөргүй бэлэг: хүргэлтийн төлбөр тооцохгүй. Ганцаараа бол Byl-ээр төлөхгүй шууд хүлээн авна */
   gift?: boolean;
+  /** Дэлгүүр түр хаалттай: шинээр захиалж болохгүй. Каталогоос хасахгүй — өмнөх захиалгын
+   *  «Төлбөр амжилттай» хуудсанд нэр, тайлбар нь хэрэгтэй */
+  closed?: boolean;
   /** Төлбөрийн дараа хэрхэн хүргэх: 'delivery' — хаягаар хүргэнэ (хүргэлтийн хаяг заавал),
    *  'email' — мэдээллийг имэйлээр илгээнэ (имэйл заавал) */
   fulfil: 'delivery' | 'email';
@@ -39,8 +42,19 @@ export const GIFT_AFTER = 'Үргэлж хамт байдагт баярлала
 
 export type Catalog = Record<string, Product>;
 
-/** Мэдээллийн сангаас ирэх хэсэг: каталогийн id → нэр, тайлбар, үнэ */
-export type CatalogData = Record<string, Pick<Product, 'name' | 'meta' | 'price'>>;
+/** Мэдээллийн сангаас ирэх хэсэг */
+export type CatalogData = {
+  /** Каталогийн id → нэр, тайлбар, үнэ */
+  products: Record<string, Pick<Product, 'name' | 'meta' | 'price'>>;
+  /** Дэлгүүр нээлттэй эсэх (lib/products.ts) */
+  shopOpen: boolean;
+};
+
+/** Дэлгүүр (/delguur) хуудасны бүтээгдэхүүн: дэлгүүр хаахад хамт хаагдана */
+const SHOP_IDS = ['book', 'gift-journal'];
+/** Дэлгүүрийг нээж хаадаг мөр: courses хүснэгтийн энэ slug-ийн «Нийтлэгдсэн» (published) */
+export const SHOP_SLUG = 'book';
+export const SHOP_CLOSED_TITLE = 'Дэлгүүр түр хаалттай байна.';
 
 /** Нөөц каталог (мэдээллийн сан хариу өгөхгүй үед) */
 const FALLBACK: Catalog = {
@@ -120,12 +134,13 @@ const FALLBACK: Catalog = {
 
 /** Нөөц каталог дээр мэдээллийн сангийн нэр, тайлбар, үнийг давхарлана.
  *  Уулзалтын огнооны getter хадгалагдана (JSON.stringify-д тухайн үеийн огноо орно). */
-export function buildCatalog(data: CatalogData = {}): Catalog {
+export function buildCatalog(data: CatalogData): Catalog {
   const out: Catalog = {};
   for (const id of Object.keys(FALLBACK)) {
     const p = Object.defineProperties({}, Object.getOwnPropertyDescriptors(FALLBACK[id])) as Product;
-    const d = data[id];
+    const d = data.products[id];
     if (d) { p.name = d.name; p.meta = d.meta; p.price = d.price; }
+    if (!data.shopOpen && SHOP_IDS.includes(id)) p.closed = true;
     out[id] = p;
   }
   return out;
