@@ -9,7 +9,7 @@ export const metadata: Metadata = {
     'Өөрт чухлаа таньж, хүсэл мөрөөдлөө өдөр тутмын үйлдэлтэй холбох цахим багц. Эргэн харах дэвтэр, Алхам апп, Project 365 days, Vision Board 2027 Workshop.'
 };
 
-// Захиалга энд хадгалагдахгүй: товчнууд пэйжийн чат, имэйлээр захиалах зааврыг нээнэ.
+// Захиалгын товчнууд багц, Workshop-ийг сагсанд нэмж, Byl-ээр төлүүлнэ (components/cart).
 export default function Page() {
   return (
     <div className="bg-[#f9f7f0]">

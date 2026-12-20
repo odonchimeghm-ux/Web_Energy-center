@@ -56,6 +56,8 @@ document.querySelectorAll('[data-order]').forEach(button=>button.addEventListene
  const workshop=button.dataset.order==='workshop';
  // Хуудас нээлттэй байх зуур сонгосон өдрийн цаг өнгөрвөл шинэ сонголтыг эхлээд харуулна
  if(workshop&&!closePastDates())return;
+ // Сайтын хуудсанд: сагсаар Byl-ээр төлнө. Дангаараа нээсэн index.html-д (сагсгүй) доорх цонх нээгдэнэ
+ if(typeof onOrder==='function'&&onOrder(button.dataset.order,workshop?selectedDate():''))return;
  const title=workshop?'Vision Board 2027 Workshop':'Шилдэг жил 2027';
  const detail=workshop?selectedDate()+' · Улаанбаатарын цагаар':'Эргэн харах дэвтэр, Алхам аппын хувилбар, жилийн цахим багц';
  const price=workshop?'49,000₮':'89,000₮';

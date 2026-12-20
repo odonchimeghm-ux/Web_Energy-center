@@ -6,6 +6,7 @@
 // каталог үүсгэнэ. Хараахан шилжүүлээгүй хуудсуудад (public/*.html)
 // app/cart-catalog.js/route.ts үүнийг хуучин window.CART_CATALOG хэлбэрээр өгдөг.
 import { meetingDates } from './meeting-dates';
+import { BUNDLE_PRICE, WORKSHOP_PRICE, openWorkshopDates } from './shildeg-jil';
 
 export type Product = {
   name: string;
@@ -56,7 +57,8 @@ const SHOP_IDS = ['book', 'gift-journal'];
 export const SHOP_SLUG = 'book';
 export const SHOP_CLOSED_TITLE = 'Дэлгүүр түр хаалттай байна.';
 
-/** Нөөц каталог (мэдээллийн сан хариу өгөхгүй үед) */
+/** Нөөц каталог (мэдээллийн сан хариу өгөхгүй үед). year-2027, workshop-2027 нь улирлын бүтээгдэхүүн тул
+ *  courses хүснэгтэд байхгүй: үнэ, өдөр нь зөвхөн lib/shildeg-jil.ts-ээс */
 const FALLBACK: Catalog = {
   book: {
     name: 'Мэдрэлийн тогтолцоогоо чадавхжуулах нь',
@@ -96,6 +98,26 @@ const FALLBACK: Catalog = {
     gift: true,
     fulfil: 'delivery',
     after: GIFT_AFTER
+  },
+  'year-2027': {
+    name: 'Шилдэг жил 2027 — цахим багц',
+    meta: 'Бие даан ашиглах цахим багц · Нэг удаагийн төлбөр',
+    short: 'Шилдэг жил 2027',
+    price: BUNDLE_PRICE,
+    max: 1,
+    fulfil: 'email',
+    after: 'Цахим багцын материал, эхлэх зааврыг имэйлээр илгээнэ.'
+  },
+  'workshop-2027': {
+    name: 'Vision Board 2027 Workshop',
+    meta: 'Сонгосон нэг өдрийн 60 минутын уулзалт',
+    short: 'Workshop',
+    price: WORKSHOP_PRICE,
+    max: 1,
+    fulfil: 'email',
+    after: 'Workshop-ийн уулзалтын хэлбэр, зааврыг имэйлээр илгээнэ.',
+    // Эхлэх цаг нь болсон өдөр хасагдана: сагс, сервер хоёулаа хүлээж авахгүй
+    get variants() { return openWorkshopDates(); }
   },
   'consult-individual': {
     name: 'Ганцаарчилсан зөвлөгөө',
