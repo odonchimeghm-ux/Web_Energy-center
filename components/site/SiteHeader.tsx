@@ -1,5 +1,6 @@
 // Сайтын толгой: брэнд → сагс → цэсний товч → цэс (nav + цаг товлох товч).
 // ≥1101px: нэг мөрөнд. <1101px (JS-тэй): бүтэн дэлгэцийн цэс (MenuToggle).
+// Цэс 5–6 холбоостой: сул зайг холбоосууд хооронд тэнцүү хуваана; 1101–1229px-д брэндийн бичиг нуугдана (лого үлдэнэ).
 // "js:" = html.js, "menu-open:" = html.menu-open (globals.css @custom-variant).
 import MenuToggle from './MenuToggle';
 import CalButton from './CalButton';
@@ -11,6 +12,7 @@ export const NAV = [
   { href: '/surgalt', label: 'Сургалт' },
   { href: '/delguur', label: 'Дэлгүүр' },
   { href: '/uulzalt', label: 'Бүлгийн уулзалт' },
+  { href: '/shildeg-jil-2027', label: 'Шилдэг жил 2027' },
   { href: '/minii-hicheel', label: 'Миний хичээл' }
 ];
 
@@ -56,7 +58,7 @@ export default async function SiteHeader({ current, variant = 'home', solid }: P
           aria-label={home ? undefined : 'Энержи сэтгэл зүйн төвийн нүүр'}
         >
           <img className="h-[42px] w-[42px] object-cover" src="/assets/images/logo-mark.png" alt="" width={42} height={42} />
-          <span className="text-[15px] font-[720] leading-[19.5px] text-ink xl:max-2xl:whitespace-nowrap">Энержи<br />сэтгэл зүйн төв</span>
+          <span className="text-[15px] font-[720] leading-[19.5px] text-ink xl:whitespace-nowrap min-[1101px]:max-[1229px]:sr-only">Энержи<br />сэтгэл зүйн төв</span>
         </a>
 
         <CartToggle className="order-5 -ml-[10px] max-xl:order-2 max-xl:-ml-3 max-xl:js:ml-auto max-sm:order-1 max-sm:ml-auto" />
@@ -71,7 +73,7 @@ export default async function SiteHeader({ current, variant = 'home', solid }: P
           id="site-menu"
         >
           <nav
-            className="main-nav mx-auto flex gap-10 xl:max-2xl:gap-[clamp(18px,4.2vw_-_28px,32px)] max-xl:order-3 max-xl:w-full max-xl:gap-7 max-xl:overflow-x-auto max-xl:pb-1 max-xl:js:order-none max-xl:js:mx-0 max-xl:js:w-auto max-xl:js:flex-col max-xl:js:gap-0 max-xl:js:overflow-visible max-xl:js:pb-0"
+            className="main-nav mx-auto flex xl:flex-1 xl:justify-evenly xl:gap-[14px] max-xl:order-3 max-xl:w-full max-xl:gap-7 max-xl:overflow-x-auto max-xl:pb-1 max-xl:js:order-none max-xl:js:mx-0 max-xl:js:w-auto max-xl:js:flex-col max-xl:js:gap-0 max-xl:js:overflow-visible max-xl:js:pb-0"
             aria-label="Үндсэн цэс"
           >
             {nav.map((item, i) => (
@@ -89,7 +91,7 @@ export default async function SiteHeader({ current, variant = 'home', solid }: P
 
           <CalButton
             event="consult"
-            className="btn-header min-h-[42px] px-[15px] py-2 font-[630] xl:max-2xl:whitespace-nowrap max-xl:ml-auto max-sm:order-2 max-sm:w-full max-xl:js:min-h-[54px] max-xl:js:w-full max-xl:js:justify-between max-xl:js:px-5 max-xl:js:py-[14px] max-xl:js:text-[15px]"
+            className="btn-header min-h-[42px] px-[15px] py-2 font-[630] xl:whitespace-nowrap max-xl:ml-auto max-sm:order-2 max-sm:w-full max-xl:js:min-h-[54px] max-xl:js:w-full max-xl:js:justify-between max-xl:js:px-5 max-xl:js:py-[14px] max-xl:js:text-[15px]"
           >
             Зөвлөгөөний цаг товлох
           </CalButton>

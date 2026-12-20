@@ -1,0 +1,40 @@
+/** Native, dependency-free page mount. Generated from the reviewed HTML/CSS/JS. */
+const PAGE_MARKUP = __PAGE_MARKUP__;
+const PAGE_CSS = __PAGE_CSS__;
+export function mountEnergyPage(host, { assetBase = '/shildeg-jil-2027/' } = {}) {
+ const base = new URL(assetBase.endsWith('/') ? assetBase : assetBase+'/', location.origin);
+ if(base.origin !== location.origin) throw new Error('Use a same-origin assetBase.');
+ // Хуудас /shildeg-jil-2027 (төгсгөлийн / байхгүй) дээр нээгддэг тул зургийн замыг үндсэн хавтаснаас тооцно
+ const asset = p => new URL(p, base).href;
+ const root = host.shadowRoot || host.attachShadow({mode:'open'});
+ // FontFace rules inside Shadow DOM are not supported consistently.
+ // Register namespaced font faces in the owning document once.
+ for(const [family,file,weight] of [['Energy2027','sans.ttf','400'],['Energy2027','sans-bold.ttf','700'],['Energy2027Serif','serif.ttf','700']]) {
+   const key='energy2027:'+family+weight;
+   if(!document.documentElement.hasAttribute('data-'+key.replace(':','-'))) {
+     const face=new FontFace(family, `url("${base.href}assets/${file}")`, {weight,display:'swap'});
+     document.fonts.add(face);face.load().catch(()=>{});
+     document.documentElement.setAttribute('data-'+key.replace(':','-'),'loaded');
+   }
+ }
+ const style = document.createElement('style');
+ style.textContent = PAGE_CSS.replaceAll("EnergySerif","Energy2027Serif").replace(/Energy(?=[;,])/g,"Energy2027").replace(/url\(['"]?assets\//g, 'url("'+base.href+'assets/').replace(/(\.(?:ttf|woff2?))'\)/g,'$1")');
+ const wrapper=document.createElement('div');wrapper.className='energy-page';
+ wrapper.innerHTML=PAGE_MARKUP;
+ wrapper.querySelectorAll('[src],[href]').forEach(el=>{
+  for(const name of ['src','href']){
+   const value=el.getAttribute(name);
+   if(value && /^(assets|downloads)\//.test(value)) el.setAttribute(name,new URL(value,base).href);
+  }
+ });
+ root.replaceChildren(style,wrapper);
+ root.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',event=>{
+  const target=root.querySelector(a.getAttribute('href'));
+  if(target){ event.preventDefault();target.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'}); }
+ }));
+__PAGE_LOGIC__
+ return ()=>{
+  root.querySelectorAll('dialog[open]').forEach(d=>d.close());
+  root.replaceChildren();
+ };
+}

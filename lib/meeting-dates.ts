@@ -9,6 +9,9 @@ export type MeetingDate = {
   iso: string;
 };
 
+/** Болохгүй өдрүүд («2026.12.26» хэлбэрээр): жагсаалт, сагс, захиалгаас хасагдаж, дараагийн сарынх гарна */
+const CANCELLED = new Set(['2026.12.26']);
+
 const pad = (n: number) => String(n).padStart(2, '0');
 
 export function meetingDates(now = Date.now(), count = 3): MeetingDate[] {
@@ -20,9 +23,9 @@ export function meetingDates(now = Date.now(), count = 3): MeetingDate[] {
     // Сарын сүүлийн өдрөөс бямба хүртэл ухрана
     const last = new Date(Date.UTC(y, m + 1, 0));
     const d = last.getUTCDate() - ((last.getUTCDay() + 1) % 7);
+    const date = `${y}.${pad(m + 1)}.${pad(d)}`;
     // 08:30 UB = 00:30 UTC
-    if (Date.UTC(y, m, d, 0, 30) > now) {
-      const date = `${y}.${pad(m + 1)}.${pad(d)}`;
+    if (Date.UTC(y, m, d, 0, 30) > now && !CANCELLED.has(date)) {
       list.push({
         label: `${date} · Бямба · 07:00–08:30`,
         iso: `${y}-${pad(m + 1)}-${pad(d)}T07:00+08:00`
