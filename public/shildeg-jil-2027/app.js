@@ -27,12 +27,35 @@ document.querySelector('#preview-open').addEventListener('click',()=>{
 });
 const orderDialog=document.querySelector('#order-dialog');
 let orderText='';
-function selectedDate(){return document.querySelector('[name="workshop-date"]:checked').value;}
+function selectedDate(){return document.querySelector('[name="workshop-date"]:checked')?.value||'';}
+// Эхлэх цаг нь өнгөрсөн өдрийг хааж, дараагийн нээлттэй өдрийг сонгоно (Улаанбаатарын цаг, UTC+8).
+// Сонгосон өдөр хэвээр нээлттэй бол true буцаана.
+function closePastDates(){
+ const inputs=[...document.querySelectorAll('[name="workshop-date"]')];
+ const before=selectedDate();
+ for(const input of inputs){
+  const [,y,m,d,time]=input.value.match(/^(\d{4})\.(\d{2})\.(\d{2}) · .+ · (\d{2}:\d{2})–/);
+  if(input.disabled||Date.parse(`${y}-${m}-${d}T${time}:00+08:00`)>Date.now())continue;
+  input.disabled=true;input.checked=false;
+  const option=input.closest('.date-option');
+  option.classList.add('past');
+  option.querySelector('.date-info small').textContent='Бүртгэл хаагдсан';
+ }
+ if(before&&before===selectedDate())return true;
+ const next=inputs.find(input=>!input.disabled);
+ if(next)next.checked=true;
+ else{const button=document.querySelector('[data-order="workshop"]');button.disabled=true;button.textContent='Бүртгэл хаагдсан';}
+ document.querySelector('#selected-date').textContent=next?next.value+' · Улаанбаатар':'Workshop-ийн бүх өдрийн бүртгэл хаагдсан.';
+ return false;
+}
+closePastDates();
 document.querySelectorAll('[name="workshop-date"]').forEach(input=>input.addEventListener('change',()=>{
  document.querySelector('#selected-date').textContent=selectedDate()+' · Улаанбаатар';
 }));
 document.querySelectorAll('[data-order]').forEach(button=>button.addEventListener('click',()=>{
  const workshop=button.dataset.order==='workshop';
+ // Хуудас нээлттэй байх зуур сонгосон өдрийн цаг өнгөрвөл шинэ сонголтыг эхлээд харуулна
+ if(workshop&&!closePastDates())return;
  const title=workshop?'Алхам Workshop':'Шилдэг жил 2027';
  const detail=workshop?selectedDate()+' · Улаанбаатарын цагаар':'Эргэн харах дэвтэр, Алхам аппын хувилбар, жилийн цахим багц';
  const price=workshop?'49,000₮':'89,000₮';
