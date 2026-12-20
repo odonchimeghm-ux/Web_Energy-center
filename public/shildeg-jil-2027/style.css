@@ -17,3 +17,6 @@
 
 /* "12 САР" нэг мөрөнд */
 .date-day{width:auto;flex:none}.date-day small{white-space:nowrap}
+
+/* Өнгөрсөн өдөр: бүртгэл хаагдсан */
+.date-option.past{cursor:not-allowed;background:#f1f0e8;border-color:#e2e3d8;color:#6d7567}.date-option.past .date-info small{color:#6d7567}.date-option.past .date-time{text-decoration:line-through}.date-option.past .radio-mark{visibility:hidden}.button:disabled{background:#dfe2d6;color:#56614f;cursor:not-allowed;transform:none}

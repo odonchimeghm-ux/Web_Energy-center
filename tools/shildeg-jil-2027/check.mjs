@@ -18,5 +18,13 @@ const before=await readFile(mount,'utf8');
 spawnSync(process.execPath,[path.join(root,'tools/shildeg-jil-2027/sync-embed.mjs')]);
 if(before.replaceAll('\r\n','\n')!==await readFile(mount,'utf8'))throw new Error('Mount module was stale; it has now been regenerated. Review and commit it.');
 if((html.match(/name="workshop-date"/g)||[]).length!==5)throw new Error('Expected five workshop date choices.');
-if(!html.includes('89,000')||!html.includes('49,000'))throw new Error('Missing prices.');
+// AI туслахын мэдээлэл (lib/shildeg-jil.ts) хуудастай ижил байх ёстой
+const facts=await readFile(path.join(root,'lib/shildeg-jil.ts'),'utf8');
+const pageDates=[...html.matchAll(/name="workshop-date" value="([^"]+)"/g)].map(m=>m[1]).join('|');
+const chatDates=[...facts.matchAll(/^  '(\d{4}\.[^']+)'/gm)].map(m=>m[1]).join('|');
+if(pageDates!==chatDates)throw new Error('Workshop dates differ: index.html and lib/shildeg-jil.ts');
+for(const [name,order] of [['BUNDLE_PRICE','bundle'],['WORKSHOP_PRICE','workshop']]){
+ const price=Number(facts.match(new RegExp(name+' = (\\d+)'))[1]).toLocaleString('en-US')+'₮';
+ if(!html.match(new RegExp('data-order="'+order+'">([^<]+)'))[1].endsWith(price))throw new Error('Price differs: '+order);
+}
 console.log('PASS: relative files, anchors, JavaScript syntax, five dates, prices and synchronized modules.');
