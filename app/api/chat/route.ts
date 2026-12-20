@@ -5,7 +5,7 @@
 //   1. Хямралын үгс загваргүйгээр тогтсон хариугаар шийдэгдэнэ (lib/chat-core.ts)
 //   2. Зөвхөн манай сайтаас ирсэн (Origin) хүсэлт; мессеж 6, мессеж бүр 400 тэмдэгтээс ихгүй
 //   3. IP тутамд 10 минутад 12, өдөрт 40 хүсэлт; нийт өдөрт CHAT_DAILY_LIMIT (анхдагч 300) хүсэлт
-//   4. Хариу 450 token-оос ихгүй, хямд Haiku загвар
+//   4. Бодолт, хариу нийлээд 1500 token-оос ихгүй, хямд Haiku загвар
 //   5. Anthropic Console дээрх сарын зардлын дээд хязгаар (хатуу хамгаалалт: docs/chatbot-tohirgoo.md)
 import { json, methodNotAllowed } from '@/lib/api';
 import {
@@ -57,7 +57,10 @@ export async function POST(request: Request) {
       headers: { 'content-type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' },
       body: JSON.stringify({
         model: MODEL,
-        max_tokens: 450,
+        // Haiku 5.5 хариулахаасаа өмнө боддог бөгөөд бодолт нь max_tokens-д ордог: хязгаар бага бол хариу хоосон,
+        // эсвэл дундаасаа тасарна. Тиймээс бага бодуулж, хариунд хангалттай зай үлдээнэ.
+        max_tokens: 1500,
+        output_config: { effort: 'low' },
         stream: true,
         system: [{ type: 'text', text: await buildSystemPrompt(), cache_control: { type: 'ephemeral' } }],
         messages
