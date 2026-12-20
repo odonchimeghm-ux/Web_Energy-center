@@ -56,7 +56,7 @@ document.querySelectorAll('[data-order]').forEach(button=>button.addEventListene
  const workshop=button.dataset.order==='workshop';
  // Хуудас нээлттэй байх зуур сонгосон өдрийн цаг өнгөрвөл шинэ сонголтыг эхлээд харуулна
  if(workshop&&!closePastDates())return;
- const title=workshop?'Алхам Workshop':'Шилдэг жил 2027';
+ const title=workshop?'Vision Board 2027 Workshop':'Шилдэг жил 2027';
  const detail=workshop?selectedDate()+' · Улаанбаатарын цагаар':'Эргэн харах дэвтэр, Алхам аппын хувилбар, жилийн цахим багц';
  const price=workshop?'49,000₮':'89,000₮';
  document.querySelector('#order-title').textContent=title;
