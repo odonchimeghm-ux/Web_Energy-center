@@ -379,7 +379,7 @@ export default function CartDrawer() {
               <Field
                 label={needs.email ? 'Имэйл' : 'Имэйл (заавал биш)'}
                 required={needs.email}
-                hint={needs.email ? 'Сургалт, уулзалт, зөвлөгөөний мэдээлэл, линкийг энэ хаягаар илгээнэ.' : 'Бичвэл төлбөрийн баримт имэйлээр ирнэ.'}
+                hint={needs.email ? 'Захиалгын мэдээлэл, материал, линкийг энэ хаягаар илгээнэ.' : 'Бичвэл төлбөрийн баримт имэйлээр ирнэ.'}
                 error={shown('email')}
               >
                 {(a) => <input {...a} className={INPUT} name="email" type="email" autoComplete="email" inputMode="email" maxLength={EMAIL_MAX} value={values.email} onChange={change('email')} onBlur={blur('email')} />}

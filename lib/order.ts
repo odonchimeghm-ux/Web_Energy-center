@@ -35,7 +35,7 @@ export function buildOrder(body: unknown, catalog: Catalog): Order | { error: st
 
     // Сонголт: бүлгийн уулзалтын огноо эсвэл зөвлөгөөний захиалсан цаг (lib/catalog.ts variantOk)
     if (!variantOk(product, item.variant)) {
-      return { error: product.booking ? 'Захиалсан цаг буруу байна.' : 'Уулзалтын огноо буруу байна.' };
+      return { error: product.booking ? 'Захиалсан цаг буруу байна.' : `«${product.short}»: сонгосон өдрийн бүртгэл хаагдсан байна. Сагснаасаа хасаад өөр өдөр сонгоно уу.` };
     }
     const variant = (product.variants || product.booking) && typeof item.variant === 'string' ? item.variant : '';
 

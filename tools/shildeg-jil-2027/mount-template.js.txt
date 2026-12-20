@@ -1,7 +1,7 @@
 /** Native, dependency-free page mount. Generated from the reviewed HTML/CSS/JS. */
 const PAGE_MARKUP = __PAGE_MARKUP__;
 const PAGE_CSS = __PAGE_CSS__;
-export function mountEnergyPage(host, { assetBase = '/shildeg-jil-2027/' } = {}) {
+export function mountEnergyPage(host, { assetBase = '/shildeg-jil-2027/', onOrder } = {}) {
  const base = new URL(assetBase.endsWith('/') ? assetBase : assetBase+'/', location.origin);
  if(base.origin !== location.origin) throw new Error('Use a same-origin assetBase.');
  // Хуудас /shildeg-jil-2027 (төгсгөлийн / байхгүй) дээр нээгддэг тул зургийн замыг үндсэн хавтаснаас тооцно

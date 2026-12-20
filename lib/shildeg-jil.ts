@@ -1,4 +1,5 @@
-// «Шилдэг жил 2027» багцын үнэ, Workshop-ийн өдрүүд — AI туслахад (lib/chat-knowledge.ts).
+// «Шилдэг жил 2027» багцын үнэ, Workshop-ийн өдрүүд — сагс, төлбөр (lib/catalog.ts), AI туслахад
+// (lib/chat-knowledge.ts).
 // Хуудасны эх нь public/shildeg-jil-2027/index.html; хоёр тал ижил эсэхийг
 // node tools/shildeg-jil-2027/check.mjs шалгана.
 export const BUNDLE_PRICE = 89000;
