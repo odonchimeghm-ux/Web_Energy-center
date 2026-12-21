@@ -87,6 +87,19 @@ document.querySelectorAll('dialog').forEach(dialog=>{
  dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close();});
 });
 
+// Доош гүйлгэхэд хэсгүүд зөөлөн гарч ирнэ. JS-гүй, эсвэл хөдөлгөөн багасгасан үед бүгд шууд харагдана.
+if('IntersectionObserver' in window&&matchMedia('(prefers-reduced-motion: no-preference)').matches){
+ const seen=new IntersectionObserver(entries=>entries.forEach(entry=>{
+  if(!entry.isIntersecting)return;
+  entry.target.classList.add('is-in');seen.unobserve(entry.target);
+ }),{threshold:.08});
+ document.querySelectorAll('.value-heading,.benefit-grid article,.audience-inner>*,.intro>*,.journey article,.section-heading,.feature-grid article,.preview-panel>*,.contents>*,.center,.offer,.workshop>*,.free-inner>*,.faq>*').forEach(item=>{
+  if(item.getBoundingClientRect().top<innerHeight)return;
+  item.style.setProperty('--order',[...item.parentElement.children].indexOf(item)%4);
+  item.classList.add('reveal');seen.observe(item);
+ });
+}
+
 // The embedded page is static: no login, checkout or personal data storage.
 if(new URLSearchParams(location.search).get('embedded')==='1') {
  document.body.classList.add('embedded');

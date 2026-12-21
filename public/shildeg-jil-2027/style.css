@@ -22,3 +22,84 @@
 .date-option.past{cursor:not-allowed;background:#f1f0e8;border-color:#e2e3d8;color:#6d7567}.date-option.past .date-info small{color:#6d7567}.date-option.past .date-time{text-decoration:line-through}.date-option.past .radio-mark{visibility:hidden}.button:disabled{background:#dfe2d6;color:#56614f;cursor:not-allowed;transform:none}
 /* Хоёр картын үнэ зэрэгцэнэ: нэг картын гарчиг хоёр мөр болдог */
 @media(min-width:751px){.offer h3{min-height:72px}}
+
+/* ===== Дизайны шинэчлэл: сайтын бусад хуудастай нэг хэв маяг ===== */
+:root{--accent:#8fae8b;--ease:cubic-bezier(.2,0,0,1);--cut:polygon(0 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%)}
+h2{font-size:clamp(30px,3.4vw,46px);line-height:1.28}h2 em{color:#5f7452}
+.eyebrow{color:#5f6b53}.note,.meta{color:#646c5b}
+
+/* Баруун доод булан нь огтолсон товч. Огтлолт pseudo дээр тул фокусын хүрээ бүтэн харагдана */
+.button{--fill:var(--ink);position:relative;isolation:isolate;gap:10px;border:0;background:none;padding:15px 26px;transition:color .25s var(--ease)}
+.button:hover{background:none;transform:none}
+.button:before,.button:after{content:"";position:absolute;inset:0;clip-path:var(--cut)}
+.button:before{z-index:-2;background:var(--fill)}
+.button:after{z-index:-1;background:var(--accent);transform:scaleX(0);transform-origin:0 50%;transition:transform .25s cubic-bezier(.33,0,0,1)}
+.button.light{--fill:#faf5e5}
+.button.outline:before{background:#75886c;clip-path:polygon(evenodd,0 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 0,1px 1px,1px calc(100% - 1px),calc(100% - 8.4px) calc(100% - 1px),calc(100% - 1px) calc(100% - 8.4px),calc(100% - 1px) 1px,1px 1px)}
+.button:focus-visible{color:var(--ink)}.button:focus-visible:after{transform:scaleX(1)}
+@media(hover:hover){.button:not(:disabled):hover{color:var(--ink)}.button:not(:disabled):hover:after{transform:scaleX(1)}}
+.button:disabled{--fill:#dfe2d6;background:none}
+.button-icon{width:18px;height:18px;flex:none}
+.text-link{transition:color .25s,border-color .25s}.text-link:hover{color:#8a5f22;border-color:currentColor}
+
+/* Эхний дэлгэц */
+.hero h1 span{display:inline-block;line-height:1}
+.hero-lead{margin-top:18px}.hero-description{max-width:480px}
+.actions{gap:14px;flex-wrap:wrap}
+.book{transition:transform .6s var(--ease)}
+@media(min-width:1001px){.hero{min-height:0;padding-top:48px;padding-bottom:60px}}
+@media(hover:hover){.hero-art:hover .back{transform:rotate(-12deg) translate(-8px,-4px)}.hero-art:hover .front{transform:rotate(6deg) translate(8px,-6px)}}
+
+/* Дөрвөн үр дүн: усан будгийн зураг, жижиг тэмдэг */
+.benefit-grid article{border-top:0;padding-top:0}
+.benefit-art{position:relative;margin-bottom:34px}
+.benefit-art img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:140px 140px 10px 10px;background:var(--sage)}
+.benefit-icon{position:absolute;left:18px;bottom:-22px;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--ink);color:#f4f1e2;box-shadow:0 0 0 5px var(--cream)}
+.benefit-icon svg{width:24px;height:24px}
+@media(min-width:1001px){
+ .value-heading{max-width:none;display:grid;grid-template-columns:minmax(0,660px) 1fr;column-gap:60px;align-items:start}
+ .value-heading .eyebrow{grid-column:1/-1}.value-lead{margin:6px 0 0}
+ .benefit-grid{margin-top:56px}.free-inner{grid-template-columns:1.2fr 1fr;gap:60px}
+}
+
+/* Өнгөт хэсгүүд footer-тэй адил бөөрөнхий хавтан */
+.audience-section,.preview-section,.offers-section,.free{margin-inline:16px;border-radius:20px}
+.audience-section .wrap,.preview-section .wrap,.offers-section .wrap,.free .wrap{max-width:none;padding-inline:max(24px,calc((100% - 1160px)/2))}
+.audience-list li:last-child{border-bottom:0;padding-bottom:0}
+.product-image,.preview-image{border-radius:12px}
+.tag,.preview-image>span,.board-title span{border-radius:4px}
+.offer{border-radius:14px}
+.date-option{border-radius:10px;transition:background .25s,border-color .25s}
+@media(hover:hover){.date-option:not(.past):hover{border-color:#94a783}}
+.preview-controls button{border-radius:6px;padding:9px 16px}
+.preview-controls button:hover{background:var(--paper);border-color:#94a783}
+.contents-list li span:last-child,.date-info small,.example small,.preview-controls span,blockquote small{color:#646c5b}
+.closing{border-top:0;padding-top:20px}
+
+/* Гурван хэсэг: доорх холбоосууд нэг шугамд */
+.product-copy>p:not(.eyebrow){min-height:0}
+@media(min-width:751px){.journey article{display:flex;flex-direction:column}.product-copy{flex:1;display:flex;flex-direction:column;align-items:flex-start}.product-copy .text-link{margin-top:auto}.product-copy>p:not(.eyebrow){padding-bottom:20px}}
+.product-image>img{transition:transform .6s var(--ease)}
+@media(hover:hover){.product-image:hover>img{transform:rotate(-3deg) translateY(-8px)}.planner:hover>img{transform:rotate(2deg) translateY(-8px)}.board:hover>img{transform:scale(1.04)}}
+
+/* Онцлог: гарчиг зүүн, тайлбар баруун талд */
+@media(min-width:751px){
+ .feature-grid{grid-template-columns:1fr;gap:0}
+ .feature-grid article{display:grid;grid-template-columns:1fr 1.25fr;gap:60px;padding:28px 0}
+ .feature-grid article:last-child{border-bottom:1px solid #d6dccd}
+ .feature-grid h3{margin:0;line-height:1.45}
+}
+@media(min-width:1001px){.preview-section .section-heading h2{flex:none}.preview-section .section-heading>p{max-width:400px}}
+
+/* Гүйлгэхэд гарч ирэх хөдөлгөөн */
+.reveal{opacity:0;transform:translateY(22px)}
+.reveal.is-in{opacity:1;transform:none;transition:opacity .6s var(--ease),transform .6s var(--ease);transition-delay:calc(var(--order,0)*80ms)}
+@media print{.reveal{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.button,.button:after,.book,.product-image>img,.date-option{transition:none}}
+
+@media(max-width:750px){
+ .audience-section,.preview-section,.offers-section,.free{margin-inline:10px;border-radius:18px}
+ .audience-section .wrap,.preview-section .wrap,.offers-section .wrap,.free .wrap{padding-inline:20px}
+ .closing{padding-top:10px}
+}
+@media(max-width:430px){.benefit-art img{aspect-ratio:8/5}.actions .button{width:100%}.benefit-grid{gap:44px}.offer{padding:30px 24px}}
