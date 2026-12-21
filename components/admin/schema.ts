@@ -210,6 +210,23 @@ export const TABLES: Table[] = [
     ]
   },
   {
+    name: 'guide_requests',
+    label: 'Дэвтэр татсан хүмүүс',
+    note: '«Шилдэг жил 2027» хуудсын «Үнэгүй дэвтэр татах» маягтыг бөглөсөн хүмүүсийн нэр, имэйл. Нэг хүн олон удаа татвал мөр бүр тусдаа бүртгэгдэнэ.',
+    pk: ['id'],
+    order: [{ col: 'created_at', asc: false }],
+    list: ['name', 'email', 'guide', 'created_at'],
+    canInsert: false,
+    canDelete: true,
+    cols: [
+      { name: 'id', label: 'ID', type: 'text', auto: true },
+      { name: 'name', label: 'Нэр', type: 'text' },
+      { name: 'email', label: 'Имэйл', type: 'text' },
+      { name: 'guide', label: 'Дэвтэр', type: 'text', readonly: true },
+      created
+    ]
+  },
+  {
     name: 'orders',
     label: 'Сургалтын захиалга (хуучин)',
     note: 'Онлайн сургалтын эрхэд зориулсан хуучин QPay-ийн захиалга. Одоо сайтын төлбөр «Сайтын захиалга»-д бүртгэгдэнэ.',

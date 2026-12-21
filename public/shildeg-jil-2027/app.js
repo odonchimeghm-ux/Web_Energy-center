@@ -82,6 +82,55 @@ document.querySelector('#copy-order').addEventListener('click',async()=>{
   document.querySelector('#copy-status').textContent='Сонгосон текстийг хуулж аваарай.';
  }
 });
+// Үнэгүй дэвтэр: data-guide товч нэр, имэйл асуух цонх нээнэ. Бөглөсний дараа дэвтэр татагдана.
+const guideDialog=document.querySelector('#guide-dialog');
+const guideForm=document.querySelector('#guide-form');
+const guideDone=document.querySelector('#guide-done');
+const guideSubmit=guideForm.querySelector('[type="submit"]');
+function guideError(name,text){
+ const input=guideForm.elements[name];
+ document.querySelector('#guide-'+name+'-error').textContent=text;
+ if(text)input.setAttribute('aria-invalid','true');else input.removeAttribute('aria-invalid');
+}
+function checkGuide(name){
+ const value=guideForm.elements[name].value.trim();
+ const text=name==='name'?(value?'':'Нэрээ бичнэ үү.')
+  :!value?'Имэйл хаягаа бичнэ үү.':/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)?'':'Имэйл хаягаа зөв бичнэ үү (жишээ нь name@gmail.com).';
+ guideError(name,text);
+ return !text;
+}
+document.querySelectorAll('[data-guide]').forEach(button=>button.addEventListener('click',event=>{
+ event.preventDefault();
+ guideForm.hidden=false;guideDone.hidden=true;
+ guideError('name','');guideError('email','');
+ guideDialog.showModal();
+ guideForm.elements.name.focus();
+}));
+for(const name of ['name','email'])guideForm.elements[name].addEventListener('input',()=>{
+ if(guideForm.elements[name].hasAttribute('aria-invalid'))checkGuide(name);
+});
+guideForm.addEventListener('submit',async event=>{
+ event.preventDefault();
+ if(guideSubmit.disabled)return;
+ const wrong=['name','email'].filter(name=>!checkGuide(name));
+ if(wrong.length){guideForm.elements[wrong[0]].focus();return;}
+ guideSubmit.disabled=true;guideSubmit.textContent='Түр хүлээнэ үү…';
+ const value=name=>guideForm.elements[name].value.trim();
+ let refused='';
+ try{
+  const reply=await fetch('/api/guide-request',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:value('name'),email:value('email'),website:value('website')}),signal:AbortSignal.timeout(10000)});
+  if(reply.status===400)refused=(await reply.json()).error||'';
+ }catch{/* Сүлжээ, серверийн алдаанаас болж дэвтрээ авч чадахгүй байх ёсгүй */}
+ guideSubmit.disabled=false;guideSubmit.textContent='Дэвтэр татах';
+ if(refused==='bad_name'||refused==='bad_email'){
+  const name=refused.slice(4);
+  guideError(name,name==='name'?'Нэрээ зөв бичнэ үү.':'Имэйл хаягаа зөв бичнэ үү (жишээ нь name@gmail.com).');
+  guideForm.elements[name].focus();return;
+ }
+ if(!guideDialog.open)return; // Хүлээх зуур цонхоо хаасан
+ guideForm.hidden=true;guideDone.hidden=false;guideDone.focus();
+ document.querySelector('#guide-link').click();
+});
 document.querySelectorAll('dialog').forEach(dialog=>{
  dialog.querySelector('.close').addEventListener('click',()=>dialog.close());
  dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close();});
