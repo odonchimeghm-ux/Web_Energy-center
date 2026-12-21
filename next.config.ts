@@ -6,6 +6,20 @@ import type { NextConfig } from 'next';
 const LEGACY_PAGES = ['minii-hicheel', 'hicheel', 'nevtreh'];
 
 const nextConfig: NextConfig = {
+  async headers() {
+    return [
+      {
+        // Татагдах PDF-ийн нэр. Холбоос дахь download="..." Vercel дээр үйлчилдэггүй (сервер нэрийг өөрөө илгээдэг)
+        source: '/shildeg-jil-2027/downloads/Ergen_harah_2026_2027.pdf',
+        headers: [
+          {
+            key: 'Content-Disposition',
+            value: `attachment; filename="Ergen_dugneh_ni_2026.pdf"; filename*=UTF-8''${encodeURIComponent('Эргэн дүгнэх нь 2026.pdf')}`
+          }
+        ]
+      }
+    ];
+  },
   async redirects() {
     return [
       // Шилжүүлсэн хуудсуудын хуучин хаяг
