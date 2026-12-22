@@ -6,7 +6,7 @@ import ShildegJil2027 from '@/components/shildeg-jil-2027/ShildegJil2027';
 export const metadata: Metadata = {
   title: 'Шилдэг жил 2027 · Энержи сэтгэл зүйн төв',
   description:
-    'Өөрт чухлаа таньж, хүсэл мөрөөдлөө өдөр тутмын үйлдэлтэй холбох цахим багц. Эргэн харах дэвтэр, Алхам апп, Project 365 days, Vision Board 2027 Workshop.'
+    'Өөрт чухлаа таньж, хүсэл мөрөөдлөө өдөр тутмын үйлдэлтэй холбох цахим багц. Эргэн дүгнэх дэвтэр, Алхам апп, Project 365 days, Vision Board 2027 Workshop.'
 };
 
 // Захиалгын товчнууд багц, Workshop-ийг сагсанд нэмж, Byl-ээр төлүүлнэ (components/cart).
