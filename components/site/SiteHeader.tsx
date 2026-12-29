@@ -12,7 +12,7 @@ export const NAV = [
   { href: '/surgalt', label: 'Сургалт' },
   { href: '/delguur', label: 'Дэлгүүр' },
   { href: '/uulzalt', label: 'Бүлгийн уулзалт' },
-  { href: '/shildeg-jil-2027', label: 'Шилдэг жил 2027' },
+  { href: '/shildeg-jil-2027', label: 'Өөрчлөлт 2027' },
   { href: '/minii-hicheel', label: 'Миний хичээл' }
 ];
 
