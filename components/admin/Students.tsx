@@ -3,6 +3,7 @@
 // Суралцагчид: бүртгэлтэй хэрэглэгчид, тэдний сургалтын эрх. Эрхийг гараар нээж, хааж болно.
 // Жагсаалтыг admin_users() функц (зөвхөн админд) өгнө; эрх нээх/хаах нь enrollments-ийн RLS-ээр.
 import { useCallback, useEffect, useState } from 'react';
+import { APP_GRANTS, money } from '@/lib/catalog';
 import { supabase } from '@/lib/supabase-browser';
 import { ADMIN_BTN, ADMIN_BTN_GHOST } from './ui';
 
@@ -16,7 +17,8 @@ type User = {
   is_admin: boolean;
   enrollments: Enrollment[];
 };
-type Course = { id: string; title: string };
+type Course = { id: string; slug: string; kind: string; title: string };
+type PaidOrder = { short_no: number | null; order_no: string; customer_email: string; amount_paid: number | null; amount: number; paid_at: string | null; items: { id: string }[] };
 
 const INPUT =
   'block w-full rounded-[8px] border border-line-soft bg-white px-3 py-2 text-[15px] font-normal text-ink outline-none transition-colors focus:border-green focus:ring-2 focus:ring-[rgb(43_71_56/.15)]';
@@ -46,9 +48,19 @@ export default function Students({ me }: { me: string }) {
   }, []);
 
   useEffect(() => {
-    supabase().from('courses').select('id,title').eq('kind', 'course').order('sort')
+    supabase().from('courses').select('id,slug,kind,title').in('kind', ['course', 'app']).order('sort')
       .then(({ data }) => setCourses((data as Course[]) ?? []));
   }, []);
+
+  // Апп багтсан багцын төлөгдсөн захиалга: эрх нээхийн өмнө админ төлбөрийг эндээс харна
+  const [orders, setOrders] = useState<PaidOrder[]>([]);
+  useEffect(() => {
+    supabase().from('shop_orders').select('short_no,order_no,customer_email,amount_paid,amount,paid_at,items')
+      .eq('status', 'paid').order('paid_at', { ascending: false }).limit(1000)
+      .then(({ data }) => setOrders((data as PaidOrder[]) ?? []));
+  }, []);
+  const paidFor = (u: User, c: Course) => orders.filter((o) =>
+    o.customer_email.trim().toLowerCase() === u.email.toLowerCase() && o.items.some((i) => APP_GRANTS[i.id] === c.slug));
 
   // Бичиж дуусахыг хүлээгээд хайна
   useEffect(() => {
@@ -63,19 +75,19 @@ export default function Students({ me }: { me: string }) {
     setBusy('');
     setNotice(error
       ? { kind: 'error', text: 'Эрх нээж чадсангүй. Дахин оролдоно уу.' }
-      : { kind: 'ok', text: `${u.email} хэрэглэгчид «${c.title}» сургалтын эрх нээгдлээ.` });
+      : { kind: 'ok', text: `${u.email} хэрэглэгчид «${c.title}» эрх нээгдлээ.` });
     load(query);
   }
 
   async function revoke(u: User, c: Course, e: Enrollment) {
     const paid = e.source === 'qpay' ? '\n\nАнхаар: энэ хэрэглэгч төлбөр төлж авсан.' : '';
-    if (!confirm(`${u.email} хэрэглэгчийн «${c.title}» сургалтын эрхийг хаах уу?${paid}`)) return;
+    if (!confirm(`${u.email} хэрэглэгчийн «${c.title}» эрхийг хаах уу?${paid}`)) return;
     setBusy(u.user_id + '|' + c.id);
     const { data, error } = await supabase().from('enrollments').delete().eq('user_id', u.user_id).eq('course_id', c.id).select('user_id');
     setBusy('');
     setNotice(error || !data?.length
       ? { kind: 'error', text: 'Эрх хааж чадсангүй. Дахин оролдоно уу.' }
-      : { kind: 'ok', text: `${u.email} хэрэглэгчийн «${c.title}» сургалтын эрх хаагдлаа.` });
+      : { kind: 'ok', text: `${u.email} хэрэглэгчийн «${c.title}» эрх хаагдлаа.` });
     load(query);
   }
 
@@ -83,7 +95,7 @@ export default function Students({ me }: { me: string }) {
     <section aria-labelledby="admin-students-title">
       <h1 id="admin-students-title" className="text-[30px] font-semibold leading-[1.2] tracking-[-.02em] text-ink">Суралцагчид</h1>
       <p className="max-w-[68ch] pt-2 text-[15px] leading-[1.6] text-muted">
-        Сайтад бүртгүүлсэн хэрэглэгчид, тэдний сургалтын эрх. Төлбөрөө өөр аргаар төлсөн хүнд эрхийг гараар нээж өгнө.
+        Сайтад бүртгүүлсэн хэрэглэгчид, тэдний сургалт, аппын эрх. Төлбөрөө өөр аргаар төлсөн хүнд эрхийг гараар нээж өгнө.
         Эрх нээхийн тулд тухайн хүн эхлээд сайтад бүртгүүлсэн байх ёстой.
       </p>
 
@@ -128,8 +140,15 @@ export default function Students({ me }: { me: string }) {
                       <p className="text-[13px] text-muted">
                         {e
                           ? `Эрхтэй · ${e.source === 'qpay' ? 'Төлбөрөөр (QPay)' : 'Гараар нээсэн'} · ${day(e.created_at)}`
-                          : u.is_admin ? 'Админ тул бүх хичээл нээлттэй' : 'Эрхгүй'}
+                          : u.is_admin ? 'Админ тул нээлттэй' : 'Эрхгүй'}
                       </p>
+                      {c.kind === 'app' && !u.is_admin && (
+                        <p className="text-[13px] text-body">
+                          {paidFor(u, c).length
+                            ? paidFor(u, c).map((o) => `Багц төлсөн: №${o.short_no ?? o.order_no} · ${money(Number(o.amount_paid ?? o.amount))} · ${day(o.paid_at)}`).join(', ')
+                            : 'Энэ имэйлээр төлсөн багцын захиалга олдсонгүй. «Захиалгууд» хэсгээс нэр, утсаар шалгаарай.'}
+                        </p>
+                      )}
                     </div>
                     {e ? (
                       <button className={ADMIN_BTN_GHOST} type="button" disabled={isBusy} onClick={() => revoke(u, c, e)}>

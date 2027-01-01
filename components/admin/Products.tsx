@@ -45,6 +45,7 @@ export default function Products() {
     supabase()
       .from('courses')
       .select('id,slug,kind,title,meta,price,published')
+      .neq('kind', 'app') // апп дангаараа зарагдахгүй: эрхийг «Суралцагчид» хэсгээс нээнэ
       .order('sort')
       .order('created_at')
       .then(({ data, error }) => {

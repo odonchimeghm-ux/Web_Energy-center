@@ -18,7 +18,8 @@ export default function ChatLauncher() {
   // Цонх хаагдахад фокус товч руу буцна (дэлгэц уншигч, гарын хэрэглэгчид)
   useEffect(() => { if (!open && everOpened) fab.current?.focus(); }, [open, everOpened]);
 
-  if (path.startsWith('/admin')) return null;
+  // Админ, Project 90 Days апп: чат байхгүй (аппын цэстэй давхцана, хувийн тэмдэглэлтэй хуудас)
+  if (path.startsWith('/admin') || path === '/project-90-days') return null;
 
   const show = () => { setEverOpened(true); setOpen(true); };
   const hide = () => setOpen(false);
