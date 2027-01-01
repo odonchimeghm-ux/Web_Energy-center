@@ -78,6 +78,7 @@ export const TABLES: Table[] = [
       { name: 'image_url', label: 'Зургийн хаяг', type: 'text' },
       { name: 'published', label: 'Нийтлэгдсэн', type: 'bool' },
       { name: 'sort', label: 'Дараалал', type: 'int' },
+      { name: 'access_months', label: 'Эрхийн хугацаа (сар)', type: 'int', nullable: true, readonly: true, hint: 'Хоосон бол хугацаагүй.' },
       created,
       updated
     ]
@@ -159,10 +160,10 @@ export const TABLES: Table[] = [
   {
     name: 'enrollments',
     label: 'Сургалтын эрх',
-    note: 'Хэн ямар сургалтыг үзэх эрхтэй. Гараар нэмсэн эрх «Гараар» эх сурвалжтай, таны нэрээр бүртгэгдэнэ.',
+    note: 'Хэн ямар сургалтыг үзэх эрхтэй. Гараар нэмсэн эрх «Гараар» эх сурвалжтай, таны нэрээр бүртгэгдэнэ. Vision Board-ийн 1 сарын эрхийг эндээс биш «Суралцагчид» хэсгээс нээж, цуцална.',
     pk: ['user_id', 'course_id'],
     order: [{ col: 'created_at', asc: false }],
-    list: ['user_id', 'course_id', 'source', 'created_at'],
+    list: ['user_id', 'course_id', 'source', 'expires_at', 'created_at'],
     canInsert: true,
     canDelete: true,
     cols: [
@@ -171,6 +172,8 @@ export const TABLES: Table[] = [
       { name: 'source', label: 'Эх сурвалж', type: 'enum', options: [{ value: 'manual', label: 'Гараар' }, { value: 'qpay', label: 'QPay' }], readonly: true },
       { name: 'order_id', label: 'Захиалга', type: 'ref', ref: 'orders', nullable: true },
       { name: 'granted_by', label: 'Нээсэн админ', type: 'user', nullable: true, readonly: true },
+      { name: 'starts_at', label: 'Эрх эхэлсэн', type: 'time', auto: true },
+      { name: 'expires_at', label: 'Эрх дуусах', type: 'time', auto: true },
       created
     ]
   },
