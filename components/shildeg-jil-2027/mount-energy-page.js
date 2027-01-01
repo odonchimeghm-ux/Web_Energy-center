@@ -4,7 +4,7 @@ const PAGE_CSS = "@font-face{font-family:Energy;src:url('assets/sans.ttf') forma
 export function mountEnergyPage(host, { assetBase = '/shildeg-jil-2027/', onOrder } = {}) {
  const base = new URL(assetBase.endsWith('/') ? assetBase : assetBase+'/', location.origin);
  if(base.origin !== location.origin) throw new Error('Use a same-origin assetBase.');
- // Хуудас /shildeg-jil-2027 (төгсгөлийн / байхгүй) дээр нээгддэг тул зургийн замыг үндсэн хавтаснаас тооцно
+ // Хуудас /uurchlult-2027 (төгсгөлийн / байхгүй) дээр нээгддэг тул зургийн замыг үндсэн хавтаснаас тооцно
  const asset = p => new URL(p, base).href;
  const root = host.shadowRoot || host.attachShadow({mode:'open'});
  // FontFace rules inside Shadow DOM are not supported consistently.
