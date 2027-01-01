@@ -20,6 +20,15 @@
     : null;
   var user = null; // нэвтэрсэн хэрэглэгч (Supabase)
 
+  // Сагс (cart.js) захиалгыг нэвтэрсэн бүртгэлтэй холбоход ашиглана
+  window.learnAccessToken = function () {
+    if (!sb) return Promise.resolve('');
+    return sb.auth.getSession().then(function (r) { return r.data.session ? r.data.session.access_token : ''; }, function () { return ''; });
+  };
+
+  // Vision Board 2027 апп: 1 сарын эрхтэй, /my-courses/vision-board хаягаар нээгдэнэ
+  var VISION = { slug: 'vision-board-2027', url: '/my-courses/vision-board', image: 'assets/training/vision-board-2027.webp' };
+
   // Сургалт → сагсны бараа (cart-catalog.js). 4-р шатанд төлбөр сургалттай шууд холбогдоно.
   var CART_IDS = { 'amisgalyn-huch': 'training' };
 
@@ -57,7 +66,7 @@
   };
 
   /* ---------- Өгөгдөл (Supabase) ---------- */
-  var DB = { courses: [], admin: false, owned: {}, progress: {} };
+  var DB = { courses: [], admin: false, owned: {}, progress: {}, vision: null };
 
   function q(builder) {
     return builder.then(function (r) { if (r.error) throw r.error; return r.data; });
@@ -73,7 +82,9 @@
       jobs.push(
         q(sb.from('enrollments').select('course_id').eq('user_id', user.id)),
         q(sb.from('admins').select('user_id').eq('user_id', user.id)),
-        q(sb.from('progress').select('lesson_id,completed_at,last_seen_at').eq('user_id', user.id))
+        q(sb.from('progress').select('lesson_id,completed_at,last_seen_at').eq('user_id', user.id)),
+        // Эрх, хугацааг сервер тооцно. Алдаа гарвал сургалтууд хэвийн харагдсаар байна
+        q(sb.rpc('app_access', { p_slug: VISION.slug })).catch(function () { return null; })
       );
     }
     return Promise.all(jobs).then(function (r) {
@@ -107,6 +118,7 @@
       if (user) {
         r[3].forEach(function (e) { DB.owned[e.course_id] = true; });
         DB.admin = r[4].length > 0;
+        DB.vision = r[6];
         r[5].forEach(function (p) {
           DB.progress[p.lesson_id] = { done: !!p.completed_at, seen: Date.parse(p.last_seen_at) || 0 };
         });
@@ -156,7 +168,7 @@
   function minutes(l) { return l.duration ? l.duration + ' мин' : ''; }
   // Нэвтэрсний дараа буцах хуудас: зөвхөн энэ сайтын хуудас (гадагш үсрүүлэхгүй)
   function safeNext(value) {
-    return /^([a-z-]+\.html|admin)(\?[\w=&%.:-]*)?$/i.test(value || '') ? value : 'minii-hicheel.html';
+    return /^([a-z-]+\.html|admin)(\?[\w=&%.:-]*)?$|^my-courses\/vision-board$/i.test(value || '') ? value : 'minii-hicheel.html';
   }
   function loginUrl() {
     return 'nevtreh.html?next=' + encodeURIComponent(location.pathname.split('/').pop() + location.search);
@@ -165,6 +177,34 @@
   function buyButton(course, cls, label) {
     if (!course.cartId) return '<a class="' + cls + '" href="surgalt.html">' + label + '</a>';
     return '<button class="' + cls + '" type="button" data-cart-add="' + esc(course.cartId) + '" data-cart-open>' + label + '</button>';
+  }
+  // «2027.02.01 18:30» — Улаанбаатарын цагаар (UTC+8)
+  function ubTime(iso) {
+    var d = new Date(new Date(iso).getTime() + 8 * 3600 * 1000);
+    return d.getUTCFullYear() + '.' + pad(d.getUTCMonth() + 1) + '.' + pad(d.getUTCDate()) + ' ' + pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes());
+  }
+  function visionCard() {
+    var a = DB.vision;
+    if (!user || !a || (a.state !== 'active' && a.state !== 'expired')) return '';
+    var expired = a.state === 'expired';
+    return '<article class="l-course l-course-app">' +
+      '<div class="l-course-media"><img src="' + VISION.image + '" alt="" width="900" height="1599" loading="lazy"></div>' +
+      '<div class="l-course-body">' +
+        '<div>' +
+          '<p class="l-eyebrow">Апп · 1 сарын эрх</p>' +
+          '<h3 class="l-h3 l-course-title">Vision Board 2027</h3>' +
+          '<p class="l-course-sub">Хүслээ бичиж, мөрөөдлийн самбар, зорилгоо бүтээнэ.</p>' +
+        '</div>' +
+        '<p class="l-course-next">' + (expired ? '<strong class="l-expired">Эрх дууссан</strong> · ' : a.expires_at ? 'Эрх дуусах: ' : '') +
+          (a.expires_at ? '<strong>' + ubTime(a.expires_at) + '</strong>' : a.admin ? 'Админ эрх' : '') + '</p>' +
+        '<div class="l-course-actions">' +
+          (expired
+            ? '<button class="btn btn-primary" type="button" data-cart-add="' + VISION.slug + '" data-cart-open>Эрх сунгах</button>' +
+              '<a class="l-link" href="' + VISION.url + '">Самбараа харах, татах</a>'
+            : '<a class="btn btn-primary" href="' + VISION.url + '">Апп нээх ' + ICON.right + '</a>') +
+        '</div>' +
+      '</div>' +
+    '</article>';
   }
   function loadError(box) {
     box.innerHTML =
@@ -387,6 +427,7 @@
     var others = DB.courses.filter(function (c) { return !owns(c); });
 
     var ownedBox = $('[data-owned]');
+    var vision = visionCard();
     $('[data-owned-count]').textContent = owned.length ? owned.length + ' сургалт' : '';
     if (!user) {
       ownedBox.innerHTML =
@@ -398,14 +439,14 @@
             '<a class="btn btn-outline l-btn-line" href="nevtreh.html#burtguuleh">Бүртгүүлэх</a>' +
           '</p>' +
         '</div>';
-    } else if (!owned.length) {
+    } else if (!owned.length && !vision) {
       ownedBox.innerHTML =
         '<div class="l-empty">' +
           '<p class="l-h3">Танд худалдаж авсан сургалт одоогоор алга.</p>' +
           '<p class="l-muted">Доорх сургалтуудаас сонгоод худалдаж авснаар энд харагдана.</p>' +
         '</div>';
     } else {
-      ownedBox.innerHTML = owned.map(function (c) {
+      ownedBox.innerHTML = vision + owned.map(function (c) {
         var p = progressOf(c);
         var next = c.modules.length ? resumeLesson(c) : null;
         return '<article class="l-course">' +

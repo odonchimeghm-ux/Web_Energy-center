@@ -5,9 +5,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { APP_GRANTS, money } from '@/lib/catalog';
 import { supabase } from '@/lib/supabase-browser';
+import TimedAccess, { type TimedOrder } from './TimedAccess';
 import { ADMIN_BTN, ADMIN_BTN_GHOST } from './ui';
 
-type Enrollment = { course_id: string; source: 'qpay' | 'manual'; created_at: string };
+type Enrollment = { course_id: string; source: 'qpay' | 'manual'; created_at: string; expires_at?: string | null; active?: boolean };
 type User = {
   user_id: string;
   email: string;
@@ -17,8 +18,8 @@ type User = {
   is_admin: boolean;
   enrollments: Enrollment[];
 };
-type Course = { id: string; slug: string; kind: string; title: string };
-type PaidOrder = { short_no: number | null; order_no: string; customer_email: string; amount_paid: number | null; amount: number; paid_at: string | null; items: { id: string }[] };
+type Course = { id: string; slug: string; kind: string; title: string; access_months: number | null; grant_items: string[] };
+type PaidOrder = TimedOrder & { customer_email: string; items: { id: string }[] };
 
 const INPUT =
   'block w-full rounded-[8px] border border-line-soft bg-white px-3 py-2 text-[15px] font-normal text-ink outline-none transition-colors focus:border-green focus:ring-2 focus:ring-[rgb(43_71_56/.15)]';
@@ -48,19 +49,22 @@ export default function Students({ me }: { me: string }) {
   }, []);
 
   useEffect(() => {
-    supabase().from('courses').select('id,slug,kind,title').in('kind', ['course', 'app']).order('sort')
+    supabase().from('courses').select('id,slug,kind,title,access_months,grant_items').in('kind', ['course', 'app']).order('sort')
       .then(({ data }) => setCourses((data as Course[]) ?? []));
   }, []);
 
   // Апп багтсан багцын төлөгдсөн захиалга: эрх нээхийн өмнө админ төлбөрийг эндээс харна
   const [orders, setOrders] = useState<PaidOrder[]>([]);
   useEffect(() => {
-    supabase().from('shop_orders').select('short_no,order_no,customer_email,amount_paid,amount,paid_at,items')
+    supabase().from('shop_orders').select('id,user_id,short_no,order_no,customer_email,amount_paid,amount,paid_at,items')
       .eq('status', 'paid').order('paid_at', { ascending: false }).limit(1000)
       .then(({ data }) => setOrders((data as PaidOrder[]) ?? []));
   }, []);
   const paidFor = (u: User, c: Course) => orders.filter((o) =>
     o.customer_email.trim().toLowerCase() === u.email.toLowerCase() && o.items.some((i) => APP_GRANTS[i.id] === c.slug));
+
+  const timedOrders = (u: User, c: Course) => orders.filter((o) =>
+    (o.user_id ? o.user_id === u.user_id : o.customer_email.trim().toLowerCase() === u.email.toLowerCase()) && o.items.some((i) => c.grant_items.includes(i.id)));
 
   // Бичиж дуусахыг хүлээгээд хайна
   useEffect(() => {
@@ -132,6 +136,10 @@ export default function Students({ me }: { me: string }) {
             <ul className="mt-4 grid gap-2 border-t border-line pt-4">
               {courses.map((c) => {
                 const e = u.enrollments.find((x) => x.course_id === c.id);
+                // Хугацаатай апп (Vision Board): нээх, сунгах, цуцлах, түүх тусдаа
+                if (c.access_months && !u.is_admin) {
+                  return <TimedAccess key={c.id} userId={u.user_id} email={u.email} course={c} enrollment={e} orders={timedOrders(u, c)} onDone={() => load(query)} />;
+                }
                 const isBusy = busy === u.user_id + '|' + c.id;
                 return (
                   <li key={c.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">

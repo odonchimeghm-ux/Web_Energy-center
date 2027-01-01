@@ -21,6 +21,15 @@ import {
 import { useCart } from './CartProvider';
 import CheckoutSteps, { Spinner } from './CheckoutSteps';
 
+/** Нэвтэрсэн бол token: аппын эрхийг тухайн бүртгэлд холбоно. Нэвтрээгүй бол Supabase-ийн кодыг огт ачаалахгүй. */
+async function accessToken(): Promise<string> {
+  try {
+    if (!Object.keys(localStorage).some((k) => /^sb-.+-auth-token$/.test(k))) return '';
+    const { supabase } = await import('@/lib/supabase-browser');
+    return (await supabase().auth.getSession()).data.session?.access_token ?? '';
+  } catch { return ''; }
+}
+
 const PHONE = '88116562';
 const EMAIL = 'Motakenergy@gmail.com';
 /** Цуцлаад буцаж ирэхэд дахин бичүүлэхгүйн тулд захиалагчийн мэдээллийг tab хаагдтал хадгална */
@@ -192,16 +201,16 @@ export default function CartDrawer() {
     setBusy(true);
     announce(free ? 'Хүсэлтийг илгээж байна.' : 'Byl-ийн төлбөрийн хуудас нээгдэж байна.');
 
-    fetch('/api/checkout', {
+    accessToken().then((token) => fetch('/api/checkout', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
       body: JSON.stringify({
         items: items.map((l) => ({ id: l.id, variant: l.variant, qty: l.qty })),
         customer: c,
         // Цуцалбал энэ хуудас руу буцна
         return_path: location.pathname + location.search
       })
-    })
+    }))
       .then((res) => res.json().catch(() => ({})).then((data) => ({ status: res.status, data })))
       .then((r) => {
         if (r.status === 200 && r.data.free) {

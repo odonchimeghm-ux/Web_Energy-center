@@ -4,12 +4,14 @@
 // Төлөгдсөнийг Byl-ийн webhook (/api/byl-webhook) мэдэгдэнэ.
 // Нийт дүн 0₮ (зөвхөн үнэгүй бэлэг) бол Byl-гүйгээр шууд хүлээн авч (status: paid) { free: true } буцаана.
 import { randomBytes } from 'node:crypto';
+import { bearer } from '@/lib/admin';
 import { json, methodNotAllowed } from '@/lib/api';
 import * as byl from '@/lib/byl';
 import { buildOrder, lineTitle } from '@/lib/order';
 import { getCatalog } from '@/lib/products';
-import { MEETING_CAPACITY } from '@/lib/catalog';
+import { MEETING_CAPACITY, TIMED_APP_ITEMS } from '@/lib/catalog';
 import { meetingSeatsTaken } from '@/lib/meeting-seats';
+import { sessionUserId } from '@/lib/session-user';
 import { hasServiceKey, insertRow, updateRows } from '@/lib/supabase-admin';
 
 export const dynamic = 'force-dynamic';
@@ -69,6 +71,10 @@ export async function POST(request: Request) {
   const back = returnPath(b.return_path);
   const cancelParam = b.cancel_param === 'burtgel' ? 'burtgel' : 'tolbor';
 
+  // Хугацаатай апп: нэвтэрсэн хүнийх бол захиалгыг бүртгэлтэй нь холбоно. Төлбөр баталгаажмагц эрх нь
+  // мэдээллийн санд өөрөө нээгдэнэ (shop_orders_grant). Нэвтрээгүй бол админ «Суралцагчид» хэсгээс нээнэ.
+  const userId = order.lines.some((l) => TIMED_APP_ITEMS.includes(l.id)) ? await sessionUserId(bearer(request)) : null;
+
   // 1. Захиалгыг төлбөрөөс өмнө хадгална (төлөөгүй ч хэн юу захиалах гэснийг админ харна)
   let shortNo: number | null = null;
   try {
@@ -81,6 +87,7 @@ export async function POST(request: Request) {
       customer_email: order.customer.email,
       delivery_address: order.customer.address,
       note: order.note,
+      ...(userId ? { user_id: userId } : {}),
       // Үнэгүй бэлэг: төлөх зүйлгүй тул шууд хүлээн авсан (админд «Бэлэг» гэж харагдана)
       ...(free ? { status: 'paid', amount_paid: 0, paid_at: new Date().toISOString() } : {})
     });

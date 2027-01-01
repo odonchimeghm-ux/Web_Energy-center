@@ -478,15 +478,20 @@
     setBusy(true);
     announce(isFree() ? 'Хүсэлтийг илгээж байна.' : 'Byl-ийн төлбөрийн хуудас нээгдэж байна.');
 
-    fetch('/api/checkout', {
+    // Нэвтэрсэн бол token-оо хамт илгээнэ (learn.js): аппын эрх тухайн бүртгэлд холбогдоно
+    (window.learnAccessToken ? window.learnAccessToken() : Promise.resolve('')).then(function (token) {
+      var headers = { 'Content-Type': 'application/json' };
+      if (token) headers.Authorization = 'Bearer ' + token;
+      return fetch('/api/checkout', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: headers,
       body: JSON.stringify({
         items: items.map(function (l) { return { id: l.id, variant: l.variant, qty: l.qty }; }),
         customer: customer,
         // Цуцалбал энэ хуудас руу буцна
         return_path: location.pathname + location.search
       })
+      });
     }).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (data) { return { status: res.status, data: data }; });
     }).then(function (r) {

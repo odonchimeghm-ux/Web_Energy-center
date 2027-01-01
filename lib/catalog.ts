@@ -41,6 +41,8 @@ const CONSULT_AFTER = 'Зөвлөгөөний үйлчилгээний карт�
 /** Бэлэг хүссэн хүнд (сагсны цонх, «Төлбөр амжилттай» хуудас) */
 export const GIFT_AFTER = 'Үргэлж хамт байдагт баярлалаа. Удахгүй хүргэлтээр очино.';
 
+const VISION_AFTER = 'Vision Board аппыг «Миний хичээл» хэсгээс нээнэ. Сайтад нэвтэрч захиалсан бол эрх нь төлбөр баталгаажмагц нээгдэнэ. Нэвтрээгүй захиалсан бол ижил имэйлээрээ бүртгүүлээрэй, бид төлбөрийг шалгаад нээнэ.';
+
 export type Catalog = Record<string, Product>;
 
 /** Мэдээллийн сангаас ирэх хэсэг */
@@ -54,6 +56,9 @@ export type CatalogData = {
 /** Багц авсан хүнд нээх аппын эрх: сагсны id → courses.slug (kind = app). Захиалга нэвтрэлтгүй хийгддэг,
  *  имэйл нь баталгаажаагүй тул эрхийг админ «Суралцагчид» хэсэгт төлбөрийг нь хараад нээнэ. */
 export const APP_GRANTS: Record<string, string> = { 'oorchlolt-2027': 'project-90-days' };
+
+/** 1 сарын хугацаатай Vision Board эрх өгдөг бараа (мэдээллийн сангийн courses.grant_items-тэй ижил) */
+export const TIMED_APP_ITEMS = ['vision-board-2027', 'oorchlolt-2027'];
 
 /** Дэлгүүр (/delguur) хуудасны бүтээгдэхүүн: дэлгүүр хаахад хамт хаагдана */
 const SHOP_IDS = ['book', 'gift-journal'];
@@ -105,21 +110,21 @@ const FALLBACK: Catalog = {
   },
   'oorchlolt-2027': {
     name: 'Өөрчлөлт 2027 — цахим багц',
-    meta: 'Vision Board 2027 апп, Project 90 days 2027 апп · Нэг удаагийн төлбөр',
+    meta: 'Vision Board 2027 апп (1 сарын эрх), Project 90 days 2027 апп · Нэг удаагийн төлбөр',
     short: 'Өөрчлөлт 2027',
     price: BUNDLE_PRICE,
     max: 1,
     fulfil: 'email',
-    after: 'Хоёр апп, ашиглах зааврыг имэйлээр илгээнэ.'
+    after: VISION_AFTER + ' Project 90 days аппын ашиглах зааврыг имэйлээр илгээнэ.'
   },
   'vision-board-2027': {
     name: 'Vision Board 2027 — мөрөөдлийн самбарын апп',
-    meta: 'Дангаар нь · Нэг удаагийн төлбөр',
+    meta: 'Дангаар нь · 1 сарын эрх · Нэг удаагийн төлбөр',
     short: 'Vision Board 2027',
     price: VISION_PRICE,
     max: 1,
     fulfil: 'email',
-    after: 'Vision Board апп, ашиглах зааврыг имэйлээр илгээнэ.'
+    after: VISION_AFTER
   },
   // Хуучин багц: шинээр захиалахгүй, өмнөх захиалгын «Төлбөр амжилттай» хуудсанд л хэрэгтэй
   'year-2027': {
