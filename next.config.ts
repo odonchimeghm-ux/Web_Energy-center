@@ -17,6 +17,15 @@ const nextConfig: NextConfig = {
             value: `attachment; filename="Ergen_dugneh_ni_2026.pdf"; filename*=UTF-8''${encodeURIComponent('Эргэн дүгнэх нь 2026.pdf')}`
           }
         ]
+      },
+      {
+        source: '/uurchlult-2027/downloads/Oorchlolt_2027_Workbook.pdf',
+        headers: [
+          {
+            key: 'Content-Disposition',
+            value: `attachment; filename="Oorchlolt_2027_Workbook.pdf"; filename*=UTF-8''${encodeURIComponent('Өөрчлөлт 2027 ажлын дэвтэр.pdf')}`
+          }
+        ]
       }
     ];
   },
@@ -27,8 +36,9 @@ const nextConfig: NextConfig = {
       { source: '/surgalt.html', destination: '/surgalt', permanent: true },
       { source: '/delguur.html', destination: '/delguur', permanent: true },
       { source: '/uulzalt.html', destination: '/uulzalt', permanent: true },
-      // Улирлын хуудасны хуучин хаяг. Зураг, PDF нь public/shildeg-jil-2027/ дотор хэвээр
-      { source: '/shildeg-jil-2027', destination: '/uurchlult-2027', permanent: true }
+      // Улирлын хуудасны хуучин хаяг, хуучин бие даасан хувилбар. Хуучин дэвтрийн PDF public/shildeg-jil-2027/ дотор хэвээр
+      { source: '/shildeg-jil-2027', destination: '/uurchlult-2027', permanent: true },
+      { source: '/shildeg-jil-2027/index.html', destination: '/uurchlult-2027', permanent: true }
     ];
   },
   async rewrites() {
