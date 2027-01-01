@@ -51,6 +51,10 @@ export type CatalogData = {
   shopOpen: boolean;
 };
 
+/** Багц авсан хүнд нээх аппын эрх: сагсны id → courses.slug (kind = app). Захиалга нэвтрэлтгүй хийгддэг,
+ *  имэйл нь баталгаажаагүй тул эрхийг админ «Суралцагчид» хэсэгт төлбөрийг нь хараад нээнэ. */
+export const APP_GRANTS: Record<string, string> = { 'oorchlolt-2027': 'project-90-days' };
+
 /** Дэлгүүр (/delguur) хуудасны бүтээгдэхүүн: дэлгүүр хаахад хамт хаагдана */
 const SHOP_IDS = ['book', 'gift-journal'];
 /** Дэлгүүрийг нээж хаадаг мөр: courses хүснэгтийн энэ slug-ийн «Нийтлэгдсэн» (published) */

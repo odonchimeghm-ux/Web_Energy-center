@@ -66,7 +66,8 @@ export const TABLES: Table[] = [
         name: 'kind', label: 'Төрөл', type: 'enum',
         options: [
           { value: 'course', label: 'Онлайн сургалт' }, { value: 'book', label: 'Ном' },
-          { value: 'meeting', label: 'Бүлгийн уулзалт' }, { value: 'consult', label: 'Зөвлөгөө' }
+          { value: 'meeting', label: 'Бүлгийн уулзалт' }, { value: 'consult', label: 'Зөвлөгөө' },
+          { value: 'app', label: 'Апп' }
         ]
       },
       { name: 'title', label: 'Нэр', type: 'text' },
