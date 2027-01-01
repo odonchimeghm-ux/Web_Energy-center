@@ -26,7 +26,9 @@ const nextConfig: NextConfig = {
       { source: '/index.html', destination: '/', permanent: true },
       { source: '/surgalt.html', destination: '/surgalt', permanent: true },
       { source: '/delguur.html', destination: '/delguur', permanent: true },
-      { source: '/uulzalt.html', destination: '/uulzalt', permanent: true }
+      { source: '/uulzalt.html', destination: '/uulzalt', permanent: true },
+      // Улирлын хуудасны хуучин хаяг. Зураг, PDF нь public/shildeg-jil-2027/ дотор хэвээр
+      { source: '/shildeg-jil-2027', destination: '/uurchlult-2027', permanent: true }
     ];
   },
   async rewrites() {

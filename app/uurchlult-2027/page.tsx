@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default function Page() {
   return (
     <div className="bg-[#f9f7f0]">
-      <SiteHeader current="/shildeg-jil-2027" variant="page" />
+      <SiteHeader current="/uurchlult-2027" variant="page" />
       <main id="main">
         <ShildegJil2027 />
       </main>
