@@ -1,8 +1,9 @@
-// «Шилдэг жил 2027» багцын үнэ, Workshop-ийн өдрүүд — сагс, төлбөр (lib/catalog.ts), AI туслахад
-// (lib/chat-knowledge.ts).
-// Хуудасны эх нь public/shildeg-jil-2027/index.html; хоёр тал ижил эсэхийг
-// node tools/shildeg-jil-2027/check.mjs шалгана.
+// «Өөрчлөлт 2027» багц, Vision Board аппын үнэ, Workshop-ийн өдрүүд — сагс, төлбөр (lib/catalog.ts),
+// AI туслахад (lib/chat-knowledge.ts). Үнэ өөрчилбөл хуудасны текст
+// (components/energy-2027/shift-content.ts, shift-behavior.js)-ийг хамт засна.
 export const BUNDLE_PRICE = 89000;
+/** Vision Board 2027 аппыг дангаар нь */
+export const VISION_PRICE = 39000;
 export const WORKSHOP_PRICE = 49000;
 
 const WORKSHOP_DATES = [

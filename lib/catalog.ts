@@ -6,7 +6,7 @@
 // каталог үүсгэнэ. Хараахан шилжүүлээгүй хуудсуудад (public/*.html)
 // app/cart-catalog.js/route.ts үүнийг хуучин window.CART_CATALOG хэлбэрээр өгдөг.
 import { meetingDates } from './meeting-dates';
-import { BUNDLE_PRICE, WORKSHOP_PRICE, openWorkshopDates } from './shildeg-jil';
+import { BUNDLE_PRICE, VISION_PRICE, WORKSHOP_PRICE, openWorkshopDates } from './shildeg-jil';
 
 export type Product = {
   name: string;
@@ -57,7 +57,7 @@ const SHOP_IDS = ['book', 'gift-journal'];
 export const SHOP_SLUG = 'book';
 export const SHOP_CLOSED_TITLE = 'Дэлгүүр түр хаалттай байна.';
 
-/** Нөөц каталог (мэдээллийн сан хариу өгөхгүй үед). year-2027, workshop-2027 нь улирлын бүтээгдэхүүн тул
+/** Нөөц каталог (мэдээллийн сан хариу өгөхгүй үед). oorchlolt-2027, vision-board-2027, year-2027, workshop-2027 нь улирлын бүтээгдэхүүн тул
  *  courses хүснэгтэд байхгүй: үнэ, өдөр нь зөвхөн lib/shildeg-jil.ts-ээс */
 const FALLBACK: Catalog = {
   book: {
@@ -99,7 +99,27 @@ const FALLBACK: Catalog = {
     fulfil: 'delivery',
     after: GIFT_AFTER
   },
+  'oorchlolt-2027': {
+    name: 'Өөрчлөлт 2027 — цахим багц',
+    meta: 'Vision Board 2027 апп, Project 90 days 2027 апп · Нэг удаагийн төлбөр',
+    short: 'Өөрчлөлт 2027',
+    price: BUNDLE_PRICE,
+    max: 1,
+    fulfil: 'email',
+    after: 'Хоёр апп, ашиглах зааврыг имэйлээр илгээнэ.'
+  },
+  'vision-board-2027': {
+    name: 'Vision Board 2027 — мөрөөдлийн самбарын апп',
+    meta: 'Дангаар нь · Нэг удаагийн төлбөр',
+    short: 'Vision Board 2027',
+    price: VISION_PRICE,
+    max: 1,
+    fulfil: 'email',
+    after: 'Vision Board апп, ашиглах зааврыг имэйлээр илгээнэ.'
+  },
+  // Хуучин багц: шинээр захиалахгүй, өмнөх захиалгын «Төлбөр амжилттай» хуудсанд л хэрэгтэй
   'year-2027': {
+    closed: true,
     name: 'Шилдэг жил 2027 — цахим багц',
     meta: 'Бие даан ашиглах цахим багц · Нэг удаагийн төлбөр',
     short: 'Шилдэг жил 2027',
